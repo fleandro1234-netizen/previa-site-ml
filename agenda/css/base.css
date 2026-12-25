@@ -1,0 +1,107 @@
+/* Forma comum das páginas da agenda, no desenho do site: papel claro, verde, letra serifada nos títulos e botão
+   arredondado. As cores e as letras vêm de /marca/tema.css. Toda situação é escrita por extenso. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: 1.125rem;            /* 18 px: base para quem le de longe e para tela de celular */
+  line-height: 1.5;
+  font-variant-numeric: lining-nums;
+}
+h1, h2, h3 { font: 400 1em/1.15 var(--fonte-titulo); margin: 0; letter-spacing: -0.03em; }
+h1 { font-size: 2.25rem; line-height: 1.1; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--marca); text-underline-offset: 0.18em; }
+/* anel de foco na cor do texto: 12:1 ou mais sobre o papel nas quatro marcas (a cor de acento nao chegava a 3:1) */
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* largura de leitura */
+.pagina { max-width: 38rem; margin: 0 auto; padding: 1.25rem 1.125rem 4rem; }
+.pagina.larga { max-width: 60rem; }
+
+/* fio: a divisoria que organiza a pagina */
+.fio { border: 0; border-top: 1px solid var(--linha); margin: 1.5rem 0; }
+.secao { border-top: 1px solid var(--linha); padding: 1.25rem 0; }
+.secao:first-of-type { border-top: 0; }
+
+/* texto de apoio e avisos */
+.apoio { color: var(--tinta-2); font-size: 1rem; }
+/* aviso: moldura inteira de um fio, sem barra lateral */
+.aviso { border: 1px solid var(--marca); border-radius: 0.6rem; background: var(--apoio); padding: 0.875rem 1rem; margin: 1rem 0; }
+.aviso.erro { border-color: var(--alerta); }
+.aviso.erro strong { color: var(--alerta); }
+
+/* botoes: retangulares, 48 px de altura no minimo, um raio so */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3rem; padding: 0.625rem 1.125rem;
+  border: 1.5px solid var(--marca); border-radius: 4rem;
+  background: var(--marca); color: var(--papel);
+  font: 700 1.0625rem/1.2 var(--fonte-texto); text-decoration: none; cursor: pointer;
+}
+.botao.contorno { background: transparent; color: var(--marca); }
+.botao.calmo { background: transparent; border-color: var(--linha); color: var(--tinta); font-weight: 400; }
+.botao.perigo { background: transparent; border-color: var(--alerta); color: var(--alerta); }
+.botao.cheio { width: 100%; }
+.botao[disabled], .botao[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.botoes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+
+/* campos */
+.campo { display: block; margin: 0 0 1.125rem; }
+.campo > span, .campo > label { display: block; font-weight: 700; margin-bottom: 0.375rem; }
+.campo .dica { display: block; font-weight: 400; color: var(--tinta-2); font-size: 1rem; }
+.campo input[type="text"], .campo input[type="tel"], .campo input[type="date"], .campo input[type="time"], .campo input[type="number"], .campo select, .campo textarea {
+  width: 100%; min-height: 3rem; padding: 0.625rem 0.75rem;
+  border: 1.5px solid var(--tinta-2); border-radius: 0.6rem; background: #fff; color: var(--tinta);
+  font: inherit;
+}
+.campo .erro { display: block; color: var(--alerta); font-weight: 700; margin-top: 0.375rem; }
+.campo[data-erro] input { border-color: var(--alerta); }
+
+/* caixa de marcar com alvo grande */
+.marcar { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0.75rem; align-items: start; padding: 0.625rem 0; cursor: pointer; }
+.marcar input { width: 1.75rem; height: 1.75rem; margin: 0.1rem 0 0; accent-color: var(--marca); }
+
+/* escolha em botoes visiveis (dias, horarios, modalidade): sem menu suspenso */
+.escolhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.625rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.escolha {
+  min-height: 3rem; width: 100%; padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--marca); border-radius: 1.6rem; background: transparent; color: var(--marca);
+  font: 700 1.0625rem/1.2 var(--fonte-texto); cursor: pointer; text-align: center;
+}
+.escolha[aria-pressed="true"], .escolha[aria-checked="true"] { background: var(--marca); color: var(--papel); }
+
+/* situacao: sempre com a palavra, a cor so reforca */
+.situacao { display: inline-block; padding: 0.125rem 0.7rem; border: 1px solid currentColor; border-radius: 4rem; font-size: 0.9375rem; font-weight: 700; }
+.situacao.aguardando { color: var(--tinta); background: var(--apoio); border-color: var(--linha); }
+.situacao.confirmado { color: var(--marca); }
+.situacao.encerrado { color: var(--tinta-2); }
+
+/* lista de linhas (pedidos, dias, pessoas) */
+.linhas { list-style: none; margin: 0; padding: 0; }
+.linhas > li { border-top: 1px solid var(--linha); padding: 0.875rem 0; }
+.linhas > li:last-child { border-bottom: 1px solid var(--linha); }
+
+/* cabecalho com o simbolo e a identificacao, como no site */
+.cabeca { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.125rem 1rem; border-bottom: 1px solid var(--linha); }
+.cabeca .simbolo { flex: none; width: 2.85rem; height: 2.9rem; }
+.cabeca .nome { font: 400 1.7rem/1.1 var(--fonte-titulo); letter-spacing: -0.043em; color: var(--tinta); }
+.cabeca .registro { margin-top: 0.24rem; font-size: 0.875rem; line-height: 1.43; color: var(--tinta-2); }
+
+/* so para leitor de tela */
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.75rem; }
+  h2 { font-size: 1.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

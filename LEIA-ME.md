@@ -1,6 +1,6 @@
 # Prévia para aprovação
 
-Página de trabalho, usada para aprovar um site antes de ele ir ao ar.
-Os contatos são de exemplo e nenhum pedido é recebido aqui.
+Cópia de trabalho de um site que ainda não está no ar, com uma demonstração da agenda.
+A demonstração roda só no navegador: os pedidos são inventados e nenhum chega a alguém.
 
 Esta pasta é gerada: não edite os arquivos à mão.

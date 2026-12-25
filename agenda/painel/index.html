@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  
+  <meta name="referrer" content="no-referrer">
+  <title>Minha agenda</title>
+  <link rel="icon" href="../marca/simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../marca/tema.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/painel.css">
+</head>
+<body>
+  <header class="cabeca">
+    <img class="simbolo" src="../marca/simbolo.svg" alt="" width="46" height="46">
+    <span class="nome">Minha agenda</span>
+    <span class="marca-ensaio" id="marca-ensaio" hidden>Só exemplo</span>
+  </header>
+  <p class="faixa-demo" id="faixa-demo" hidden>Demonstração: os dados são inventados e nada é enviado. <a href="../../index.html">Voltar ao site</a></p>
+  <main class="pagina" id="tela">
+    <p>Carregando.</p>
+    <noscript><p>Para usar a agenda, ligue o JavaScript do navegador.</p></noscript>
+  </main>
+  <nav class="barra" id="barra" aria-label="Partes da agenda" hidden>
+    <a href="#/inicio" data-secao="inicio">Início</a>
+    <a href="#/semana" data-secao="semana">Semana</a>
+    <a href="#/horarios" data-secao="horarios">Meus horários</a>
+    <a href="#/mais" data-secao="mais">Mais</a>
+  </nav>
+  <script src="../js/demo-ligada.js"></script>
+  <script type="module" src="../js/painel/app.mjs"></script>
+</body>
+</html>

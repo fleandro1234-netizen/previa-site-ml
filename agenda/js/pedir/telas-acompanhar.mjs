@@ -55,7 +55,7 @@ function caixaDaTroca(app, p) {
       el("h2", {}, "Troca pedida"),
       el("p", {}, `Você pediu para trocar para ${t.rotulo}.`),
       el("p", {}, el("strong", {}, "O horário acima continua valendo até a troca ser confirmada.")),
-      el("p", {}, `A resposta chega pelo WhatsApp ${emAteDias(estado.config.expira_pedido_h)}. Se não for possível, nada muda.`),
+      el("p", {}, emDemo() ? FRASES.resposta_demonstracao : `A resposta chega pelo WhatsApp ${emAteDias(estado.config.expira_pedido_h)}. Se não for possível, nada muda.`),
       el("div", { class: "botoes" }, botao("Desistir da troca", () => app.ir("desistir"), "contorno")));
   }
   if (t.estado === "proposto") {
@@ -82,6 +82,7 @@ async function pedido(app) {
   if (!r.ok) {
     if (r.status === 404) {
       return [titulo("Pedido não encontrado"), el("p", {}, FRASES.nao_encontrado),
+        emDemo() && el("p", {}, FRASES.link_demonstracao),
         el("p", {}, FRASES.como_falar),
         el("p", {}, el("a", { class: "solta", href: app.endereco() }, "Pedir um horário"))];
     }
@@ -116,6 +117,7 @@ async function pedido(app) {
     const titulo2 = p.modalidade === "online" ? "Como entrar" : "Onde será";
     const reserva = p.modalidade === "online" ? "O acesso chega pelo WhatsApp." : "O endereço chega pelo WhatsApp.";
     const conteudo = !endereco ? reserva
+      : /^https:\/\/[^/]+\.test\//.test(endereco) ? "Aqui aparece o link do Google Meet." // sala inventada da demonstração
       : /^https:\/\/\S+$/.test(endereco) ? el("a", { class: "solta", href: endereco, rel: "noreferrer noopener", target: "_blank" }, endereco) : endereco;
     nos.push(el("h2", {}, titulo2), el("p", {}, conteudo));
     if (!p.pode_cancelar && !p.pode_remarcar) nos.push(el("div", { class: "aviso" }, el("p", {}, FRASES.fora_do_prazo)));
@@ -310,8 +312,9 @@ function recebido(app) {
   const revogou = app.estado.recebido === "revogar";
   return [
     titulo(revogou ? "Autorização retirada" : "Pedido recebido"),
-    revogou ? el("p", {}, "Se havia horário em aberto, ele foi cancelado. O pedido para apagar os seus dados foi enviado.") : null,
-    el("p", {}, "A resposta vem pelo WhatsApp informado no pedido."),
+    emDemo() && el("p", { class: "aviso" }, FRASES.so_demonstracao),
+    revogou ? el("p", {}, "Se havia horário em aberto, ele foi cancelado.", emDemo() ? "" : " O pedido para apagar os seus dados foi enviado.") : null,
+    el("p", {}, emDemo() ? FRASES.resposta_demonstracao : "A resposta vem pelo WhatsApp informado no pedido."),
     botao("Voltar ao meu pedido", () => app.ir("pedido"), "contorno cheio"),
   ];
 }

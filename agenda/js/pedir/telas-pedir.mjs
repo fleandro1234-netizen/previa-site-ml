@@ -294,6 +294,7 @@ export function linkPessoal(app, codigo) {
   return el("div", { class: "bloco" },
     el("h2", {}, el("label", { for: "link" }, "Guarde o seu link")),
     el("p", {}, "É por ele que você acompanha, muda ou cancela. Copie e guarde em uma conversa sua. Não passe para outras pessoas."),
+    emDemo() && el("p", { class: "apoio" }, FRASES.link_demonstracao),
     caixa,
     el("div", { class: "botoes" },
       botao("Copiar link", async () => {

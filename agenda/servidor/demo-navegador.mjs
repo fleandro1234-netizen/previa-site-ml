@@ -75,7 +75,7 @@ export async function criaDemo({ zerar = false } = {}) {
     const antes = sessao;
     if (dados.sessao_dev) sessao = dados.sessao_dev;
     if (dados.autenticado === false && caminho.startsWith("/api/sessao/sair")) sessao = null;
-    if (metodo !== "GET" || sessao !== antes) guarda();
+    if (metodo !== "GET" || sessao !== antes || caminho.endsWith("/copia")) guarda();
     return { ok: resposta.ok, status: resposta.status, dados, erro: resposta.ok ? null : dados.erro || "erro" };
   }
 

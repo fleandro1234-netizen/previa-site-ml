@@ -1,5 +1,7 @@
 export const FRASES = {
   so_demonstracao: "Isto é uma demonstração: este pedido não chegou a ninguém e nenhum horário foi marcado.",
+  resposta_demonstracao: "No site de verdade, a resposta viria pelo WhatsApp.",
+  link_demonstracao: "Nesta demonstração, o link só abre no mesmo navegador em que o pedido foi feito.",
   horario_indisponivel: "Esse horário acabou de ser ocupado. Escolha outro.",
   muitas_tentativas: "Foram muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.",
   sem_conexao: "Sem conexão com a internet. Confira o sinal e tente de novo. O que você escreveu continua aqui.",

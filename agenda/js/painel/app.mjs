@@ -33,6 +33,19 @@ const TELAS = {
 
 document.getElementById("marca-ensaio").hidden = !ENSAIO;
 document.getElementById("faixa-demo").hidden = !emDemo();
+if (emDemo()) {
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest?.('a[href^="https://wa.me/"]');
+    if (!link) return;
+    e.preventDefault();
+    if (link.nextElementSibling?.classList.contains("nota-demo")) return;
+    const nota = document.createElement("p");
+    nota.className = "apoio nota-demo";
+    nota.setAttribute("role", "status");
+    link.after(nota);
+    nota.textContent = "Demonstração: aqui o WhatsApp abriria com a mensagem pronta.";
+  });
+}
 
 const tela = document.getElementById("tela");
 const barra = document.getElementById("barra");

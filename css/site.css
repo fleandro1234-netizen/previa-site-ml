@@ -261,10 +261,10 @@ svg { display: block; flex: none; stroke: currentColor; fill: none; stroke-width
 }
 .portrait img {
   display: block;
-  background: #111;
+  background: #8b8a78;
   width: 100%;
   height: auto;
-  aspect-ratio: 1122 / 1402;
+  aspect-ratio: 1101 / 1376;
   border-radius: inherit;
 }
 .portrait::before {

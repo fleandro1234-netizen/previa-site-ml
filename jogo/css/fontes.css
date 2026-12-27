@@ -1,0 +1,6 @@
+@font-face { font-family: "Gentium"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fontes/gentium-book-plus-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Gentium"; font-weight: 400; font-style: italic; font-display: swap; src: url("../fontes/gentium-book-plus-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Gentium"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fontes/gentium-book-plus-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Gentium"; font-weight: 700; font-style: italic; font-display: swap; src: url("../fontes/gentium-book-plus-latin-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fontes/lato-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fontes/lato-latin-700-normal.woff2") format("woff2"); }

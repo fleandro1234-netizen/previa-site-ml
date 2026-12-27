@@ -1,0 +1,36 @@
+/* GERADO por ferramentas/gerar_cores.py a partir da arte aprovada dos tabuleiros. Não editar à mão. */
+html.fundo-t2 { background: #38274B; }
+.t2 { --petroleo: #38274B; --campo: #38274B; --tinta: #38274B; --tinta-suave: #5D4E68; }
+.t2 .n-ESCUTA { --cor: #D67726; --faixa: #AB5F1E; --sobre: #FFFFFF; --letra: #92511A; --fundo: #F9E9D7; --painel: #FBF0E1; }
+.t2 .n-VERDADE { --cor: #CE8F28; --faixa: #CE8F28; --sobre: #16323D; --letra: #845C1A; --fundo: #F8ECD7; --painel: #FAF2E1; }
+.t2 .n-FERIDA { --cor: #893446; --faixa: #893446; --sobre: #FFFFFF; --letra: #893446; --fundo: #EDDFDC; --painel: #F3E9E4; }
+.t2 .n-PERDAO { --cor: #C85237; --faixa: #C45036; --sobre: #FFFFFF; --letra: #A0422C; --fundo: #F7E3D9; --painel: #FAECE3; }
+.t2 .n-REPARO { --cor: #6F4964; --faixa: #6F4964; --sobre: #FFFFFF; --letra: #6F4964; --fundo: #E9E2E0; --painel: #F1EBE7; }
+html.fundo-t3 { background: #3B4850; }
+.t3 { --petroleo: #36444C; --campo: #3B4850; --tinta: #3B4850; --tinta-suave: #566168; }
+.t3 .n-VERDADE { --cor: #748692; --faixa: #667680; --sobre: #FFFFFF; --letra: #56636C; --fundo: #EAEBE7; --painel: #F1F1EC; }
+.t3 .n-JUSTICA { --cor: #A07837; --faixa: #936E33; --sobre: #FFFFFF; --letra: #7A5B2A; --fundo: #F1E9D9; --painel: #F6F0E3; }
+.t3 .n-PAZ { --cor: #6C815D; --faixa: #667957; --sobre: #FFFFFF; --letra: #56674A; --fundo: #E9EADF; --painel: #F0F1E7; }
+.t3 .n-FE { --cor: #893446; --faixa: #893446; --sobre: #FFFFFF; --letra: #893446; --fundo: #EDDFDC; --painel: #F3E9E4; }
+.t3 .n-PALAVRA { --cor: #4581A3; --faixa: #417999; --sobre: #FFFFFF; --letra: #376782; --fundo: #E3EAEA; --painel: #ECF1EE; }
+html.fundo-t4 { background: #7E351E; }
+.t4 { --petroleo: #74311C; --campo: #7E351E; --tinta: #7E351E; --tinta-suave: #874B36; }
+.t4 .n-MESA { --cor: #C85237; --faixa: #C45036; --sobre: #FFFFFF; --letra: #A0422C; --fundo: #F7E3D9; --painel: #FAECE3; }
+.t4 .n-BOLSA { --cor: #CE8F28; --faixa: #CE8F28; --sobre: #16323D; --letra: #845C1A; --fundo: #F8ECD7; --painel: #FAF2E1; }
+.t4 .n-SEMENTE { --cor: #6C815D; --faixa: #667957; --sobre: #FFFFFF; --letra: #56674A; --fundo: #E9EADF; --painel: #F0F1E7; }
+.t4 .n-OFICIO { --cor: #7E4F35; --faixa: #7E4F35; --sobre: #FFFFFF; --letra: #7E4F35; --fundo: #ECE3D9; --painel: #F2ECE3; }
+.t4 .n-IGREJA { --cor: #893446; --faixa: #893446; --sobre: #FFFFFF; --letra: #893446; --fundo: #EDDFDC; --painel: #F3E9E4; }
+html.fundo-t5 { background: #1B2D47; }
+.t5 { --petroleo: #1B2D47; --campo: #1B2D47; --tinta: #1B2D47; --tinta-suave: #465365; }
+.t5 .n-TEMPESTADE { --cor: #204B6E; --faixa: #204B6E; --sobre: #FFFFFF; --letra: #204B6E; --fundo: #DEE2E2; --painel: #E9EBE8; }
+.t5 .n-ANCORA { --cor: #2A7E9B; --faixa: #2A7E9B; --sobre: #FFFFFF; --letra: #22677F; --fundo: #DFEAE8; --painel: #EAF0ED; }
+.t5 .n-LAMENTO { --cor: #6B828E; --faixa: #627883; --sobre: #FFFFFF; --letra: #53656F; --fundo: #E9EBE6; --painel: #F0F1EC; }
+.t5 .n-ESPERA { --cor: #AE894F; --faixa: #8F7041; --sobre: #FFFFFF; --letra: #7A6037; --fundo: #F3ECDD; --painel: #F7F1E5; }
+.t5 .n-RESTAURACAO { --cor: #4B8A81; --faixa: #457F77; --sobre: #FFFFFF; --letra: #396962; --fundo: #E4ECE4; --painel: #EDF2EA; }
+html.fundo-t6 { background: #3B5A2D; }
+.t6 { --petroleo: #34502A; --campo: #3B5A2D; --tinta: #34502A; --tinta-suave: #526646; }
+.t6 .n-MEMORIA { --cor: #5A7144; --faixa: #5A7144; --sobre: #FFFFFF; --letra: #51663D; --fundo: #E6E8DB; --painel: #EEEFE4; }
+.t6 .n-BENCAO { --cor: #CE8F28; --faixa: #CE8F28; --sobre: #16323D; --letra: #845C1A; --fundo: #F8ECD7; --painel: #FAF2E1; }
+.t6 .n-ENSINO { --cor: #D67726; --faixa: #AB5F1E; --sobre: #FFFFFF; --letra: #92511A; --fundo: #F9E9D7; --painel: #FBF0E1; }
+.t6 .n-QUEBRA { --cor: #A43D3E; --faixa: #A43D3E; --sobre: #FFFFFF; --letra: #A13C3D; --fundo: #F1E0DA; --painel: #F6EAE4; }
+.t6 .n-ENVIO { --cor: #4B8A81; --faixa: #457F77; --sobre: #FFFFFF; --letra: #396962; --fundo: #E4ECE4; --painel: #EDF2EA; }

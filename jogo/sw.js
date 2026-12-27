@@ -1,0 +1,77 @@
+// Guarda a casca inteira na primeira abertura. A versão nova é baixada ao lado e
+// só passa a valer quando a página pede, o que ela faz apenas fora de partida.
+const VERSAO = "2.9.0";
+const PREFIXO = "td-casca-";
+const CACHE = PREFIXO + VERSAO;
+const META = "td-meta";
+const ARQUIVOS = [
+  "./", "index.html", "manifest.webmanifest", "config.js", "motor.mjs", "jornada.mjs",
+  "js/app.js", "js/nucleo.js", "js/pecas.js", "js/telas.js", "js/telas-mesa.js", "js/telas-jornada.js", "js/caderneta.js", "js/papel.js", "js/guarda.js", "js/cofre.js", "js/qr.js", "js/ligacao.js", "js/escritos.js", "js/tabuleiro.js", "js/animacao.js", "js/som.js", "js/geometria.js", "js/casa.js", "js/desenhos.js", "js/mesa.js", "js/mesa3d.js", "js/mesa-pintor.js", "js/mesa-arte.js", "vendor/three.module.min.js", "vendor/three.core.js", "vendor/LICENCA-three.txt",
+  "css/fontes.css", "css/estilo.css", "css/temporadas.css", "css/saga.css", "css/mesa3d.css",
+  "temporadas/t1.json", "temporadas/t2.json", "temporadas/t3.json", "temporadas/t4.json", "temporadas/t5.json", "temporadas/t6.json",
+  "img/cenas/t1.webp", "img/cenas/t2.webp", "img/cenas/t3.webp", "img/cenas/t4.webp", "img/cenas/t5.webp", "img/cenas/t6.webp",
+  "img/tabuleiros/m1.webp", "img/tabuleiros/m2.webp", "img/tabuleiros/m3.webp", "img/tabuleiros/m4.webp", "img/tabuleiros/m5.webp", "img/tabuleiros/m6.webp",
+  "img/tabuleiros/t1-mesa.webp", "img/tabuleiros/t1-verso.webp", "img/tabuleiros/t2-verso.webp", "img/tabuleiros/t3-verso.webp", "img/tabuleiros/t4-verso.webp", "img/tabuleiros/t5-verso.webp", "img/tabuleiros/t6-verso.webp", "img/tabuleiros/t2.webp", "img/tabuleiros/t3.webp", "img/tabuleiros/t4.webp", "img/tabuleiros/t5.webp", "img/tabuleiros/t6.webp",
+  "img/tabuleiros/s2.webp", "img/tabuleiros/s3.webp", "img/tabuleiros/s4.webp", "img/tabuleiros/s5.webp", "img/tabuleiros/s6.webp",
+  "img/versos/f2.webp", "img/versos/v2.webp", "img/versos/f3.webp", "img/versos/v3.webp", "img/versos/f4.webp", "img/versos/v4.webp", "img/versos/f5.webp", "img/versos/v5.webp", "img/versos/f6.webp", "img/versos/v6.webp",
+  "img/casal-ouro.png", "img/logo-petroleo.png",
+  "icones/icone-192.png", "icones/icone-512.png", "icones/icone-maskable-512.png", "icones/apple-touch-180.png",
+  "fontes/gentium-book-plus-latin-400-normal.woff2", "fontes/gentium-book-plus-latin-400-italic.woff2",
+  "fontes/gentium-book-plus-latin-700-normal.woff2", "fontes/gentium-book-plus-latin-700-italic.woff2",
+  "fontes/lato-latin-400-normal.woff2", "fontes/lato-latin-700-normal.woff2",
+  "fontes/LICENCA-gentium-book-plus.txt", "fontes/LICENCA-lato.txt",
+];
+
+async function emUso() {
+  const r = await (await caches.open(META)).match("em-uso");
+  const nome = r ? await r.text() : null;
+  return nome && (await caches.has(nome)) ? nome : null;
+}
+async function usar(nome) {
+  await (await caches.open(META)).put("em-uso", new Response(nome));
+}
+
+self.addEventListener("install", (ev) => {
+  ev.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(ARQUIVOS.map((a) => new Request(a, { cache: "reload" })));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (ev) => {
+  ev.waitUntil((async () => {
+    if (!(await emUso())) await usar(CACHE);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (ev) => {
+  if (ev.data?.tipo !== "aplicar") return;
+  ev.waitUntil((async () => {
+    const antes = await emUso();
+    const mudou = antes !== CACHE && (await caches.has(CACHE));
+    if (mudou) {
+      await usar(CACHE);
+      for (const nome of await caches.keys()) {
+        if (nome.startsWith(PREFIXO) && nome !== CACHE) await caches.delete(nome);
+      }
+    }
+    ev.source?.postMessage({ tipo: "aplicada", mudou });
+  })());
+});
+
+self.addEventListener("fetch", (ev) => {
+  const url = new URL(ev.request.url);
+  if (ev.request.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/api/")) return;
+  ev.respondWith((async () => {
+    const c = await caches.open((await emUso()) || CACHE);
+    const pedido = ev.request.mode === "navigate" ? "index.html" : ev.request;
+    const guardada = await c.match(pedido, { ignoreSearch: true });
+    if (!guardada) return fetch(ev.request);
+    // no-store: senão o navegador reaproveita da memória o arquivo da versão anterior
+    const cabecalhos = new Headers(guardada.headers);
+    cabecalhos.set("Cache-Control", "no-store");
+    return new Response(guardada.body, { status: guardada.status, headers: cabecalhos });
+  })());
+});

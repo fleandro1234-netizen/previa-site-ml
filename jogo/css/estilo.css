@@ -1,0 +1,482 @@
+/* O Três Dobras no celular, igual ao jogo impresso.
+   Fonte do desenho: a arte da gráfica (tabuleiro, cartas, caixa, envelope e cartela de peças) e o
+   tabuleiro em pé aprovado em 20/12/2026. As cores foram colhidas dessa arte, como ela aparece na tela.
+   Onde o papel usa letra colorida que não se lê bem na tela (dourado sobre creme, branco sobre dourado), a letra
+   escurece e a cor do naipe fica no ícone, na borda e na faixa. Conferir: ferramentas/contraste.py. */
+:root {
+  --petroleo: #1F4452;
+  --creme: #F3ECDD;
+  --ouro: #C49D28;
+  --ouro-claro: #DDBB5C;
+  --vinho: #893446;
+  --linha: #D9CBA8;
+  --mesa: #E8DECA;
+  --tinta: #1F4452;
+  --tinta-suave: #47606A;
+  --branco: #FFFFFF;
+  --carta-txt: 1.25rem;
+  --serifa: "Gentium", "Palatino Linotype", Palatino, serif;
+  --sans: "Lato", system-ui, sans-serif;
+}
+/* naipe: --cor (a da arte: ícone, borda, semente), --faixa (fundo com texto), --sobre (texto na faixa),
+   --letra (nome do naipe sobre claro), --fundo (retícula da casa), --painel (retícula do canteiro) */
+.n-PALAVRA  { --cor: #C49D28; --faixa: #C49D28; --sobre: #16323D; --letra: #6F580C; --fundo: #F5EDDB; --painel: #F8F3E5; }
+.n-TEMPO    { --cor: #4581A3; --faixa: #3A7596; --sobre: #FFFFFF; --letra: #2A6080; --fundo: #E1E6EE; --painel: #E9EDF3; }
+.n-PRESENTE { --cor: #6C815D; --faixa: #5C704E; --sobre: #FFFFFF; --letra: #4C5E40; --fundo: #E4E6DF; --painel: #ECEDE8; }
+.n-SERVICO  { --cor: #CE6953; --faixa: #B04F3A; --sobre: #FFFFFF; --letra: #9A402C; --fundo: #F7E6DE; --painel: #F9ECE6; }
+.n-TOQUE    { --cor: #893446; --faixa: #893446; --sobre: #FFFFFF; --letra: #893446; --fundo: #E8D8D7; --painel: #EEE3E2; }
+.n-ESPELHO  { --cor: #1F4452; --faixa: #1F4452; --sobre: #FFFFFF; --letra: #1F4452; --fundo: #D3D5DA; --painel: #E1E3E7; }
+.n-SELADO   { --cor: #893446; --faixa: #893446; --sobre: #FFFFFF; --letra: #893446; --fundo: #E8D8D7; --painel: #EEE3E2; }
+.n-INICIO   { --cor: #1F4452; --faixa: #1F4452; --sobre: #FFFFFF; --letra: #FFFFFF; --fundo: #1F4452; --painel: #1F4452; }
+.n-ALTAR    { --cor: #1F4452; --faixa: #1F4452; --sobre: #FFFFFF; --letra: #FFFFFF; --fundo: #1F4452; --painel: #1F4452; }
+
+html { background: var(--petroleo); }
+html.letra-2 { --carta-txt: 1.45rem; }
+html.letra-3 { --carta-txt: 1.7rem; }
+html.contraste { --tinta: #000000; --tinta-suave: #000000; --creme: #FFFDF6; --mesa: #FFFDF6; --linha: #1F4452; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); font-size: 1.0625rem; line-height: 1.45; color: var(--tinta); -webkit-text-size-adjust: 100%; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.carregando { color: var(--creme); font: 700 1.5rem var(--serifa); text-align: center; padding-top: 40vh; }
+noscript p { color: var(--creme); padding: 24px; }
+
+/* a trança: três fios, dourado, terracota e azul; no papel claro os tons são mais fortes */
+.f1, .f2, .f3 { fill: none; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.f1 { stroke: var(--fio-1, #D9BC6A); } .f2 { stroke: var(--fio-2, #E3A898); } .f3 { stroke: var(--fio-3, #A9BAD0); }
+.tabuleiro { --fio-1: #C9A53A; --fio-2: #D98A78; --fio-3: #60798A; }
+
+.tela { color: var(--tinta); container: tela / inline-size; max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--creme); padding-bottom: env(safe-area-inset-bottom);
+  /* celular deitado: nada embaixo do recorte da câmera. O recorte acaba uns 10 pontos antes da margem que o aparelho informa */
+  padding-inline: max(0px, env(safe-area-inset-left) - 8px) max(0px, env(safe-area-inset-right) - 8px); }
+.tela.escura { background: var(--petroleo); color: var(--creme); }
+/* o atalho que não cabe na barra desce, à direita */
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; min-height: 52px; padding: env(safe-area-inset-top) 8px 0; }
+.barra .vao { flex: 1; }
+/* o menu do alto: o desenho em cima, o nome embaixo */
+.no-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 56px; min-height: 52px; padding: 4px 6px; border: 0; background: none; font: 700 .8125rem/1.15 var(--sans); }
+.no-menu .im { display: block; width: 25px; height: 25px; flex: none; }
+.no-menu:active { opacity: .7; }
+.meio { flex: 1; display: flex; flex-direction: column; padding: 8px 20px 20px; }
+.pe { margin-top: auto; padding-top: 16px; display: grid; gap: 12px; }
+
+button, a.botao { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.escura :focus-visible, .faixa :focus-visible { outline-color: var(--creme); }
+h1:focus, h1:focus-visible, .degrau.atual:focus { outline: none; }
+.texto { background: none; border: 0; min-height: 48px; min-width: 48px; padding: 0 12px; font-weight: 700; font-size: .8125rem; letter-spacing: .1em; text-transform: uppercase; }
+.botao { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; width: 100%; min-height: 56px; padding: 12px 16px; border: 1.5px solid var(--tinta); border-radius: 12px; background: var(--tinta); color: var(--creme); font-weight: 700; font-size: 1.0625rem; text-decoration: none; }
+/* o botão afunda no toque, como o "Plantar" da Caderneta */
+.botao:not(.contorno, :disabled) { box-shadow: 0 3px 0 rgba(12,18,24,.42); }
+.botao:not(:disabled):active { transform: translateY(2px); filter: brightness(.9); }
+.botao:not(.contorno, :disabled):active { box-shadow: 0 1px 0 rgba(12,18,24,.42); }
+.escura .botao:not(.contorno, :disabled) { box-shadow: 0 3px 0 #BFB08D; }
+.escura .botao:not(.contorno, :disabled):active { box-shadow: 0 1px 0 #BFB08D; }
+.botao.contorno { background: transparent; color: var(--tinta); }
+.botao:disabled { background: transparent; color: var(--tinta-suave); border-style: dashed; cursor: default; }
+.botao.contorno:not(:disabled):active { background: rgba(31,68,82,.12); }
+.escura .botao { background: var(--creme); border-color: var(--creme); color: var(--tinta); }
+.escura .botao.contorno { background: transparent; border-color: var(--ouro-claro); color: var(--creme); }
+.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 12px; }
+
+/* títulos como os do impresso: serifa em caixa alta, espaçada, com o fio dourado embaixo. O título encolhe para caber */
+h1 { font-family: var(--serifa); font-weight: 700; font-size: 1.5rem; line-height: 1.15; margin: 4px 0 12px; }
+.meio > h1 { font-size: min(1.5rem, 7.4cqi); letter-spacing: .1em; text-transform: uppercase; text-align: center; padding-left: .1em; }
+.meio > h1::after { content: ""; display: block; width: 5.5rem; max-width: 60%; margin: 12px auto 0; border-top: 1.5px solid var(--ouro); }
+h2 { font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; margin: 16px 0 8px; }
+p { margin: 0 0 12px; }
+.serif { font-family: var(--serifa); font-size: 1.25rem; line-height: 1.45; }
+.centro { text-align: center; }
+/* texto centrado sem palavra sozinha na última linha */
+.centro, .verso, .corpo > .pergunta p, .como p, .altar p, .epigrafe { text-wrap: balance; }
+.junto { white-space: nowrap; }
+.serif.centro { font-style: italic; }
+.serif.centro em { display: block; color: var(--vinho); }
+html.contraste .serif.centro em { color: #000000; }
+.nota { font-size: .9375rem; color: var(--tinta-suave); }
+.escura .nota { color: #C3CFD0; }
+.icone { width: 28px; height: 28px; flex: none; display: block; }
+.letreiro { display: block; height: auto; flex: none; }
+.filete { display: flex; align-items: center; gap: 12px; color: var(--ouro); }
+.filete::before, .filete::after { content: ""; flex: 1; border-top: 1.5px solid currentColor; }
+.filete svg { width: 18px; height: 18px; }
+.fio { display: block; width: 6rem; max-width: 60%; border-top: 1.5px solid var(--ouro); align-self: center; }
+.medalha { width: 60px; height: 60px; border-radius: 50%; background: var(--branco); color: var(--cor); display: flex; align-items: center; justify-content: center; flex: none; }
+.medalha .icone { width: 72%; height: 72%; }
+.bola { display: inline-flex; align-items: center; justify-content: center; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--tinta); color: var(--creme); font: 700 .9375rem/1 var(--serifa); flex: none; }
+.pontos { display: inline-flex; gap: 5px; }
+.pontos i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--cor); }
+.pontos i.cheio { background: var(--cor); }
+.face { width: 24px; height: 24px; flex: none; display: block; }
+.face rect { fill: #FFFDF6; stroke: #1F4452; stroke-width: 2; }
+.face circle { fill: #1F4452; }
+
+/* ------------------------------------------------------------------ capa: a tampa da caixa */
+.capa { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 12px 12px; padding: 16px 16px 12px; border: 1.5px solid var(--ouro-claro); }
+.capa::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--ouro-claro); opacity: .75; pointer-events: none; }
+.capa .casal { width: 104px; height: auto; margin-top: auto; }
+.capa h1 { width: 84%; margin: 12px 0 12px; }
+.capa h1 .letreiro { width: 100%; }
+.capa .filete { width: 78%; color: var(--ouro-claro); }
+.sobretitulo { font-size: .8125rem; letter-spacing: .3em; text-transform: uppercase; }
+.capa .sobretitulo { color: var(--ouro-claro); margin: 8px 0 12px; padding-left: .3em; }
+.capa .verso { font: italic 1.25rem/1.35 var(--serifa); max-width: 17em; margin-bottom: 8px; }
+.capa .ref { color: var(--ouro-claro); font-size: .8125rem; letter-spacing: .28em; margin-bottom: 12px; }
+.capa .linguagens { color: var(--ouro-claro); font-size: .8125rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 12px; }
+.medalhas { display: flex; justify-content: center; gap: 12px; width: 100%; }
+.medalhas .medalha { width: min(46px, 15cqi); height: min(46px, 15cqi); background: #F3ECDD; }
+.capa .pe { position: relative; width: 100%; }
+.atalhos { display: flex; flex-wrap: wrap; justify-content: center; }
+.capa .atalhos .texto { padding: 0 8px; letter-spacing: .06em; }
+/* celular baixo: a capa cabe inteira, com o botão à vista */
+@media (max-height: 700px) {
+  .capa { padding-top: 12px; }
+  .capa .casal { width: 74px; }
+  .capa h1 { width: 70%; margin: 8px 0 6px; }
+  .capa .sobretitulo { margin: 4px 0 8px; }
+  .capa .verso { font-size: 1.0625rem; }
+  .capa .ref { margin-bottom: 8px; }
+  .capa .linguagens { display: none; }
+  .medalhas .medalha { width: min(40px, 14cqi); height: min(40px, 14cqi); }
+}
+
+/* ------------------------------------------------------------------ listas */
+.fios { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha); }
+.fios > li { border-bottom: 1px solid var(--linha); }
+.regras li { display: flex; gap: 16px; padding: 16px 0; font: 1.25rem/1.35 var(--serifa); }
+.confirma { border: 2px solid var(--tinta); border-radius: 12px; padding: 16px; margin-top: 16px; display: grid; gap: 12px; background: var(--creme); }
+.confirma p { margin: 0; font: 1.0625rem var(--serifa); }
+
+/* ------------------------------------------------------------------ nível: os três marcadores da cartela de peças */
+.marcadores { list-style: none; margin: 16px 0 20px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.9rem), 1fr)); gap: 16px 12px; }
+.marcadores button { display: grid; justify-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; border-radius: 12px; }
+.disco { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; max-width: 8.5rem; aspect-ratio: 1; border: 2px solid var(--tinta); border-radius: 50%; background: #D8DADE; color: var(--tinta); }
+.disco b { font: 700 2.125rem/1 var(--serifa); }
+.disco strong { font-size: .8125rem; letter-spacing: .03em; }
+.marcadores small { font: italic 1.0625rem/1.25 var(--serifa); color: var(--tinta-suave); text-align: center; }
+.marcadores [aria-pressed="true"] .disco { background: #1F4452; color: #F3ECDD; box-shadow: 0 0 0 3px var(--creme), 0 0 0 5.5px var(--ouro); }
+.marcadores [aria-pressed="true"] small { color: var(--tinta); }
+
+/* ------------------------------------------------------------------ tabuleiro */
+.mesa { padding-top: 0; }
+.vez { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; margin-bottom: 8px; }
+.quem { flex: 1 1 9rem; min-width: 0; }
+.vez h1 { font-size: 1.25rem; margin: 0; }
+.vez p { margin: 0; font-size: .9375rem; line-height: 1.3; color: var(--tinta-suave); }
+.marcador { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; font-size: .8125rem; line-height: 1.15; font-weight: 700; text-align: left; }
+.marcador span { width: min-content; }
+.marcador b { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 2px solid var(--tinta); border-radius: 50%; background: #D8DADE; font: 700 1.25rem/1 var(--serifa); }
+
+/* a moldura dupla e, por baixo de tudo, a marca d'água do casal */
+.tabuleiro { position: relative; margin: var(--descer, 0) -14px 0; padding: 8px; border: 1.5px solid #D2B35C; border-radius: 10px; }
+.tabuleiro::before { content: ""; position: absolute; inset: 2.5px; border: 1px solid rgba(31,68,82,.4); border-radius: 7px; pointer-events: none; }
+@supports (mask-image: url("../img/casal-ouro.png")) {
+  .tabuleiro::after { content: ""; position: absolute; inset: 24% 9%; background: #1F4452; opacity: .055; mask: url("../img/casal-ouro.png") center / contain no-repeat; pointer-events: none; }
+}
+/* o tabuleiro ocupa a altura que sobra da tela, para o dado ficar à vista, sem fugir da forma da arte */
+.volta { --lt: calc(100cqi - 31px); container: volta / size; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); height: clamp(calc(var(--lt) * 1.02), calc(100vh - var(--fora, 13rem) - 1.5rem), calc(var(--lt) * 1.5)); height: clamp(calc(var(--lt) * 1.02), calc(100svh - var(--fora, 13rem) - 1.5rem), calc(var(--lt) * 1.5)); }
+/* as setas do sentido, no meio das duas laterais */
+.volta::before, .volta::after { content: ""; align-self: center; justify-self: center; grid-row: 1 / -1; width: 7px; height: 5px; background: var(--ouro); }
+.volta::before { grid-column: 1; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.volta::after { grid-column: 7; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.casas { display: contents; }
+.casa { --lado: min(13cqw, 9cqh); position: relative; place-self: center; width: var(--lado); height: var(--lado); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--lado) * .05) 0 calc(var(--lado) * .07); border: 1.5px solid var(--cor); border-radius: calc(var(--lado) * .16); background: var(--fundo); color: var(--cor); }
+.casa b { display: flex; align-items: center; justify-content: center; width: calc(var(--lado) * .27); height: calc(var(--lado) * .27); border-radius: 50%; background: var(--faixa); color: #FFFFFF; font: 700 calc(var(--lado) * .185)/1 var(--serifa); }
+.casa > svg:not(.peao) { width: calc(var(--lado) * .42); height: calc(var(--lado) * .42); }
+.casa small { font-weight: 700; font-size: calc(var(--lado) * .152); line-height: 1.1; letter-spacing: .02em; color: var(--letra); }
+.casa.n-INICIO { justify-content: center; gap: calc(var(--lado) * .05); }
+.casa.n-INICIO > svg:not(.peao) { color: var(--ouro-claro); }
+.casa.n-INICIO small { font-size: calc(var(--lado) * .17); }
+/* por onde já passaram, a casa ganha o anel dourado */
+.casa.andada { box-shadow: 0 0 0 2px var(--ouro); }
+.casa.n-INICIO.aqui { justify-content: flex-end; }
+.casa.aqui { z-index: 2; box-shadow: 0 0 0 2px var(--creme), 0 0 0 4px #1F4452; }
+.peao { position: absolute; left: 50%; bottom: calc(var(--lado) * .25); width: calc(var(--lado) * 1.06); height: calc(var(--lado) * .88); transform: translateX(-50%); }
+
+/* o miolo: --u é a medida do desenho, que segue o tamanho do tabuleiro, nunca o da letra */
+.miolo { --u: min(1cqw, .655cqh); grid-column: 2 / 7; grid-row: 2 / 10; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+.lado-altar { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2.1); }
+.miolo .l-MARCA { width: calc(var(--u) * 47); }
+.miolo .filete { width: calc(var(--u) * 48); gap: calc(var(--u) * 1.6); margin-top: calc(var(--u) * -.4); }
+.miolo .filete svg { width: calc(var(--u) * 4); height: calc(var(--u) * 4); }
+.miolo .sobretitulo { font-size: calc(var(--u) * 2.9); line-height: 1; letter-spacing: .26em; padding-left: .26em; margin-top: calc(var(--u) * -1); color: #47606A; white-space: nowrap; }
+.miolo .tranca { width: calc(var(--u) * 56); height: calc(var(--u) * 5.6); }
+.medalhao { display: flex; flex-direction: column; align-items: center; justify-content: center; width: calc(var(--u) * 26); height: calc(var(--u) * 26); margin: calc(var(--u) * 1.6) 0; border-radius: 50%; background: #1F4452; box-shadow: 0 0 0 calc(var(--u) * 1.1) var(--creme), 0 0 0 calc(var(--u) * 1.6) #D2B35C, 0 0 0 calc(var(--u) * 2.5) var(--creme), 0 0 0 calc(var(--u) * 2.9) #E3D2A0; }
+.medalhao .icone { width: calc(var(--u) * 9.5); height: calc(var(--u) * 9.5); color: var(--ouro); }
+.medalhao .l-ALTAR { width: calc(var(--u) * 17); color: #FFFFFF; margin-top: calc(var(--u) * .4); }
+.medalhao span { font-size: calc(var(--u) * 1.55); line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--ouro-claro); margin-top: calc(var(--u) * 1.4); white-space: nowrap; }
+.faixa-canteiros { display: grid; gap: calc(var(--u) * .9); width: calc(var(--u) * 65); padding: 0; border: 0; background: none; text-align: left; }
+.faixa-canteiros > span { display: flex; align-items: center; gap: calc(var(--u) * 2); height: calc(var(--u) * 8.4); padding: 0 calc(var(--u) * 2) 0 calc(var(--u) * 1); border: 1px solid var(--cor); border-radius: calc(var(--u) * 1.5); background: var(--painel); }
+.faixa-canteiros .medalha { width: calc(var(--u) * 7); height: calc(var(--u) * 7); }
+.faixa-canteiros .nome { flex: 1; min-width: 0; white-space: nowrap; }
+.faixa-canteiros small { display: block; font-size: calc(var(--u) * 3.1); font-weight: 700; line-height: 1.1; letter-spacing: .1em; color: var(--letra); }
+.faixa-canteiros em { display: block; font: italic calc(var(--u) * 2.55)/1.05 var(--serifa); color: #47606A; }
+.faixa-canteiros .pontos { gap: calc(var(--u) * .7); }
+.faixa-canteiros .pontos i { width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); border-width: 1px; }
+/* em ponto inteiro, para a semente sair redonda e não oval */
+@supports (width: round(1.4px, 1px)) {
+  .faixa-canteiros .pontos { gap: round(calc(var(--u) * .7), 1px); }
+  .faixa-canteiros .pontos i { width: round(calc(var(--u) * 2.5), 1px); height: round(calc(var(--u) * 2.5), 1px); }
+}
+.mesa > .pe { margin-top: 0; padding-top: 12px; }
+
+.depois { margin-top: 8px; }
+.depois h2 { text-align: center; border-top: 1px solid var(--linha); padding-top: 16px; }
+/* três colunas enquanto o nome mais longo couber inteiro; depois duas, depois uma */
+.adiante { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(6.1rem, calc((100% - 16.5px) / 3))), 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.adiante li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 8px; border: 1.5px solid var(--cor); border-radius: 12px; background: var(--fundo); color: var(--cor); }
+.adiante .face { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; }
+.adiante .icone { width: 34px; height: 34px; }
+.adiante .n-ALTAR .icone { color: var(--ouro-claro); }
+.adiante span { font-size: .8125rem; font-weight: 700; letter-spacing: .06em; color: var(--letra); }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.passos li { display: flex; gap: 12px; align-items: flex-start; }
+.dado { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(calc((100% - 30.5px) / 6), calc((282px - 100%) * 999), calc((100% - 12.5px) / 3)), 1fr)); gap: 6px; }
+.dado button { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0; border: 0; background: none; border-radius: 9px; }
+.dado .face { width: min(100%, 50px); height: auto; aspect-ratio: 1; }
+
+/* ------------------------------------------------------------------ carta */
+.tela:has(.tela-carta) { background: var(--mesa); }
+.tela-carta { flex: 1; display: flex; flex-direction: column; padding: 0 12px; }
+.lance { margin: 0; padding: 0 16px 8px; font-size: .9375rem; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.lance span { flex: 1 1 6rem; }
+.papel { position: relative; flex: 1; display: flex; flex-direction: column; }
+.tela-carta .papel { border-radius: 12px; overflow: hidden; background: var(--creme); box-shadow: 0 0 0 1px var(--linha), 0 3px 8px rgba(31,68,82,.18); }
+.tela-carta .papel::after { content: ""; flex: none; height: 9px; background: var(--faixa); }
+.faixa { display: flex; align-items: center; gap: 16px; padding: 16px 16px; background: var(--faixa); color: var(--sobre); }
+.faixa > div { min-width: 0; }
+.faixa h1 { margin: 0; font: 700 min(1.5rem, 7cqi)/1.15 var(--sans); letter-spacing: .14em; }
+.faixa p { margin: 0; font: italic 1.0625rem/1.25 var(--serifa); }
+.corpo { flex: 1; display: flex; flex-direction: column; padding: 16px 16px 12px; }
+.degraus { flex: 1; display: flex; flex-direction: column; }
+/* os três níveis dividem a altura da carta em partes iguais, com o fio entre eles, como no papel */
+.degrau { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: stretch; width: 100%; padding: 12px; border: 0; background: none; text-align: left; border-radius: 12px; }
+.degrau:not(.atual) + .degrau:not(.atual)::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--cor); opacity: .4; }
+.rotulo { display: flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 700; letter-spacing: .16em; color: var(--letra); }
+.rotulo .bola { background: var(--faixa); color: var(--sobre); letter-spacing: 0; }
+.frase { display: block; margin-top: 4px; font-size: 1.0625rem; line-height: 1.4; color: var(--tinta); }
+/* o nível em que vocês estão: a frase grande, no quadro da cor do naipe */
+.degrau.atual { padding: 12px; background: var(--painel); box-shadow: inset 0 0 0 1.5px var(--cor); }
+.degrau.atual p { margin: 8px 0 0; font: var(--carta-txt)/1.38 var(--sans); }
+.rodape-carta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 12px; font-size: .8125rem; font-weight: 700; letter-spacing: .16em; color: var(--tinta-suave); }
+.rodape-carta span:last-child { font-weight: 400; color: var(--letra); }
+.acoes { padding: 12px 8px 8px; display: grid; gap: 12px; }
+.extras { display: flex; justify-content: center; flex-wrap: wrap; margin: -4px 0 0; }
+.extras .texto { padding: 0 5px; letter-spacing: 0; }
+
+/* celular baixo: a carta aperta as folgas, nunca a letra da pergunta */
+@media (max-height: 700px) {
+  .faixa { padding: 9px 16px; }
+  .faixa .medalha { width: 46px; height: 46px; }
+  .corpo { padding: 10px 14px 8px; }
+  .degrau, .degrau.atual { padding: 9px 10px; }
+  .degrau.atual p { margin-top: 5px; }
+  .frase { margin-top: 2px; font-size: .9375rem; line-height: 1.35; }
+  .rodape-carta { margin-top: 4px; }
+  .corpo > .pergunta { padding: 10px 4px; }
+  .acoes { padding: 9px 4px 2px; gap: 6px; }
+}
+
+/* Espelho: a pergunta em itálico, no meio, e o quadro "Como funciona" */
+.corpo > .pergunta { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 4px; text-align: center; }
+.corpo > .pergunta p { margin: 0; font: var(--carta-txt)/1.4 var(--sans); }
+.n-ESPELHO .corpo > .pergunta p { font: italic calc(var(--carta-txt) * 1.2)/1.35 var(--serifa); }
+.como { border: 1.5px solid #8294A0; border-radius: 12px; background: #E1E3E7; padding: 12px 16px; text-align: center; }
+.como h2 { margin: 0 0 8px; }
+.como p { margin: 0; font-size: .9375rem; line-height: 1.4; }
+
+/* a carta chega de costas, para o tempo de ler o nome do jogo, e vira */
+.verso-carta { display: none; }
+.entra .verso-carta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #1F4452; color: #FFFFFF; pointer-events: none; animation: verso-some .74s linear both; }
+/* em duas fases: o verso fecha até sumir (.16s) e só então a frente abre (.22s); antes, o nome do jogo fica à vista (.58s) */
+/* a virada anima um número, e não o transform direto: no Safari o transform corre à parte, uns .2s atrasado, e a frente aparecia
+   antes de o verso fechar. Assim a virada e o verso andam no mesmo relógio */
+@property --largura { syntax: "<number>"; inherits: false; initial-value: 1; }
+.entra .papel:has(.verso-carta) { transform: scaleX(var(--largura)); animation: vira .96s both; }
+.verso-carta::before { content: ""; position: absolute; inset: 14px; z-index: 1; border: 1.5px solid var(--ouro-claro); border-radius: 10px; }
+.verso-carta .tranca-em-pe { width: 88px; height: 26%; }
+.verso-carta .tranca-em-pe ~ .tranca-em-pe { height: 13%; }
+.verso-carta .letreiro { width: 62%; }
+.verso-carta .filete { width: 36%; margin-top: -6px; color: var(--ouro-claro); }
+.verso-t1 .ref-verso { margin: -4px 0 4px .3em; color: #D9B24A; font: .8125rem/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; }
+.verso-t1 img { width: 64px; height: auto; }
+.verso-carta .fundo, .verso-carta .capa-ano { position: absolute; inset: 0; width: 100%; height: 100%; }
+.verso-carta .fundo { object-fit: cover; }
+.verso-t2 .fundo { object-fit: fill; }      /* o horizonte do fundo fica na altura do sol */
+.verso-carta .capa-ano { object-fit: contain; }
+.entra .verso-t2 { background: #3A2A4E; } .verso-t2::before { border-color: #F6C35A; }
+.entra .verso-t3 { background: #42525C; } .verso-t3::before { border-color: #DCE4E8; }
+.entra .verso-t4 { background: #8E3B22; } .verso-t4::before { border-color: #F0C9A0; }
+.entra .verso-t5 { background: #1E354F; } .verso-t5::before { border-color: #8FB4C8; }
+.entra .verso-t6 { background: #48683A; } .verso-t6::before { border-color: #C9DB8E; }
+@keyframes vira { 0%, 60.4% { --largura: 1; animation-timing-function: ease-in; } 77.1% { --largura: 0; animation-timing-function: ease-out; } 100% { --largura: 1; } }
+@keyframes verso-some { 0%, 99% { visibility: visible; } 100% { visibility: hidden; } }
+
+/* ------------------------------------------------------------------ canteiros: os painéis do Mapa */
+.canteiros { list-style: none; margin: 4px 0 16px; padding: 0; display: grid; gap: 8px; }
+.canteiro { display: flex; gap: 16px; align-items: center; width: 100%; padding: 12px 16px 12px 12px; border: 1.5px solid var(--cor); border-radius: 12px; background: var(--painel); text-align: left; }
+.canteiro .dados { flex: 1; min-width: 0; }
+.canteiro strong { display: block; color: var(--letra); letter-spacing: .16em; font-size: 1.0625rem; line-height: 1.25; }
+.canteiro em { display: block; font: italic 1.0625rem/1.25 var(--serifa); }
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 8px; font-size: .8125rem; }
+button.canteiro { min-height: 72px; }
+.escolhas { display: flex; flex-wrap: wrap; gap: 8px; }
+.escolhas button { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; border: 1.5px solid var(--cor); border-radius: 12px; background: var(--fundo); color: var(--letra); font-weight: 700; font-size: .8125rem; letter-spacing: .08em; }
+.escolhas button .icone { color: var(--cor); }
+.escolhas button[aria-pressed="true"] { background: var(--faixa); color: var(--sobre); }
+.escolhas button[aria-pressed="true"] .icone { color: var(--sobre); }
+
+/* ------------------------------------------------------------------ Altar e Pacto */
+.altar { flex: 1; display: flex; flex-direction: column; padding: 0 16px 16px; text-align: center; }
+.altar .papel { align-items: center; padding: 0 14px 12px; }
+.altar .cruz { width: 36px; height: 51px; margin-top: 4px; }
+.altar h1 { font: 700 .9375rem/1.3 var(--sans); letter-spacing: .3em; padding-left: .3em; color: #E7C978; margin: 8px 0 2px; }
+.altar .pergunta { width: 100%; }
+.altar h2 { font: 700 min(1.5rem, 7.4cqi)/1.25 var(--serifa); letter-spacing: .11em; padding-left: .11em; text-transform: uppercase; margin: 6px 0 0; }
+.altar h2::after { content: ""; display: block; width: 64px; margin: 9px auto 0; border-top: 1.5px solid var(--ouro); }
+.altar .pergunta p { font: var(--carta-txt)/1.4 var(--sans); margin: 16px 0 12px; }
+.altar .sub { font-size: .8125rem; line-height: 1.25; letter-spacing: .12em; padding-left: .12em; text-transform: uppercase; margin: 0; }
+.altar .papel .nota { margin: 8px 0 0; font-size: .8125rem; color: #F3ECDD; text-wrap: balance; }
+.altar .pe { margin-top: auto; }
+/* O desenho da temporada fica atrás, preso ao pé da tela. O texto tem o próprio fundo, que some embaixo: por mais que ele
+   cresça, com letra grande ou passagem aberta, nada se lê por cima do desenho. */
+.tela:has(.fundo-altar) { position: relative; isolation: isolate; background: var(--campo, #1F4452); }
+.fundo-altar { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: 100vh; height: 100svh; max-height: 100%; }
+.tela:has(.fundo-altar) { --chao: var(--campo, #1F4452); }
+@supports (color: color-mix(in srgb, red, blue)) { .tela:has(.fundo-altar) { --chao: color-mix(in srgb, var(--campo, #1F4452) 78%, transparent); } }
+.tela:has(.fundo-altar) > .barra { background: var(--chao); }
+.fundo-altar + .papel { flex: none; margin: 0 -16px; padding: 0 30px 40px; background: linear-gradient(var(--chao) calc(100% - 40px), transparent); }
+.fundo-altar ~ .pe .contorno { background: var(--campo, #1F4452); }
+.fundo-altar ~ .pe .confirma .contorno { background: transparent; }
+.fundo-altar ~ .pe .espere { margin: 0; padding: 12px; border-radius: 12px; background: var(--campo, #1F4452); }
+.no-chao { margin: 0 -16px -16px; padding: 4px 16px 8px; background: var(--campo, #1F4452); }
+.altar .no-chao .nota { flex: 1 1 100%; margin: 8px 0 0; color: #F3ECDD; }
+/* o Pacto continua um papel, com moldura */
+.pacto .papel { padding: 16px 16px 20px; border: 1.5px solid var(--ouro-claro); border-radius: 12px; }
+.pacto .papel:has(+ .selo) { flex: none; padding-bottom: 44px; }
+.selo { width: 158px; margin: -34px auto 0; position: relative; }
+.selo .selo-pacto { display: block; width: 100%; height: auto; }
+.pacto h1 { width: 74%; margin: 4px 0 0; padding: 0; color: var(--ouro-claro); }
+.pacto h1 .letreiro { width: 100%; }
+.pacto h1::after { content: ""; display: block; width: 45%; margin: 16px auto 0; border-top: 1.5px solid var(--ouro-claro); }
+.pacto .papel p { font: calc(var(--carta-txt) * .85)/1.4 var(--sans); margin: 0 0 6px; max-width: 22em; }
+.pacto .papel p.primeira { font: italic var(--carta-txt)/1.3 var(--serifa); color: #F0CB74; margin: 10px 0 8px; }
+.pacto .casal { width: 56px; height: auto; margin-top: 8px; }
+.pacto .papel p.sub { font-size: .8125rem; margin: 8px 0 12px; }
+.assinaturas { width: 100%; margin: 0; text-align: left; }
+.assinaturas > div { display: flex; flex-direction: column; margin-top: 8px; }
+.assinaturas dd { display: flex; align-items: flex-end; min-height: 40px; margin: 0; padding: 0 6px 2px; border-bottom: 1.5px solid #D0A640; font: italic 1.0625rem/1.3 var(--serifa); color: #C3CFD0; }
+.assinaturas dd.posta { min-height: 56px; font-size: 1.25rem; color: #FFFFFF; }
+.assinaturas dt { font-size: .8125rem; font-weight: 700; letter-spacing: .2em; color: #E7C978; margin-top: 3px; }
+
+/* ------------------------------------------------------------------ Jardim: o envelope selado e as cartas vinho */
+.envelope { align-self: center; width: min(100%, 318px); margin: 0 0 12px; }
+.envelope.menor { width: min(66%, 200px); margin-top: -28px; }
+.envelope-novo { display: block; width: 100%; height: auto; }
+.acoes { transition: opacity .15s; } .acoes[inert] { opacity: .35; }
+.epigrafe { font: italic 1.0625rem/1.35 var(--serifa); text-align: center; }
+.epigrafe span { display: block; font: 700 .8125rem var(--sans); letter-spacing: .18em; text-transform: uppercase; margin-top: 4px; }
+.n-SELADO .corpo { align-items: center; }
+.n-SELADO .rodape-carta { width: 100%; }
+.n-SELADO .epigrafe { color: var(--vinho); margin: 14px 0 0; }
+.numero { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin-top: 8px; border: 2px solid var(--vinho); border-radius: 50%; color: var(--vinho); font: 700 1.5rem/1 var(--serifa); flex: none; }
+.n-SELADO .fio { border-color: #B98089; }
+.n-SELADO .faixa h1 { font: 700 min(1.25rem, 6.4cqi)/1.15 var(--serifa); letter-spacing: .1em; }
+.marcar { display: flex; align-items: center; gap: 16px; min-height: 56px; width: 100%; padding: 8px 0; background: none; border: 0; text-align: left; font-size: 1.0625rem; }
+.marcar i { width: 28px; height: 28px; border: 2px solid var(--tinta); border-radius: 8px; flex: none; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; }
+.marcar[aria-pressed="true"] i { background: var(--tinta); color: var(--creme); }
+.marcar[aria-pressed="true"] i::after { content: "✓"; }
+.marcar .estado { margin-left: auto; font-size: .9375rem; font-weight: 700; }
+
+/* ------------------------------------------------------------------ porta de saída, ajustes e sobre */
+.porta .serif { font-size: 1.25rem; }
+.violencia { border-left: 5px solid var(--vinho); padding: 2px 0 2px 16px; margin: 8px 0 16px; }
+/* número, a quem liga e "Ligar"; sem espaço, "Ligar" desce para a linha de baixo */
+.fones a { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; color: inherit; text-decoration: none; }
+.fones b { font: 700 1.5rem var(--serifa); min-width: 2.4em; }
+.fones span { flex: 1; font-size: .9375rem; }
+.fones em { font-style: normal; font-weight: 700; font-size: .8125rem; letter-spacing: .1em; text-decoration: underline; }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.4rem), 1fr)); gap: 8px; }
+.opcoes button { min-height: 56px; border: 1.5px solid var(--tinta); border-radius: 12px; background: none; font-family: var(--sans); }
+.opcoes button[aria-pressed="true"] { background: var(--tinta); color: var(--creme); }
+.opcoes button:nth-child(1) { font-size: 1.125rem; } .opcoes button:nth-child(2) { font-size: 1.3rem; } .opcoes button:nth-child(3) { font-size: 1.5rem; }
+.logo { width: 100%; max-width: 260px; height: auto; align-self: center; margin: 8px 0 16px; }
+
+/* ------------------------------------------------------------------ celular guardado: a carta virada para baixo */
+.guardado { position: fixed; inset: 0; background: #0D232C; color: #F3ECDD; display: flex; flex-direction: column; z-index: 10; }
+.guardado .volta-toque { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; min-height: 0; margin: 0 16px 16px; padding: 16px; background: none; border: 1.5px solid #8A733A; border-radius: 12px; font: italic 1.5rem/1.5 var(--serifa); }
+.guardado .tranca-em-pe { width: 88px; height: 24%; opacity: .55; }
+.guardado .letreiro { width: min(62%, 240px); opacity: .7; }
+.guardado .capa-ano { flex: 0 1 auto; min-height: 0; width: auto; height: 68%; max-width: 100%; object-fit: contain; opacity: .6; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
+.guardado .barra { width: 100%; max-width: 480px; margin: 0 auto; }
+.guardado :focus-visible { outline-color: #F3ECDD; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .entra .verso-carta { display: none; }
+}
+
+/* posição das casas: em pé, 7 por 10; deitado, 10 por 7 (mais abaixo) */
+.c1 { grid-column: 1; } .c2 { grid-column: 2; } .c3 { grid-column: 3; } .c4 { grid-column: 4; } .c5 { grid-column: 5; } .c6 { grid-column: 6; } .c7 { grid-column: 7; }
+.l1 { grid-row: 1; } .l2 { grid-row: 2; } .l3 { grid-row: 3; } .l4 { grid-row: 4; } .l5 { grid-row: 5; } .l6 { grid-row: 6; } .l7 { grid-row: 7; } .l8 { grid-row: 8; } .l9 { grid-row: 9; } .l10 { grid-row: 10; }
+
+/* === letra grande (até 200%) e tela muito estreita ===
+   Regra: nenhuma coluna tem largura fixa. O que não cabe desce para a linha de baixo, inteiro. As medidas do tabuleiro
+   seguem o tabuleiro, não a letra: ele é o desenho; o texto que se lê está em volta e nos Canteiros.
+   Conferir: node ferramentas/mede_letra_grande.mjs (o teste testes/letra-grande.test.mjs roda a mesma medição). */
+@media (max-width: 340px) {
+  .capa .atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); width: 100%; }
+  .no-menu { min-width: 48px; padding: 4px; }
+}
+@container tela (max-width: 16rem) {
+  .canteiro, .faixa { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .marcar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; }
+  .marcar .estado { grid-column: 2; margin-left: 0; }
+  .canteiro strong, .rotulo { letter-spacing: .02em; }
+  .rotulo { gap: 6px; }
+  .corpo { padding-left: 10px; padding-right: 10px; }
+  .degrau, .degrau.atual { padding-left: 8px; padding-right: 8px; }
+}
+
+/* === celular deitado e computador: o tabuleiro da caixa, 10 por 7 ===
+   A tela usa a largura inteira e os botões de ação vão para uma coluna à direita, que acompanha a rolagem.
+   Com letra muito grande as duas colunas não cabem: fica uma coluna só, na largura inteira.
+   Conferir: node ferramentas/mede_letra_grande.mjs --perfis deitado,deitado-pequeno,deitado-letra-200 */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .tela { max-width: 60rem; }
+  .volta { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr)); height: 44cqi; }
+  /* sete linhas: o meio cai em cima de uma casa; a seta vai para a divisa da 3ª com a 4ª */
+  .volta::before, .volta::after { grid-row: 3 / 5; }
+  .volta::after { grid-column: 10; }
+  .casa { --lado: min(9.2cqw, 13cqh); }
+  .dc1 { grid-column: 1; } .dc2 { grid-column: 2; } .dc3 { grid-column: 3; } .dc4 { grid-column: 4; } .dc5 { grid-column: 5; } .dc6 { grid-column: 6; } .dc7 { grid-column: 7; } .dc8 { grid-column: 8; } .dc9 { grid-column: 9; } .dc10 { grid-column: 10; }
+  .dl1 { grid-row: 1; } .dl2 { grid-row: 2; } .dl3 { grid-row: 3; } .dl4 { grid-row: 4; } .dl5 { grid-row: 5; } .dl6 { grid-row: 6; } .dl7 { grid-row: 7; }
+  .miolo { --u: min(.58cqw, .93cqh); grid-column: 2 / 10; grid-row: 2 / 7; flex-direction: row; }
+  .tabuleiro::after { inset: 14% 24%; }
+
+  /* duas colunas enquanto a tela comportar 34 letras-base de largura */
+  @container tela (min-width: 34rem) {
+    /* a coluna dos botões tem de 11 a 15 letras-base: em tela mais estreita ela cede espaço ao conteúdo */
+    .meio, .capa, .altar, .tela-carta { display: grid; grid-template-columns: minmax(0, 1fr) clamp(11rem, 30%, 15rem); column-gap: 20px; align-content: start; }
+    .meio > *, .capa > *, .altar > *, .tela-carta > * { grid-column: 1; }
+    .meio > .pe, .capa > .pe, .altar > .pe, .tela-carta > .acoes {
+      grid-column: 2; grid-row: 1 / span 30; align-self: start;
+      position: sticky; top: 8px; margin-top: 0; padding-top: 0;
+    }
+    /* capa: os botões ficam no meio da altura */
+    .capa { align-content: center; }
+    .capa > * { justify-self: center; }
+    .capa > .pe { align-self: center; justify-self: stretch; position: static; }
+    .capa .casal { margin-top: 0; }
+    .tela-carta > .acoes { padding: 0; }
+    /* na mesa, a vez e o nível vão para o alto da coluna dos botões: o tabuleiro ganha a altura toda */
+    .mesa { grid-template-rows: auto 1fr; }
+    .mesa > .vez { grid-column: 2; grid-row: 1; align-self: start; }
+    .mesa > .tabuleiro { grid-column: 1; grid-row: 1 / span 2; margin-right: 0; }
+    .mesa > .pe { grid-row: 2; }
+    .mesa > .depois { grid-row: 3; }
+    .volta { height: min(calc(100vh - 5.4rem), 42cqi); }
+    /* Pacto: na coluna estreita o lembrete vai para depois dos botões, para eles não descerem da tela */
+    .pacto > .pe > .nota { order: 1; }
+  }
+}

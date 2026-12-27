@@ -1,0 +1,20 @@
+/* A mesa em 3D. A cena fica atrás da página, na tela inteira; o alto e os botões ficam por cima dela.
+   --mesa-ar é a cor do ar em volta da mesa naquele ano, posta por js/mesa3d.js. */
+#mesa3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+#mesa3d[hidden] { display: none; }
+html.mesa-3d #app { position: relative; z-index: 1; }
+html.mesa-3d .tela.na-mesa-3d { background: transparent !important; }   /* vence a cor do ano, que também é posta à força */
+/* o tabuleiro de sempre continua na página, no mesmo lugar, para o leitor de tela e para marcar onde a mesa aparece */
+html.mesa-3d .na-mesa-3d .mesa > .tabuleiro { opacity: 0; pointer-events: none; }
+html.mesa-3d .na-mesa-3d .barra { background: linear-gradient(rgba(var(--mesa-ar, 15, 38, 46), .86), rgba(var(--mesa-ar, 15, 38, 46), .5) 70%, transparent); border-bottom-color: transparent; }
+/* a placa de quem joga e o pé dos botões ficam legíveis por cima da mesa */
+html.mesa-3d .na-mesa-3d .mesa > .vez { margin: 0 -8px 8px; padding: 8px 12px; border-radius: 12px; background: rgba(var(--mesa-ar, 15, 38, 46), .8); }
+html.mesa-3d .na-mesa-3d .mesa > .pe { background: linear-gradient(transparent, rgba(var(--mesa-ar, 15, 38, 46), .9) 22px); box-shadow: 0 60px 0 rgba(var(--mesa-ar, 15, 38, 46), .9); }
+.ver-mesa { justify-self: end; margin: 0 0 -4px; padding: 8px 14px; min-height: 44px; border: 1.5px solid var(--ouro); border-radius: 999px; background: rgba(var(--mesa-ar, 15, 38, 46), .72); color: var(--creme); font-weight: 700; text-decoration: none; }
+/* a linha da regra do ano (os muros, a Mesa, a Maré) também fica numa placa, logo abaixo da de quem joga */
+html.mesa-3d .na-mesa-3d .mesa > .linha-do-ano { width: auto; margin: -4px -8px 8px; padding: 6px 12px; border-radius: 12px; background: rgba(var(--mesa-ar, 15, 38, 46), .8); }
+/* na jornada em um celular só, a faixa "com quem está o celular" também ganha placa: o botão do outro não fica solto sobre a mesa */
+html.mesa-3d .na-mesa-3d .com-quem button { background: rgba(var(--mesa-ar, 15, 38, 46), .8); color: var(--creme); }
+html.mesa-3d .na-mesa-3d .com-quem button[aria-pressed="true"] { background: #F3ECDD; color: var(--tinta); }
+/* o recado e o aviso de rede da jornada, legíveis por cima da mesa */
+html.mesa-3d .na-mesa-3d .mesa > .recado, html.mesa-3d .na-mesa-3d .mesa > .sem-rede { padding: 6px 12px; border-radius: 12px; background: rgba(var(--mesa-ar, 15, 38, 46), .8); color: var(--creme); }

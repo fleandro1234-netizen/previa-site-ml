@@ -1,0 +1,621 @@
+/* As peças que só existem na saga: os tabuleiros das temporadas 2 a 6, a casa, a regra de cada ano e a jornada.
+   As cores de cada ano vêm de css/temporadas.css, geradas da arte aprovada. Letra e botões são os de estilo.css. */
+.escura .linha-do-ano, .escura .com-quem { color: var(--creme); }
+.escura .canteiro, .escura .muro, .escura .papel-claro, .escura .confirma, .escura .lugar, .escura .escolhas button { color: var(--tinta); }
+.escura .confirma .botao, .escura .papel-claro .botao, .escura .escrito .botao { background: var(--tinta); border-color: var(--tinta); color: #F3ECDD; }
+.escura .confirma .botao.contorno, .escura .papel-claro .botao.contorno, .escura .escrito .botao.contorno { background: transparent; color: var(--tinta); }
+.escura .confirma .nota, .escura .papel-claro .nota { color: var(--tinta-suave); }
+.escura .vez p { color: #E9DDC4; }
+.escura .serif.centro em { color: #F0CB74; }
+.escura .marcador b { color: var(--tinta); }
+.escura .botao:disabled { background: transparent; border-color: currentColor; color: #C3CFD0; }
+.campo-do-ano { background: var(--campo) !important; }
+.campo-do-ano .depois h2 { border-top-color: rgba(243,236,221,.35); }
+.meio > .botao + .botao { margin-top: 12px; }
+.botao.miudo { min-height: 48px; font-size: .9375rem; padding: 8px 12px; }
+.botao.discreto { border-color: transparent !important; text-decoration: underline; text-underline-offset: 3px; min-height: 48px; font-size: .9375rem; }
+.erro { margin: 0; padding: 12px 16px; border-radius: 8px; background: #F7E0DC; color: #7A1F2E; font-weight: 700; }
+
+.escura .passos .bola { background: #F3ECDD; color: var(--tinta); }
+/* o dado numa linha só: o do app e o de vocês, para o tabuleiro caber inteiro acima */
+.rolagem { display: flex; flex-wrap: wrap; gap: 12px; }
+.rolagem .botao { flex: 1 1 11rem; width: auto; }
+.rolagem .botao.contorno { flex: 1 1 7rem; padding: 12px 8px; font-size: 1.0625rem; }
+.rolagem .botao.derruba { flex-basis: 100%; }
+/* duas linhas sempre reservadas: o tabuleiro não sobe nem desce quando o recado quebra */
+.mesa .quem p { min-height: 2.6em; }
+/* celular com a barra do navegador: os três botões na mesma linha, e a altura vai para o tabuleiro */
+@media (max-height: 720px) {
+  .rolagem:has(.derruba) { gap: 6px; }
+  .rolagem:has(.derruba) .botao { flex: 1 1 5.2rem; padding: 6px; gap: 6px; font-size: .9375rem; line-height: 1.15; }
+  .rolagem:has(.derruba) .botao:first-child { flex-basis: 8.6rem; }
+  .derruba .antes { display: none; }
+  .mesa > .vez { margin-bottom: 0; }
+  /* listas de cinco escolhas: apertam a folga para a última e o botão ficarem à vista */
+  .meio > h1::after { margin-top: 6px; }
+  .muros { gap: 6px; } .muros .muro { min-height: 48px; padding-top: 5px; padding-bottom: 5px; line-height: 1.25; }
+  button.canteiro { min-height: 58px; padding-top: 3px; padding-bottom: 3px; }
+  .canteiros:has(button) { gap: 6px; } .canteiros:has(button) > li { margin: 0; }
+}
+
+/* ------------------------------------------------------------------ tabuleiros da arte aprovada */
+.tabuleiro.da-arte { margin: 0 -20px; padding: var(--descer, 0) 0 0; border: 0; border-radius: 0; }
+.tabuleiro.da-arte::before, .tabuleiro.da-arte::after { content: none; }
+/* o tabuleiro inteiro à vista, com o dado embaixo: --fora é a altura de tudo o que não é tabuleiro, medida na tela por
+   caberTabuleiro (js/app.js). svh: no celular, a altura com a barra do navegador aberta, para o desenho não mudar de tamanho ao rolar.
+   Só com letra de aparelho muito grande ele para de encolher (metade da largura) e a página rola. */
+.moldura-arte { position: relative; margin: 0 auto; width: min(100%, max(min(100%, 13rem), calc((100vh - var(--fora, 17rem)) * var(--prop, .64)))); width: min(100%, max(min(100%, 13rem), calc((100svh - var(--fora, 17rem)) * var(--prop, .64)))); }
+/* largura dividida pela altura do quadro de cada temporada: 249,6 por 396,8 menos o `topo` de QUADRO (js/tabuleiro.js) */
+[data-t="2"] { --prop: .819; } [data-t="3"] { --prop: .822; } [data-t="4"] { --prop: .808; } [data-t="5"] { --prop: .806; } [data-t="6"] { --prop: .737; }
+.arte { display: block; width: 100%; height: auto; }
+.estreia { position: relative; }
+.reserva { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
+.toque-mapa { position: absolute; inset: 0; width: 100%; border: 0; background: none; padding: 0; }
+.anel { fill: none; stroke: #F0C24B; stroke-width: 1.9; opacity: 0; }
+.anel.andada { opacity: 1; }
+.anel.aqui { opacity: 1; stroke: #FFFDF6; stroke-width: 2.4; }
+.peao-arte { filter: drop-shadow(0 1.2px 1px rgba(16,40,50,.45)); }
+.veu { fill: rgba(24,32,38,.62); }
+.arco-cadeado { fill: none; stroke: #F0C24B; stroke-width: 2.2; }
+.corpo-cadeado { fill: #F0C24B; }
+.peca-vestida { fill: none; stroke: #F0C24B; stroke-width: 1.8; }
+.posto { fill: #FFFFFF; stroke: #7E341F; stroke-width: .8; }
+.posto.cheio { fill: #B5452C; }
+.prato-cheio { fill: none; stroke: #F0C24B; stroke-width: 1.8; }
+.linha-do-ano { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; text-align: left; font-size: .9375rem; line-height: 1.3; }
+.linha-do-ano strong { font: 700 1.0625rem var(--serifa); }
+.linha-do-ano span { text-decoration: underline; text-decoration-color: rgba(243,236,221,.5); text-underline-offset: 3px; }
+
+/* o dado fica à mão, embaixo, enquanto o tabuleiro rola por trás */
+.mesa > .pe { position: sticky; bottom: 0; z-index: 3; margin: 0 -20px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--creme) 14px); }
+.campo-do-ano .mesa > .pe { background: linear-gradient(transparent, var(--campo) 14px); }
+.mesa > .pe:empty { display: none; }
+.ver-maior { display: none; }
+/* em tela baixa, ou com a letra do aparelho grande, a barra fixa tomaria o tabuleiro: ali ela fica no lugar dela */
+@media (max-height: 36em) { .mesa > .pe { position: static; } }
+@media (max-height: 36em) and (orientation: portrait) { .mesa > .pe { padding-top: 8px; padding-bottom: 8px; } .mesa > .pe .botao { min-height: 48px; } }
+@container tela (max-width: 19rem) { .mesa > .pe { position: static; } }
+.mesa > .pe > p { margin: 0; }
+/* o dado: um cubo creme de pontos petróleo, com a mesma face do botão */
+.dado-rolando { --d: 124px; position: absolute; inset: 0; z-index: 4; pointer-events: none; perspective: 900px; }
+.corpo-dado, .sombra-dado { position: absolute; left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); }
+.corpo-dado { transform-style: preserve-3d; }
+.cubo { position: absolute; inset: 0; transform-style: preserve-3d; }
+.lado { position: absolute; inset: 0; border-radius: 17%; background: #E6DAC0; backface-visibility: hidden; overflow: hidden; }
+.recheio { position: absolute; inset: 0; border-radius: 9%; background: #D3C5A3; backface-visibility: hidden; scale: .96 .96 .96; }
+.lado .face { width: 100%; height: 100%; }
+.lado .face rect { stroke: #D8C9A6; stroke-width: 1.4; }
+.lado i { position: absolute; inset: 0; background: #14303B; opacity: 0; }
+.d1 { transform: translateZ(calc(var(--d) * .49)); }
+.d2 { transform: rotateX(90deg) translateZ(calc(var(--d) * .49)); }
+.d3 { transform: rotateY(90deg) translateZ(calc(var(--d) * .49)); }
+.d4 { transform: rotateY(-90deg) translateZ(calc(var(--d) * .49)); }
+.d5 { transform: rotateX(-90deg) translateZ(calc(var(--d) * .49)); }
+.d6 { transform: rotateY(180deg) translateZ(calc(var(--d) * .49)); }
+.sombra-dado { border-radius: 50%; background: radial-gradient(closest-side, rgba(8,22,30,.75), rgba(8,22,30,0)); opacity: 0; }
+.bandeja { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px 16px; border: 1.5px solid var(--ouro); border-radius: 12px; background: rgba(251,246,234,.96); color: var(--tinta); }
+.vaga-dado { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #D8C9A6; }
+.vaga-dado .face { width: 100%; height: 100%; }
+.vaga-dado .face rect { stroke: #D8C9A6; stroke-width: 1.4; }
+.bandeja p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; opacity: 0; transition: opacity .18s; }
+.bandeja.saiu p { opacity: 1; }
+.bandeja strong { font: 700 1.25rem/1.2 var(--serifa); }
+.contadas { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.contadas i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #B98F2A; transition: background .12s; }
+.contadas i.cheio { background: #C49D28; animation: pulsa .3s ease-out; }
+@keyframes pulsa { 40% { transform: scale(1.5); } }
+
+/* a casa em que o peão está respira; a que ele pisa solta uma onda */
+.anel.aqui { animation: respira 2.4s ease-in-out infinite; }
+@keyframes respira { 50% { stroke-opacity: .45; } }
+.casa.aqui { animation: respira-casa 2.4s ease-in-out infinite; }
+@keyframes respira-casa { 50% { box-shadow: 0 0 0 2px var(--creme), 0 0 0 6px rgba(31,68,82,.45); } }
+.casa.com-peao, .medalhao.com-peao { z-index: 3; }
+.peao { transform-origin: 0 100%; }
+.onda { pointer-events: none; }
+.medalhao { --lado: calc(var(--u) * 14); position: relative; }
+.medalhao .peao { bottom: 26%; }
+.medalhao span.onda { margin: 0; }
+span.onda { position: absolute; inset: 0; border: 2.5px solid var(--ouro); border-radius: inherit; animation: onda .55s ease-out both; }
+circle.onda { fill: none; stroke: #FFE08A; stroke-width: 2.2; transform-box: fill-box; transform-origin: center; animation: onda .55s ease-out both; }
+.onda.forte { animation-name: onda-forte; animation-duration: .7s; }
+.onda.o1 { animation-delay: .15s; } .onda.o2 { animation-delay: .3s; }
+@keyframes onda { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes onda-forte { from { transform: scale(.9); opacity: 1; } to { transform: scale(2.1); opacity: 0; } }
+
+/* as peças: a ficha voa, o muro sobe e tomba, o cadeado cai e abre, o prato se fecha em ouro */
+.ficha-voa { position: absolute; left: -17px; top: -17px; z-index: 4; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cor, #F0C24B); color: #FFFFFF; box-shadow: 0 0 0 2px #FFFDF6, 0 5px 10px rgba(10,25,32,.4); pointer-events: none; }
+.ficha-voa .icone { width: 20px; height: 20px; }
+.espera-ficha { opacity: 0; }
+.pontos i.espera-ficha { opacity: 1; background: none; }
+.ficha, .posto, .muro-arte, .cadeado, .prato-cheio, .peca-vestida { transform-box: fill-box; transform-origin: center; }
+.pousou { animation: pousa .5s ease-out; }
+@keyframes pousa { 0% { transform: scale(.4); } 35% { transform: scale(2.1); } 65% { transform: scale(.85); } 100% { transform: none; } }
+.muro-arte { transform-origin: 50% 100%; }
+.muro-arte.chegou { animation: ergue .7s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes ergue { from { transform: translateY(12px) scaleY(0); } }
+.muro-arte.saiu { transform-origin: 100% 100%; animation: tomba .9s ease-in both; }
+@keyframes tomba { 25% { transform: rotate(-4deg); opacity: 1; } 70% { transform: rotate(78deg) translateY(4px); opacity: 1; } 100% { transform: rotate(90deg) translateY(16px); opacity: 0; } }
+.cadeado.chegou { animation: tranca .7s ease-in both; }
+@keyframes tranca { from { transform: translateY(-34px); opacity: 0; } 55% { transform: none; opacity: 1; } 70% { transform: translateY(-3px); } 85% { transform: none; } }
+.cadeado.saiu { animation: abre .9s ease-in both; }
+@keyframes abre { 20% { transform: rotate(-5deg); } 40% { transform: rotate(5deg); } 60% { transform: none; opacity: 1; } 100% { transform: translateY(26px) rotate(12deg); opacity: 0; } }
+.prato-cheio.chegou, .peca-vestida.chegou { animation: fecha .8s .5s ease-out both; }
+@keyframes fecha { from { transform: scale(1.7); opacity: 0; } }
+.saiu.prato-cheio, .saiu.peca-vestida { animation: onda .5s ease-out both; }
+.linha-do-ano .mudou { animation: avisa .9s ease-out; }
+@keyframes avisa { 30% { color: #F0C24B; } }
+
+/* a Maré atravessa o tabuleiro */
+.vagas { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.vagas svg { position: absolute; left: -25%; top: 0; width: 150%; height: 110%; animation: vaga 1.8s ease-in-out both; }
+.vagas svg + svg { animation-delay: .14s; animation-name: vaga-dois; }
+.vagas path { fill: #6FA7BE; fill-opacity: .5; stroke: #E9F3F5; stroke-width: 3; }
+.vagas svg + svg path { fill: #2C5F78; }
+@keyframes vaga { from { transform: translate(9%, 100%); } 45% { transform: translate(-6%, 22%); } to { transform: translate(8%, 104%); } }
+@keyframes vaga-dois { from { transform: translate(-9%, 100%); } 45% { transform: translate(7%, 40%); } to { transform: translate(-8%, 104%); } }
+
+/* ------------------------------------------------------------------ a casa e as temporadas */
+.obra { display: block; width: 100%; height: clamp(15rem, 42vh, 21rem); margin: 4px 0 12px; border-radius: 12px; background: #23394A; }
+/* a casa toma a tela: o título em cima, a frase e os botões sobre o jardim, e o resto da página logo abaixo */
+.da-casa { flex: 1; display: flex; flex-direction: column; }
+.casa-cheia { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: #23394A; color: #F3ECDD; }
+.casa-cheia.menor { min-height: 80vh; min-height: 80svh; }
+html:has(#app .casa-cheia) { background: #14283A; }   /* no Safari, a faixa do relógio segue a página: a do céu, não a da temporada */
+.casa-cheia .obra { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; background: none; }
+.casa-cheia > h1 { font-size: min(1.5rem, 7.4cqi); letter-spacing: .1em; padding: 0 20px 0 calc(20px + .1em); margin: 4px 0 200px; text-transform: uppercase; text-align: center; }
+.casa-cheia > h1::after { content: ""; display: block; width: 64px; margin: 9px auto 0; border-top: 1.5px solid var(--ouro); }
+/* os 200 pontos embaixo do título são da casa: com letra muito grande a página cresce, e ela não some */
+.casa-cheia > .pe { padding: 0 20px max(24px, env(safe-area-inset-bottom)); }
+.casa-cheia .serif { margin: 0 0 4px; }
+.casa-cheia .serif.centro em { color: #F0CB74; }
+.casa-cheia .nota { color: #F3ECDD; margin: 0; }
+.casa-cheia .extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+.da-casa h2:focus { outline: none; }
+.estacoes { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 12px; }
+.estacao { display: flex; gap: 16px; align-items: center; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: var(--campo, #1F4452); color: #F3ECDD; text-align: left; }
+.estacao img { flex: none; width: 92px; height: auto; border-radius: 8px; }
+.estacao .dados { flex: 1; min-width: 0; display: grid; gap: 3px; font-size: .9375rem; line-height: 1.3; }
+.estacao small { font-size: .9375rem; }
+.estacao strong { font: 700 1.25rem/1.2 var(--serifa); letter-spacing: .04em; }
+.estacao em { font: italic 1.0625rem/1.3 var(--serifa); color: #F0DFB2; }
+.situacao { display: block; font-weight: 700; font-size: .9375rem; }
+.estacao .situacao::before { content: "✓ "; }
+/* a capa da temporada: a cena do vídeo aprovado no alto, que some na cor da temporada, e o título por cima */
+.cena { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: min(21rem, 46svh); object-fit: cover; object-position: center 30%; pointer-events: none; }
+.tela:has(.cena) { position: relative; isolation: isolate; }
+.tela:has(.cena) > .barra { position: relative; z-index: 1; background: linear-gradient(rgba(16,18,28,.8), rgba(16,18,28,.74) 62%, transparent); }
+.estreia::before { content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: calc(min(21rem, 46svh) + 1px); background: linear-gradient(transparent 16%, color-mix(in srgb, var(--campo, #1F4452) 82%, transparent) 56%, var(--campo, #1F4452) 90%); pointer-events: none; }
+.estreia { position: static; }
+.estreia > :not(.cena, .reserva) { position: relative; z-index: 1; }
+.topo-estreia { padding-top: min(8.5rem, 17svh); margin-bottom: 12px; text-align: center; }
+.topo-estreia p { margin: 0 0 4px; }
+.topo-estreia h1 { font-size: min(2.125rem, 9.4cqi); line-height: 1.18; letter-spacing: .06em; padding-left: .06em; text-transform: uppercase; text-wrap: balance; margin: 0 0 8px; text-shadow: 0 1px 10px var(--campo, #1F4452); }
+.topo-estreia .filete { width: 11rem; max-width: 60%; margin: 0 auto 8px; color: var(--ouro-claro); }
+.ordem { font-size: .9375rem; }
+.topo-estreia .ordem { font: 700 .8125rem/1.25 var(--sans); letter-spacing: .16em; padding-left: .16em; text-transform: uppercase; color: #F0DFB2; text-shadow: 0 1px 6px var(--campo, #1F4452); }
+.topo-estreia .verso { font: italic 1.0625rem/1.35 var(--serifa); }
+.topo-estreia .ref { font-size: .9375rem; color: #F0DFB2; }
+.pergunta-do-ano { font: 700 1.5rem/1.3 var(--serifa); text-align: center; text-wrap: balance; margin: 4px 0 8px; }
+.estreia .medalhas { margin: 2px 0 8px; }
+
+/* ------------------------------------------------------------------ campos e escolhas */
+.campo { display: grid; gap: 8px; min-width: 0; margin: 0 0 12px; font-weight: 700; }
+.par:has(> .campo) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.6rem), 1fr)); }
+.campo input, .campo textarea { width: 100%; min-width: 0; min-height: 52px; padding: 12px 12px; border: 1.5px solid var(--tinta); border-radius: 8px; background: #FFFDF6; color: #16323D; font: 1.0625rem/1.35 var(--sans); }
+.campo textarea { resize: vertical; }
+.campo .faltam:empty { margin-top: -6px; }   /* vazio, não ocupa nem o espaço entre as linhas */
+/* no Safari do iPhone o campo de dia e de hora ignora a largura e sai pela direita da tela: sem a aparência do aparelho, ele obedece */
+.campo input[type="time"], .campo input[type="date"] { -webkit-appearance: none; appearance: none; max-width: 100%; }
+.campo input::-webkit-date-and-time-value { text-align: left; }
+.campo small { font-weight: 400; font-size: .9375rem; color: var(--tinta-suave); }
+.escura .campo small { color: #E9DDC4; }
+.escrito > .botao + .botao, .escrito > .botao + p { margin-top: 12px; }
+.campo .letras { text-transform: uppercase; letter-spacing: .3em; text-align: center; font: 700 1.5rem var(--serifa); }
+.escolhas button:not([class^="n-"]):not([class*=" n-"]) { border: 1.5px solid var(--tinta); background: transparent; color: var(--tinta); letter-spacing: 0; font-size: 1.0625rem; padding: 0 16px; }
+.escolhas button:not([class^="n-"]):not([class*=" n-"])[aria-pressed="true"] { background: var(--tinta); color: #F3ECDD; }
+.escolhas { margin-bottom: 12px; }
+.papel-claro { background: #FBF6EA; color: var(--tinta); border-radius: 12px; padding: 16px; margin-bottom: 12px; text-align: left; }
+.papel-claro h2 { margin-top: 0; }
+.papel-claro .campo input { border-color: var(--tinta); }
+.com-quem { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 8px; margin: 0 0 12px; }
+.tela > .com-quem { margin: 0 16px 12px; }
+.com-quem button { min-height: 48px; border: 1.5px solid currentColor; border-radius: 12px; background: none; font-weight: 700; }
+.com-quem button[aria-pressed="true"] { background: #F3ECDD; color: var(--tinta); border-color: var(--tinta); box-shadow: inset 0 -4px 0 var(--ouro); }
+.sem-rede { margin: 0 16px 12px; font-weight: 700; }
+/* 12cqi: cabe o código mais largo que o sorteio pode dar, MMMMMM, até com a letra a 200% */
+.codigo { margin: 16px 0; text-align: center; font: 700 min(3rem, 12cqi)/1 var(--serifa); letter-spacing: .18em; padding-left: .18em; }
+
+/* ------------------------------------------------------------------ muros, Ladrões, Mesa, Maré, bilhetes */
+.muros, .atos, .lugares, .bilhetes { list-style: none; margin: 4px 0 16px; padding: 0; display: grid; gap: 8px; }
+.muro { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 12px 16px; border: 1.5px solid var(--cor, #5B4632); border-radius: 8px; background: var(--painel, #F4EADB); text-align: left; }
+.muro strong { font: 700 1.0625rem/1.2 var(--serifa); letter-spacing: .04em; color: var(--letra, #5B4632); }
+.muro em { font-style: normal; font-size: .9375rem; line-height: 1.35; }
+.muro[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #F3ECDD; }
+.muro[aria-pressed="true"] strong { color: #F3ECDD; }
+.muro:disabled { border-style: dashed; cursor: default; }
+.atos li { padding: 12px 16px; border-left: 6px solid #5B4632; background: #F4EADB; color: var(--tinta); }
+.atos strong { font: 700 1.25rem/1.2 var(--serifa); }
+.atos span { display: block; font-size: .9375rem; }
+.atos p { margin: 8px 0 12px; font-size: 1.0625rem; }
+.atos .nota { margin: 0; color: var(--tinta-suave); }
+.hora-grande { font: 700 min(2.125rem, 9cqi)/1.2 var(--serifa); text-align: center; margin: 12px 0; }
+/* o desenho no alto da tela, de borda a borda */
+.no-alto { position: relative; margin: -8px -20px 16px; }
+.no-alto .desenho { display: block; width: 100%; height: auto; }
+.tela:not(.escura):has(.meio > .no-alto) > .barra { background-image: none; border-bottom: 0; }
+.no-alto + h1 { margin-top: 0; }
+/* a Maré começa atrás do menu, e o céu vai até a borda da tela */
+.da-mare { aspect-ratio: 390 / 296; }
+.da-mare::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14rem; background: #132136; }
+.da-mare .desenho { position: absolute; bottom: 0; }
+.tela:has(.da-mare) { overflow: clip; }
+.tela:has(.da-mare) > :not(.meio) { position: relative; z-index: 1; }
+.da-cadeira .desenho { height: min(214px, 30vh); height: min(214px, 30svh); }
+.da-cadeira ~ .violencia { font-size: .9375rem; line-height: 1.35; margin: 0 0 12px; }
+.do-ladrao .de-onde { margin: 0 0 4px; text-align: center; font: 700 .8125rem/1.25 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #C9D4DA; }
+.do-ladrao h2 { color: #F0CB74; margin: 14px 0 4px; }
+.do-ladrao h2 + p { font-size: 1.25rem; line-height: 1.4; margin: 0; }
+.do-ladrao .nota { margin: 16px 0 0; }
+.mao { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 4px 0 16px; padding: 0; }
+.mao li { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: .9375rem; }
+.mao b { display: inline-block; text-transform: lowercase; }
+.mao b::first-letter { text-transform: uppercase; }
+.mao li::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--f); border: 2px solid var(--f); }
+.mao .gasta { color: var(--tinta-suave); }
+.mao .gasta b { font-weight: 400; }
+.mao .gasta::before { background: none; border-style: dashed; }
+.ficha-T { --f: #4C5E40; } .ficha-D { --f: #845C1A; } .ficha-E { --f: #A0422C; }
+/* a Mesa vista de cima: cada lugar é um botão por cima do desenho */
+.da-mesa { background: #7E351E; }
+.posta { position: relative; width: min(100%, max(20rem, calc(56vh * 390 / 420))); width: min(100%, max(20rem, calc(56svh * 390 / 420))); margin: 0 auto; }
+.assento { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 12px; background: none; }
+.assento-0 { left: 24%; top: .5%; width: 74%; height: 32.5%; }
+.assento-1, .assento-3 { left: .5%; width: 48.5%; } .assento-2, .assento-4 { left: 51%; width: 48.5%; }
+.assento-1, .assento-2 { top: 33.5%; height: 21%; } .assento-3, .assento-4 { top: 55%; height: 20.5%; }
+.assento[aria-pressed="true"] { border-color: #F2C56B; background: rgba(255,243,223,.10); }
+.pagar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1.5px solid var(--cor); border-radius: 12px; background: var(--painel); margin-bottom: 16px; }
+.pagar > div { flex: 1 1 10rem; }
+.pagar strong { color: var(--letra); letter-spacing: .1em; }
+.pagar p { margin: 2px 0 0; }
+.lugar { padding: 12px 16px; border: 1.5px solid #B98A6E; border-radius: 12px; background: #FBF1E6; display: grid; gap: 4px; }
+.lugar.cheio { border-color: #A0422C; box-shadow: inset 0 0 0 1px #A0422C; }
+.lugar strong { font: 700 1.0625rem/1.2 var(--serifa); }
+.lugar em { font: italic 1.0625rem/1.3 var(--serifa); }
+.postos { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.postos { gap: 8px; }
+.postos i, .postos button { display: inline-flex; align-items: center; min-height: 44px; font-style: normal; font-size: .8125rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1.5px dashed var(--f); color: var(--f); background: none; }
+.postos button { border-style: solid; background: #FFFFFF; box-shadow: 0 2px 0 var(--f); }
+.postos button:active { transform: translateY(2px); box-shadow: none; }
+.postos i.cheio { border-style: solid; background: var(--f); color: #FFFFFF; }
+.mare { margin: 0; }
+.resultado { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; font: 700 1.5rem/1.25 var(--serifa); margin: 12px 0; }
+.registro li { padding: 12px 0; }
+.escura .fios, .escura .fios > li { border-color: rgba(243,236,221,.35); }
+.bilhetes li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; background: #FBF6EA; color: var(--tinta); border-radius: 3px; box-shadow: 0 2px 4px rgba(31,68,82,.22); }
+.bilhetes p { flex: 1 1 11rem; margin: 0; font: italic 1.0625rem/1.35 var(--serifa); overflow-wrap: anywhere; }
+.bilhetes .botao { width: auto; flex: 0 0 auto; }
+.registro li, .escrito p, .folha li { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ feito à mão: foto do bilhete, assinatura e o quadrado da câmera */
+.quadrado { display: block; width: min(15rem, 72cqi); margin: 0 auto 16px; border-radius: 8px; box-shadow: 0 0 0 1.5px var(--ouro); }
+.foto-bilhete { display: block; width: 100%; height: auto; margin: 0 0 8px; border-radius: 3px; background: #FFFFFF; }
+.bilhetes .foto-bilhete { flex: 1 1 11rem; min-width: 0; margin: 0; }
+.registro .foto-bilhete, .papel-folha .foto-bilhete { max-width: 26rem; margin: 0 auto; }
+.rubrica, .onde-assinar { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.assinaturas .rubrica { display: block; height: 54px; width: auto; max-width: 14rem; margin: 0 0 -2px; }
+.assinar h2 { margin: 0 0 8px; font-size: 1.0625rem; letter-spacing: 0; text-transform: none; }
+.assinar h2::after { display: none; }
+.assinar .par { margin-top: 12px; }
+.botao + .nota, .par + .nota { margin-top: 12px; }
+.aviso-erro + .botao, .erro + .botao { margin-top: 12px; }
+.assinar .onde-assinar { margin-bottom: 12px; border: 1.5px solid var(--tinta); border-radius: 8px; background: #FFFFFF; touch-action: none; cursor: crosshair; }
+.pauta-de-assinar { stroke: #B98A6E; stroke-width: 1; }
+.rubricas { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; }
+.rubricas figure { flex: 1 1 8rem; max-width: 14rem; margin: 0; text-align: center; }
+.rubricas figcaption { border-top: 1px solid currentColor; padding-top: 4px; font-size: .9375rem; }
+.caminho { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: inherit; text-align: left; align-content: center; }
+.caminho strong { font: 700 1.0625rem/1.25 var(--serifa); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.caminho small { font-size: .9375rem; color: var(--tinta-suave); }
+.capa .escrito.convite { margin: 0 0 16px; text-align: left; }
+
+/* ------------------------------------------------------------------ jornada */
+.conta { display: grid; justify-items: end; line-height: 1.1; margin: 0; }
+.conta strong { font: 700 2.125rem/1 var(--serifa); color: var(--creme); }
+.tela:not(.escura) .conta strong { color: var(--tinta); }
+.conta span { font-size: .9375rem; }
+.recado { padding-top: 8px; margin: 0; }
+.degrau.feito .rotulo::after { content: "✓"; margin-left: auto; font-size: 1.0625rem; letter-spacing: 0; }
+.degrau .estado { font-size: .9375rem; color: var(--tinta-suave); margin-top: 3px; padding-left: 2.2rem; }
+.degrau.depois-deste .bola { background: transparent; color: var(--letra); box-shadow: inset 0 0 0 1.5px var(--cor); }
+.jornada + .x, .espere { margin: 8px 0; }
+.escrito { padding: 12px 16px; border-radius: 8px; background: #FBF6EA; color: var(--tinta); }
+.escrito h2 { margin: 0 0 4px; letter-spacing: 0; text-transform: none; font-size: .9375rem; }
+.escrito p { margin: 0 0 8px; white-space: pre-line; }
+/* o que o outro mostrou fica no alto até quem recebeu tocar em Li */
+.escrito.chegou, .escrito.aviso, .escrito.convite { margin: 0 16px 12px; box-shadow: inset 0 0 0 1.5px var(--ouro); }
+.meio > .escrito { margin: 0 0 12px; }
+.escrito .onde, .registro .onde { display: block; font-size: .9375rem; color: var(--tinta-suave); }
+.escrito.chegou p:not(.onde) { font: 1.25rem/1.4 var(--serifa); }
+.dito { display: block; margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--cor, var(--ouro)); font-size: 1.0625rem; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+.escritos .dito { display: grid; gap: 4px; margin-top: 12px; }
+.escritos .dito .botao { width: auto; justify-self: start; }
+.dito small { display: block; font-size: .9375rem; color: var(--tinta-suave); }
+.passagem { margin: 12px 0; padding: 12px 16px; border-left: 3px solid var(--ouro-claro); text-align: left; }
+.altar .passagem p, .pacto .papel .passagem p { font: italic 1.0625rem/1.45 var(--serifa); margin: 0; max-width: none; }
+.passagem cite { display: block; margin-top: 8px; font: 700 .9375rem var(--sans); }
+.pacto .papel p.leitura { font: .9375rem/1.4 var(--sans); margin: 6px 0 2px; }
+.pacto .papel p.onde-assina { margin: 4px 0 16px; opacity: .85; }
+.cuidado { font-weight: 700; }
+.porta-segura { display: block; margin-top: 8px; font-size: .9375rem; line-height: 1.4; }
+.outra-ajuda { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; margin-top: 16px; }
+.opcoes.duas { grid-template-columns: 1fr 1fr; }
+.opcoes.duas button:nth-child(n) { font-size: 1.0625rem; }
+.portas { margin: 0 -20px 20px; }
+.portas .desenho { display: block; width: 100%; height: auto; max-height: 52vh; max-height: 52svh; }
+
+/* ------------------------------------------------------------------ envelopes 2 a 6, Pacto longo e folha */
+.altar h2.titulo-longo { font-size: min(1.5rem, 6.4cqi); letter-spacing: .06em; }
+.pacto .papel p:first-of-type { margin-top: 16px; }
+.pacto h1:not(:has(svg)) { width: 100%; font: 700 min(1.5rem, 7.4cqi)/1.2 var(--serifa); letter-spacing: .08em; }
+.promessas { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.altar .promessas h2 { font-size: 1.25rem; letter-spacing: .06em; margin-top: 16px; color: var(--ouro-claro); }
+.altar .promessas h2::after { margin: 8px auto 12px; }
+.papel-folha { background: #FFFDF6; padding: 24px 20px; border: 1.5px solid var(--ouro); text-align: center; }
+.papel-folha ul { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 16px; }
+.papel-folha li { font: italic 1.25rem/1.4 var(--serifa); }
+.papel-folha h1 { font: 700 min(1.5rem, 8.4cqi) var(--serifa); letter-spacing: .12em; }
+@media print {
+  html, body, .tela { background: #FFFFFF !important; }
+  .barra, .folha .pe { display: none; }
+  .papel-folha { border: 0; }
+}
+
+@container tela (max-width: 16rem) {
+  .estacao { flex-direction: column; align-items: flex-start; }
+  .degrau .estado { padding-left: 0; }
+}
+@media (max-height: 700px) {
+  .tabuleiro.da-arte { margin: 0; }
+}
+/* tela baixa ou deitada: o tabuleiro inteiro cabe na altura, sem ficar miúdo */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .tabuleiro.da-arte { margin: 0; }
+  .mesa > .pe { margin: 0; padding: 0; background: none !important; }
+  .obra { height: 15rem; }
+  /* de lado, o desenho é um quadro no meio da coluna, e não uma faixa de borda a borda */
+  .no-alto, .portas { width: min(100%, 30rem, calc(62vh * 1.3)); width: min(100%, 30rem, calc(62svh * 1.3)); margin: 0 auto 16px; border-radius: 12px; overflow: hidden; }
+  .no-alto.da-mesa { width: min(100%, 26rem); }
+  .no-alto.da-mare { aspect-ratio: 390 / 330; } .da-mare::before { display: none; }
+  .da-cadeira .desenho { height: auto; aspect-ratio: 390 / 214; }
+  /* a casa à esquerda, na altura inteira, e o que se lê e se toca à direita */
+  .casa-cheia, .casa-cheia.menor { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr 1.6fr; min-height: min(100svh, 40rem); }
+  .casa-cheia > .barra { grid-column: 1 / 3; }
+  .casa-cheia > h1 { grid-column: 2; align-self: end; margin: 0 0 12px; } .casa-cheia > .pe { grid-column: 2; margin-top: 0; align-self: start; }
+  .com-quem { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr)); }
+  .com-quem button { padding: 4px 6px; font-size: .9375rem; line-height: 1.15; }
+  .conta { justify-items: start; }
+  .estacoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  @container tela (min-width: 34rem) {
+    /* a coluna da direita: com quem está, a vez, o dado; o que é só para ler vem depois do botão */
+    .mesa { --direita: 17rem; grid-template-columns: minmax(0, 1fr) var(--direita); grid-template-rows: none; }
+    /* sair, chão seguro e ajuda sobem para a coluna da direita: a altura inteira fica para o tabuleiro */
+    .tela:has(> .mesa) > .barra { align-self: flex-end; width: calc(17rem + 28px); padding-left: 0; }
+    .mesa > .tabuleiro.da-arte { margin-top: -44px; }
+    .moldura-arte { width: min(100%, max(12rem, calc((100vh - var(--fora, 1.5rem)) * var(--prop, .64)))); width: min(100%, max(12rem, calc((100svh - var(--fora, 1.5rem)) * var(--prop, .64)))); }
+    .mesa .quem p { min-height: 0; }
+    .mesa > .pe { padding-top: 12px; }
+    .mesa > .linha-do-ano, .mesa > .com-quem, .mesa > .recado, .mesa > .sem-rede { grid-column: 2; }
+    .mesa > .tabuleiro { grid-row: 1 / span 12; }
+    .mesa > .com-quem, .mesa > .sem-rede { grid-row: 1; margin: 0 0 6px; } .mesa > .vez { grid-row: 2; margin: 0; } .mesa > .pe { grid-row: 3; }
+    .mesa > .linha-do-ano { grid-row: 4; } .mesa > .recado { grid-row: 5; }
+    .jornada .conta { display: block; } .jornada .conta strong { font-size: 1.5rem; margin-right: 5px; }
+    .jornada > .vez { display: block; }
+    .jornada > .vez h1 { font-size: 1.0625rem; } .jornada > .vez p { font-size: .9375rem; line-height: 1.25; }
+    .tela-carta > .acoes { display: flex; flex-direction: column; }
+    .pacto .papel p.onde-assina { display: none; }
+    .tela-carta > .acoes > .nota, .tela-carta > .acoes > p { order: 1; }
+    .mesa > .depois { grid-row: 13; }
+    /* tela de escolher ou de escrever: uma coluna só, e o botão de concluir vem depois do que falta fazer */
+    .meio:not(.mesa, .com-envelope):has(:is(input, textarea, .opcoes, .escolhas, .lugares, .muros, .bilhetes, .estacoes)), .meio:not(.mesa, .com-envelope):has(.violencia + .marcar), .meio:not(.mesa, .com-envelope):not(:has(> .pe)), .meio:has(> .pe > [data-a="aceitar"]) { display: flex; flex-direction: column; width: min(100%, 40rem); margin-inline: auto; }
+    .meio:not(.mesa, .com-envelope):has(.estacoes) { width: 100%; }
+    .meio:not(.mesa, .com-envelope):has(:is(input, textarea, .opcoes, .escolhas, .lugares, .muros, .bilhetes, .estacoes)) > .pe, .meio:not(.mesa, .com-envelope):has(.violencia + .marcar) > .pe, .meio:has(> .pe > [data-a="aceitar"]) > .pe { position: static; align-self: stretch; margin-top: 0; padding-top: 16px; }
+    /* só com o Voltar no pé: ele já está no alto da tela, e as duas colunas ficariam com uma vazia */
+    .meio:not(.mesa, .com-envelope):has(> .pe > [data-a="voltar"]:only-child) { display: flex; flex-direction: column; width: min(100%, 44rem); margin-inline: auto; }
+    .tela:has(> .barra [data-a="voltar"]) .meio:not(.mesa, .com-envelope) > .pe:has(> [data-a="voltar"]:only-child) { display: none; }
+    /* o Altar de lado: o texto sobre a cor lisa, e o desenho da temporada na coluna dos botões */
+    .fundo-altar { left: auto; right: 0; width: 42%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+    .tela:has(.fundo-altar) > .barra, .fundo-altar + .papel { background: none; }
+    .fundo-altar + .papel { margin: 0; padding: 0 14px 12px; }
+    .altar .no-chao { margin: 12px 0 0; padding: 0 8px; border-radius: 12px; }
+    /* o envelope à esquerda, inteiro na altura da tela, e o que se lê à direita */
+    .com-envelope { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; column-gap: 32px; align-content: safe center; width: min(100%, 48rem); margin-inline: auto; }
+    .com-envelope > .envelope { grid-column: 1; grid-row: 1 / span 8; align-self: center; margin: 0; width: min(318px, max(14rem, calc((100vh - 5.5rem) * .69))); width: min(318px, max(14rem, calc((100svh - 5.5rem) * .69))); }
+    .com-envelope > :not(.envelope) { grid-column: 2; }
+    .com-envelope:has(> .pe > [data-a="voltar"]:only-child) > .pe { display: none; }   /* o Voltar já está no alto da tela */
+    .com-envelope:has(> .pe > [data-a="voltar"]:only-child) > .envelope { grid-row: 1 / span 2; } .com-envelope > .serif:first-of-type { align-self: end; }
+    .com-envelope > .pe { position: static; grid-row: auto; align-self: start; margin-top: 0; padding-top: 16px; }
+    /* o Pacto se lê primeiro: cada promessa em uma linha, e as assinaturas ao lado das linhas onde se assina */
+    .pacto .papel p { max-width: none; }
+    .pacto > .pe { align-self: end; position: static; }
+    /* assinar com o dedo pede largura: a coluna da direita cresce enquanto a folha está aberta */
+    .altar:has(> .pe .assinar) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    .assinar { padding: 10px 14px; margin-bottom: 0; }
+    .assinar .onde-assinar { max-height: 34vh; }
+    .capa .escrito.convite { padding: 8px 12px; margin-bottom: 8px; } .capa .escrito.convite p { margin-bottom: 6px; font-size: .9375rem; line-height: 1.3; }
+  }
+}
+/* celular deitado: a página inteira do Pacto não cabe na altura, então os botões vêm depois dela, dois a dois */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* a casa cheia: título, frase e botão juntos, à vista; o que é só para ler vem depois */
+  .casa-cheia, .casa-cheia.menor { grid-template-rows: auto auto 1fr; }
+  .casa-cheia > h1 { margin: 0 0 6px; } .casa-cheia > h1::after { margin-top: 5px; }
+  .casa-cheia > .pe { display: flex; flex-direction: column; padding-top: 0; }
+  .casa-cheia .serif { font-size: 1.0625rem; line-height: 1.3; }
+  .casa-cheia > .pe > :is(.nota, .extras) { order: 1; margin-top: 8px; }
+  @container tela (min-width: 34rem) {
+    .altar.pacto { display: flex; flex-direction: column; width: min(100%, 40rem); margin-inline: auto; }
+    .altar.pacto > .pe { align-self: stretch; padding-top: 14px; }
+    .altar.pacto:has(> .pe .assinar) { width: 100%; }
+    .mesa > .ver-maior { display: block; grid-column: 2; grid-row: 6; justify-self: start; padding: 0; }
+    .mesa.grande .moldura-arte { width: 100%; }
+    .mesa.grande { grid-template-rows: repeat(11, auto) 1fr; }   /* a sobra de altura fica embaixo, e a coluna da direita não se espalha */
+  }
+}
+/* computador: sobra altura. A carta volta à forma da impressa, e a tela curta fica no meio, não pendurada no alto */
+@media (min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 5/4) {
+  @container tela (min-width: 34rem) {
+    .meio:not(.mesa), .altar, .tela-carta { align-content: safe center; padding-bottom: 3.5rem; }
+    .tela-carta { grid-template-columns: minmax(0, 26rem) 15rem; justify-content: center; column-gap: 28px; }
+    .tela-carta .papel { min-height: min(36rem, calc(100vh - 9.5rem)); }
+    .altar.pacto .papel { min-height: min(30rem, calc(100vh - 9.5rem)); }
+  }
+}
+.degrau .rotulo { text-transform: uppercase; }
+.registro + .nota, .regras + .nota, .rodada + .nota { margin-top: 12px; }
+.registro li::first-letter { text-transform: uppercase; }
+/* o número branco sobre o dourado é da arte aprovada; quem liga "Mais contraste" recebe o número escuro */
+html.contraste .casa.n-PALAVRA b { color: #000000; }
+
+/* ------------------------------------------------------------------ a Caderneta: a folha pautada em que o casal escreve */
+.livro { --pauta: 2rem; position: relative; margin: 6px 0 14px; padding: 16px 14px 14px 32px; border-radius: 3px 12px 12px 3px; background: #FBF6EA; color: var(--tinta); text-align: left; box-shadow: 0 0 0 1px #E3D2A0, 0 2px 0 1px #EFE4CB, 0 4px 0 1px #E3D2A0, 0 8px 18px rgba(16,40,50,.18); }
+/* a costura e a margem */
+.livro::before { content: ""; position: absolute; left: 11px; top: 12px; bottom: 12px; border-left: 2px dashed #B98F2A; }
+.livro::after { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; border-left: 1px solid rgba(137,52,70,.35); }
+.livro > :last-child { margin-bottom: 0; }
+.de-qual { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; margin-bottom: 12px; }
+.de-qual .medalha { flex: none; width: 44px; height: 44px; }
+.de-qual p { flex: 1 1 9.5rem; margin: 0; min-width: 0; }
+.de-qual strong { display: block; font-size: .9375rem; letter-spacing: .14em; color: var(--letra, #1F4452); }
+.de-qual span span, .de-qual p > span { font-size: 1.0625rem; line-height: 1.35; }
+.livro .campo { margin-bottom: 8px; }
+.pauta::placeholder { color: #6A5E45; opacity: 1; font-style: italic; }
+.livro .campo > span { font-size: .9375rem; color: var(--tinta); }
+.campo textarea.pauta { resize: none; min-height: calc(var(--pauta) * 3); padding: 0 2px; border: 0; border-radius: 0; background: repeating-linear-gradient(transparent 0 calc(var(--pauta) - 1px), #BFB290 calc(var(--pauta) - 1px) var(--pauta)) local; font: italic 1.25rem/2rem var(--serifa); color: #16323D; }
+.linhas { list-style: none; margin: 0; padding: 0; }
+.linhas li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0 8px; border-bottom: 1px solid #D8CBAA; }
+.linhas li:last-child { border-bottom: 0; }
+.linhas li > .icone { flex: none; width: 26px; height: 26px; margin-top: 2px; color: var(--cor); }
+.linhas li > div { flex: 1; min-width: 0; }
+.linhas .dia, .assina-dia { display: block; font: 700 .9375rem/1.4 var(--sans); color: #893446; }
+.linhas .dia { padding-bottom: 4px; border-bottom-color: #B98F2A; }
+.assina-dia { text-align: right; margin: 0 0 12px; }
+.a-mao { margin: 0; font: italic 1.25rem/1.4 var(--serifa); color: #16323D; overflow-wrap: anywhere; }
+.nossa { margin: 0; font-size: 1.0625rem; line-height: 1.4; color: var(--tinta-suave); }
+.linhas small { display: block; font-size: .8125rem; line-height: 1.4; color: var(--tinta-suave); }
+.linhas .texto { min-height: 32px; padding: 4px 0; font-size: .9375rem; color: var(--tinta); }
+.vazia { margin: 0; font: italic 1.0625rem/1.45 var(--serifa); }
+/* o lugar da ficha: o toque é o gesto de plantar */
+.plantar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; width: 100%; min-height: 72px; padding: 12px 16px 12px 12px; border: 2px solid var(--cor); border-radius: 12px; background: var(--painel); color: var(--letra); text-align: left; box-shadow: 0 3px 0 var(--cor); }
+.plantar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cor); }
+.plantar .dados { flex: 1 1 7.5rem; min-width: 0; display: grid; gap: 6px; }
+.plantar strong { font-size: 1.0625rem; line-height: 1.25; }
+.plantar .pontos i { width: 16px; height: 16px; }
+.plantar .vaga { position: relative; border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(196,157,40,.45); animation: espera 1.6s ease-in-out infinite; }
+@keyframes espera { 50% { box-shadow: 0 0 0 6px rgba(196,157,40,.12); } }
+/* tela muito estreita (Zoom da Página a 200%): a folha perde a costura e as palavras compridas cabem */
+@container tela (max-width: 16rem) {
+  .livro { margin-inline: -14px; padding: 12px 8px 12px 16px; }
+  .livro .escolhas button { letter-spacing: 0; gap: 4px; padding: 0 6px 0 4px; }
+  .livro::before { content: none; }
+  .livro::after { left: 8px; }
+  .de-qual p, .plantar .dados { flex-basis: 100%; }
+  .de-qual strong, .plantar strong { letter-spacing: 0; }
+  .plantar { padding: 8px; }
+  .linhas li { flex-wrap: wrap; }
+  .linhas li > div { flex-basis: 100%; }
+}
+
+/* ------------------------------------------------------------------ celular em pé: o pé da tela inteiro à vista, mesmo com a barra do navegador */
+@media (orientation: portrait) {
+  .tela-carta > .acoes > .extras .texto { padding: 0 5px; letter-spacing: 0; }
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  .tela-carta .corpo { padding-top: 8px; }
+  .tela-carta > .acoes { gap: 7px; }
+  .tela-carta > .acoes .botao { min-height: 48px; padding-block: 8px; }
+  .meio:has(> .canteiros button.canteiro) > .serif { font-size: 1.0625rem; margin-top: 0; }
+  .meio > .canteiros { gap: 6px; }
+  .meio:has(> .livro textarea) > h1 { margin-bottom: 8px; }
+  .meio > .livro:has(textarea) { margin: 2px 0 8px; padding-top: 10px; padding-bottom: 6px; }
+  .meio > .pe > .plantar { min-height: 72px; padding-block: 8px; }
+  .meio:has(> .livro textarea) > .pe { gap: 7px; padding-top: 8px; }
+  /* Chão seguro: as três regras, a porta de saída e o botão na mesma tela. Não prender o botão: em tela muito baixa ele taparia o aviso de violência */
+  .meio:has(> .pe > [data-a="aceitar"]) > .regras li { padding: 8px 0; font-size: 1.0625rem; }
+  .meio:has(> .pe > [data-a="aceitar"]) > h1, .meio:has(> .pe > [data-a="aceitar"]) > p { margin-bottom: 8px; }
+  .meio:has(> .pe > [data-a="aceitar"]) > h2 { margin: 8px 0 2px; }
+  .meio:has(> .pe > [data-a="aceitar"]) > :is(p, .violencia) { font-size: .9375rem; line-height: 1.38; margin-bottom: 8px; }
+  .meio:has(> .pe > [data-a="aceitar"]) > .pe { padding-top: 0; }
+}
+@media (max-height: 720px) and (min-height: 540px) and (orientation: portrait) {
+  .meio:has(> .canteiros button.canteiro) > .pe { position: sticky; bottom: 0; z-index: 2; padding: 12px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--creme) 12px); }
+}
+
+/* ------------------------------------------------------------------ a temporada nas telas claras
+   A faixa do alto é um pedaço da arte de cada temporada: trança, entardecer, aço, tijolo, onda e folha. As imagens são as do verso das cartas. */
+html.contraste .tela { --tinta: #000000; --tinta-suave: #000000; }
+.tela:is(.t1, .t2, .t3, .t4, .t5, .t6):not(.escura) > .barra { --tinta: #F3ECDD; position: relative; isolation: isolate; color: #F3ECDD; background: var(--campo, #1F4452) center / cover no-repeat; border-bottom: 2px solid var(--ouro); }
+.tela.t2:not(.escura) > .barra { background-image: linear-gradient(rgba(51,34,74,.28), transparent 70%), url("../img/versos/f2.webp"); background-size: 100% 100%, 100% 270%; background-position: top; }
+.tela.t3:not(.escura) > .barra { background-image: linear-gradient(rgba(34,49,58,.42), rgba(34,49,58,.42)), url("../img/versos/f3.webp"); }
+.tela.t4:not(.escura) > .barra { background-image: linear-gradient(rgba(94,36,19,.38), rgba(94,36,19,.38)), url("../img/versos/f4.webp"); }
+.tela.t5:not(.escura) > .barra { background-image: url("../img/versos/f5.webp"); }
+.tela.t6:not(.escura) > .barra { background-image: linear-gradient(rgba(36,58,30,.38), rgba(36,58,30,.38)), url("../img/versos/f6.webp"); }
+.barra .tranca { position: absolute; z-index: -1; left: 0; bottom: 2px; width: 100%; height: 14px; opacity: .8; }
+.barra:has(.tranca):has(.no-menu) { padding-bottom: 14px; }   /* o nome embaixo do ícone não encosta na trança */
+@media (max-height: 700px) {   /* com a barra do navegador aberta, o menu cede altura para o pé da tela ficar à vista */
+  .no-menu { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
+  .barra { min-height: 48px; } .barra .tranca { height: 9px; }
+  .barra:has(.tranca):has(.no-menu) { padding-bottom: 7px; }
+}
+html.contraste .tela:is(.t1, .t2, .t3, .t4, .t5, .t6):not(.escura) > .barra { background-image: none; }
+html.contraste .barra .tranca { display: none; }
+
+/* ------------------------------------------------------------------ a folha que sobe sobre o tabuleiro
+   A folha tem a altura do que traz, e o tabuleiro fica com o resto da tela: não sobra vazio entre o texto e o botão. */
+.com-folha { background: var(--campo, #E4DCC8); }
+.tras { position: relative; flex: 1 1 72px; min-height: 72px; height: 72px; overflow: hidden; }
+.tras .tabuleiro { margin: 0; }
+.tras .moldura-arte { width: 100%; }
+.tras::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,24,32,.10), rgba(20,24,32,.42)); }
+.folha-sobe { position: relative; z-index: 1; flex: 0 0 auto; margin-top: -14px; padding-top: 20px; border-top: 2px solid var(--ouro); border-radius: 12px 12px 0 0; background: var(--creme); box-shadow: 0 -6px 20px rgba(16,24,32,.32); }
+.folha-sobe > .pe { margin-top: 8px; }
+.folha-sobe .adiante { margin-bottom: 8px; }
+/* em tela baixa a folha precisa da altura quase toda; deitado e no computador ela volta a ser a página de duas colunas */
+@media (max-height: 720px) and (orientation: portrait) {
+  .tras { flex-basis: 40px; min-height: 40px; height: 40px; }
+  .folha-sobe { margin-top: -12px; padding-top: 10px; }
+  .folha-sobe > h1::after { margin-top: 4px; }
+  .folha-sobe:has(> .livro textarea) > .serif { font-size: 1.0625rem; line-height: 1.38; margin-bottom: 8px; }
+  .folha-sobe > .livro:has(textarea) { --pauta: 1.75rem; margin-bottom: 8px; }
+  .folha-sobe > .livro .campo, .folha-sobe > .livro .dados p { margin-bottom: 0; }
+  .folha-sobe:has(> .livro textarea) > .pe { margin-top: 0; padding-top: 4px; gap: 6px; }
+  .folha-sobe:has(> .livro textarea) > .pe > .botao { min-height: 48px; padding-block: 8px; }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .topo-estreia { padding-top: 5.25rem; margin-bottom: 8px; }
+  .cena { height: 11.5rem; }
+  .estreia::before { height: calc(11.5rem + 1px); }
+  .topo-estreia h1 { font-size: min(1.5rem, 9.4cqi); }
+}
+@media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .com-folha { background: var(--creme); }
+  .tras { display: none; }
+  .folha-sobe { flex: 1; margin-top: 0; padding-top: 8px; border-top: 0; border-radius: 0; box-shadow: none; }
+  /* a barra da partida fica na coluna dos botões: os quatro nomes cabem em uma linha */
+  .tela:has(> .mesa) > .barra { gap: 0; }
+  .tela:has(> .mesa) > .barra .texto { padding: 0 6px; letter-spacing: .02em; }
+}
+.promessas + .qual-folha { margin-top: auto; padding-top: 12px; }
+
+/* ------------------------------------------------------------------ a passagem de uma tela para a outra */
+@keyframes tela-nova { from { opacity: .25; transform: translateY(6px); } }
+@keyframes sobe { from { transform: translateY(45%); } }
+.chega > main:not(.mesa, .tela-carta, .folha-sobe) { animation: tela-nova .2s ease-out; }
+.chega > .folha-sobe { animation: sobe .28s cubic-bezier(.2,.8,.25,1); }
+
+/* o conteúdo respira abaixo da faixa do alto, e a barra do dado fica no meio do que sobra embaixo do tabuleiro */
+.tela:not(.escura) > .lance, .tela:not(.escura) > .mesa { padding-top: 8px; }
+.mesa > .pe { margin-block: auto; }
+
+/* os campos crescem sozinhos: o risquinho de esticar, no canto, é coisa de site */
+.campo textarea { resize: none; }

@@ -1,17 +1,20 @@
 // Cinco sons curtos: o dado na mesa, o passo do peão, o papel da carta, a semente e o Pacto.
 // O próprio aparelho faz o som na hora: não há arquivo de áudio, nada a baixar nem a pedir na rede. O casal desliga em Ajustes.
+// As vozes gravadas (voz.js) saem pela mesma porta, e têm o seu próprio botão.
 import { app } from "./pecas.js";
 
 let mesa = null;       // só existe depois de um toque: antes disso o navegador não deixa tocar
 let chiado = null;
 export function acordarSom() {
   const Som = window.AudioContext || window.webkitAudioContext;
-  if (!Som || !app.estado?.ajustes.som) return;
+  if (!Som || !(app.estado?.ajustes.som || app.estado?.ajustes.voz)) return;
   try {
     mesa ??= new Som();
     if (mesa.state === "suspended") mesa.resume().catch(() => {});
   } catch { mesa = null; }      // aparelho sem som: o jogo segue calado
 }
+// por onde as vozes gravadas também saem
+export const saidaDeSom = () => (mesa && mesa.state !== "closed" ? mesa : null);
 function tom({ em = 0, de, ate = de, dura, forca, forma = "sine" }) {
   const t = mesa.currentTime + em;
   const [o, g] = [mesa.createOscillator(), mesa.createGain()];

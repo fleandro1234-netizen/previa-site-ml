@@ -1,12 +1,14 @@
 // Guarda a casca inteira na primeira abertura. A versão nova é baixada ao lado e
 // só passa a valer quando a página pede, o que ela faz apenas fora de partida.
-const VERSAO = "2.9.0";
+const VERSAO = "2.11.0";
 const PREFIXO = "td-casca-";
 const CACHE = PREFIXO + VERSAO;
 const META = "td-meta";
+// as falas gravadas não entram na casca: cada uma é guardada aqui na primeira vez que toca
+const VOZES = "td-vozes-1";
 const ARQUIVOS = [
   "./", "index.html", "manifest.webmanifest", "config.js", "motor.mjs", "jornada.mjs",
-  "js/app.js", "js/nucleo.js", "js/pecas.js", "js/telas.js", "js/telas-mesa.js", "js/telas-jornada.js", "js/caderneta.js", "js/papel.js", "js/guarda.js", "js/cofre.js", "js/qr.js", "js/ligacao.js", "js/escritos.js", "js/tabuleiro.js", "js/animacao.js", "js/som.js", "js/geometria.js", "js/casa.js", "js/desenhos.js", "js/mesa.js", "js/mesa3d.js", "js/mesa-pintor.js", "js/mesa-arte.js", "vendor/three.module.min.js", "vendor/three.core.js", "vendor/LICENCA-three.txt",
+  "js/app.js", "js/nucleo.js", "js/pecas.js", "js/telas.js", "js/telas-mesa.js", "js/telas-jornada.js", "js/caderneta.js", "js/papel.js", "js/guarda.js", "js/cofre.js", "js/qr.js", "js/ligacao.js", "js/escritos.js", "js/tabuleiro.js", "js/animacao.js", "js/som.js", "js/voz.js", "js/fala.js", "js/geometria.js", "js/casa.js", "js/desenhos.js", "js/mesa.js", "js/mesa3d.js", "js/mesa-pintor.js", "js/mesa-arte.js", "vendor/three.module.min.js", "vendor/three.core.js", "vendor/LICENCA-three.txt",
   "css/fontes.css", "css/estilo.css", "css/temporadas.css", "css/saga.css", "css/mesa3d.css",
   "temporadas/t1.json", "temporadas/t2.json", "temporadas/t3.json", "temporadas/t4.json", "temporadas/t5.json", "temporadas/t6.json",
   "img/cenas/t1.webp", "img/cenas/t2.webp", "img/cenas/t3.webp", "img/cenas/t4.webp", "img/cenas/t5.webp", "img/cenas/t6.webp",
@@ -15,6 +17,7 @@ const ARQUIVOS = [
   "img/tabuleiros/s2.webp", "img/tabuleiros/s3.webp", "img/tabuleiros/s4.webp", "img/tabuleiros/s5.webp", "img/tabuleiros/s6.webp",
   "img/versos/f2.webp", "img/versos/v2.webp", "img/versos/f3.webp", "img/versos/v3.webp", "img/versos/f4.webp", "img/versos/v4.webp", "img/versos/f5.webp", "img/versos/v5.webp", "img/versos/f6.webp", "img/versos/v6.webp",
   "img/casal-ouro.png", "img/logo-petroleo.png",
+  "voz/indice.json",
   "icones/icone-192.png", "icones/icone-512.png", "icones/icone-maskable-512.png", "icones/apple-touch-180.png",
   "fontes/gentium-book-plus-latin-400-normal.woff2", "fontes/gentium-book-plus-latin-400-italic.woff2",
   "fontes/gentium-book-plus-latin-700-normal.woff2", "fontes/gentium-book-plus-latin-700-italic.woff2",
@@ -64,6 +67,17 @@ self.addEventListener("message", (ev) => {
 self.addEventListener("fetch", (ev) => {
   const url = new URL(ev.request.url);
   if (ev.request.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/api/")) return;
+  if (/\/voz\/[a-z]+\/[0-9a-f]+\.mp3$/.test(url.pathname)) {
+    ev.respondWith((async () => {
+      const c = await caches.open(VOZES);
+      const guardada = await c.match(ev.request);
+      if (guardada) return guardada;
+      const r = await fetch(ev.request);
+      if (r.ok) await c.put(ev.request, r.clone());
+      return r;
+    })());
+    return;
+  }
   ev.respondWith((async () => {
     const c = await caches.open((await emUso()) || CACHE);
     const pedido = ev.request.mode === "navigate" ? "index.html" : ev.request;

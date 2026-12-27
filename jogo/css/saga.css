@@ -167,6 +167,39 @@ html:has(#app .casa-cheia) { background: #14283A; }   /* no Safari, a faixa do r
 .casa-cheia > h1::after { content: ""; display: block; width: 64px; margin: 9px auto 0; border-top: 1.5px solid var(--ouro); }
 /* os 200 pontos embaixo do título são da casa: com letra muito grande a página cresce, e ela não some */
 .casa-cheia > .pe { padding: 0 20px max(24px, env(safe-area-inset-bottom)); }
+/* a entrada do app: a casa do casal em tela cheia, do jeito que ela está, com o nome em cima e a passagem embaixo */
+.entrada > .topo { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; margin: 0 0 200px; }
+.entrada .casal { width: 64px; height: auto; }
+/* o nome cresce com a letra do aparelho; com letra grande ele quebra em duas linhas */
+.entrada h1 { font-size: 2.125rem; text-wrap: balance; line-height: 1.1; letter-spacing: .14em; padding-left: .14em; margin: .26em 0 10px; text-transform: uppercase; }
+.entrada .filete { width: min(78%, 17rem); color: var(--ouro-claro); }
+.entrada .sobretitulo { color: var(--ouro-claro); margin: 8px 0 0; padding-left: .3em; }
+.entrada > .pe { text-align: center; }
+.entrada .verso { font: italic 1.25rem/1.35 var(--serifa); max-width: 17em; margin: 0 auto 6px; text-shadow: 0 1px 8px #14283A; }
+.entrada .ref { color: var(--ouro-claro); font-size: .8125rem; letter-spacing: .28em; margin: 0 0 8px; padding-left: .28em; }
+.entrada .linguagens { color: var(--ouro-claro); font-size: .8125rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 14px; padding-left: .2em; }
+.entrada .atalhos .texto { padding: 0 8px; letter-spacing: .06em; }
+@media (max-height: 640px) and (orientation: portrait) {
+  .entrada .casal { display: none; }
+  .entrada > .topo { margin-bottom: 132px; }
+  .entrada .linguagens { display: none; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .entrada .casal, .entrada .linguagens { display: none; }
+  .entrada .verso { font-size: 1.0625rem; }
+  /* com o lembrete na tela, ficam o nome, o lembrete e o botão */
+  .entrada:has(.convite) :is(.verso, .ref, .filete, .sobretitulo) { display: none; }
+  .entrada:has(.convite) h1 { font-size: 1.5rem; margin: 0; }
+  .entrada:has(.convite) > .pe { padding-bottom: 8px; }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .entrada .filete { display: none; }
+  .entrada h1 { font-size: 1.5rem; margin: 0 0 2px; }
+  .entrada .sobretitulo { margin-top: 0; }
+  .entrada > .pe { padding-bottom: 8px; }
+  .entrada:has(.convite) > .topo { margin: 0; }
+  .entrada:has(.convite) h1 { font-size: 1.25rem; }
+}
 .casa-cheia .serif { margin: 0 0 4px; }
 .casa-cheia .serif.centro em { color: #F0CB74; }
 .casa-cheia .nota { color: #F3ECDD; margin: 0; }
@@ -392,6 +425,8 @@ html:has(#app .casa-cheia) { background: #14283A; }   /* no Safari, a faixa do r
   .casa-cheia, .casa-cheia.menor { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr 1.6fr; min-height: min(100svh, 40rem); }
   .casa-cheia > .barra { grid-column: 1 / 3; }
   .casa-cheia > h1 { grid-column: 2; align-self: end; margin: 0 0 12px; } .casa-cheia > .pe { grid-column: 2; margin-top: 0; align-self: start; }
+  .entrada > .topo { grid-column: 2; align-self: end; margin: 0 0 12px; }
+  .entrada .casal { width: 48px; }
   .com-quem { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr)); }
   .com-quem button { padding: 4px 6px; font-size: .9375rem; line-height: 1.15; }
   .conta { justify-items: start; }

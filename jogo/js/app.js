@@ -1,10 +1,12 @@
 // Três Dobras no celular, as seis temporadas. As regras estão em motor.mjs (mesa) e jornada.mjs (cinquenta cartões);
 // aqui ficam o arranque, o caminho entre as telas, os toques e o voltar do aparelho.
 import * as m from "../motor.mjs";
-import { app, ano, C, pg, link, noMenu, letreiro, trancaEmPe, artesDoVerso, capaDoAno, lido, construidas, jaViuARegra } from "./pecas.js";
+import { app, ano, C, pg, link, noMenu, letreiro, trancaEmPe, artesDoVerso, capaDoAno, lido, construidas, jaViuARegra, semNome } from "./pecas.js";
 import * as telas from "./telas.js";
 import { FASES, ACOES_MESA, trilha, nomeDaCasa, derrubar, mesa, regrasDaMesa } from "./telas-mesa.js";
 import { acordarSom, tocar } from "./som.js";
+import * as voz from "./voz.js";
+import { falaDe } from "./fala.js";
 import { ligar, jornada, telaDaJornada, ACOES_JORNADA, abrirJornada, oTabuleiro, casaDaJornada, emVista, mudouDeTela } from "./telas-jornada.js";
 import { iniciarLigacao, lerLocal, sairDaJornada, pedir, pedindo } from "./ligacao.js";
 import { apagarTexto } from "./escritos.js";
@@ -166,6 +168,7 @@ function desenhar() {
     acertarMesa();
     acertarHistorico();
   }
+  try { falarSozinha(); } catch { /* voz é enfeite: nunca para o jogo */ }
 }
 function desenharTela() {
   const h = document.documentElement;
@@ -247,7 +250,7 @@ function jeitoDaCasa(obra) {
   if (!cheia) return jeito;
   const quadro = cheia.getBoundingClientRect(), pe = cheia.querySelector(".pe").getBoundingClientRect();
   if (pe.left > quadro.left + quadro.width / 3) return { ...jeito, alto: 30, baixo: 40, meio: (pe.left - quadro.left) / 2 / quadro.width };
-  const alto = cheia.querySelector("h1").getBoundingClientRect().bottom - quadro.top + 8;
+  const alto = (cheia.querySelector(".topo") ?? cheia.querySelector("h1")).getBoundingClientRect().bottom - quadro.top + 8;
   const sobra = quadro.height - alto - pe.height - 196 * (quadro.width / 236);
   return { ...jeito, alto, baixo: pe.height + Math.max(34, Math.min(96, sobra * .5)) };
 }
@@ -312,17 +315,56 @@ async function animarMesa({ de, para, dado, vez }, eu) {
 }
 
 // ------------------------------------------------------ voz e celular guardado
-function ouvir() {
+// quem está lendo: na jornada, o dono do celular; na mesa, quem está na vez
+const quemLe = () => (naJornada() ? app.jornada.lado : app.vista === "mesa" && pg()?.partida && !semNome() ? pg().partida.vez : null);
+// o que se lê da tela: cada carta é uma fala, com o título junto quando ela tem
+const falasDaTela = () => [...raiz.querySelectorAll(".pergunta")].map((e) => [...e.querySelectorAll("h2, p")].map((x) => x.textContent.trim()).filter(Boolean).join(". ")).filter(Boolean);
+function peloAparelho(leitor, textos) {
   const fala = window.speechSynthesis;
   // só voz local, para o texto não sair do aparelho
-  const voz = fala?.getVoices().filter((v) => v.localService && v.lang.toLowerCase().startsWith("pt"))
+  const daqui = fala?.getVoices().filter((v) => v.localService && v.lang.toLowerCase().startsWith("pt"))
     .sort((a, b) => Number(b.lang.endsWith("BR")) - Number(a.lang.endsWith("BR")))[0];
-  if (!voz) return anunciar("Este aparelho não tem voz em português instalada.");
-  calar();
-  const u = new SpeechSynthesisUtterance([...raiz.querySelectorAll(".pergunta p, .pergunta h2")].map((e) => e.textContent).join(". "));
-  u.voice = voz;
-  u.lang = voz.lang;
+  if (!daqui) return anunciar("Este aparelho não tem voz em português instalada.");
+  const u = new SpeechSynthesisUtterance(textos.map((t) => (leitor === null ? t : falaDe(leitor, t))).join(". "));
+  u.voice = daqui;
+  u.lang = daqui.lang;
   fala.speak(u);
+}
+// A carta que tem gravação sai na voz de quem lê. Sem gravação, lê a voz do aparelho, e só quando o casal pede.
+const qualCarta = (leitor, textos) => `carta/${leitor}/${textos.join("|")}`;
+let emCurso = "";        // a fala gravada que está tocando: é de uma tela, e cala quando a tela muda
+function ouvir({ sozinha = false } = {}) {
+  const leitor = quemLe();
+  const textos = falasDaTela();
+  calar();
+  if (!textos.length) return;
+  if (voz.temGravada(leitor, textos)) {
+    emCurso = qualCarta(leitor, textos);
+    voz.falarGravada(leitor, textos).then((tocou) => { if (!tocou && !sozinha) peloAparelho(leitor, textos); });
+  } else if (!sozinha) peloAparelho(leitor, textos);
+}
+// Com as vozes ligadas, a carta gravada é lida quando abre e a vez é avisada antes do dado. Cada uma, uma vez só.
+let ultimaFala = "";
+function falarSozinha() {
+  if (!app.estado.ajustes.voz) { ultimaFala = ""; return; }
+  if (!voz.vozPronta()) { voz.prepararVoz().then(() => { if (voz.vozPronta()) falarSozinha(); }); return; }
+  const leitor = quemLe();
+  const textos = falasDaTela();
+  const p = app.vista === "mesa" ? pg()?.partida : null;
+  const naVez = !textos.length && p?.fase === "rolar" && leitor !== null && Boolean(raiz.querySelector('.mesa:not(.andando) [data-a="rolar"]'));
+  const rodada = naVez ? Object.values(p.sementes ?? {}).reduce((s, n) => s + n, 0) + p.casa : 0;
+  const qual = textos.length ? qualCarta(leitor, textos) : naVez ? `vez/${ano()}/${p.vez}/${rodada}` : "";
+  if (voz.falando() && qual !== emCurso) voz.calarGravada();      // a tela mudou: a fala da tela anterior não segue por cima
+  if (!qual || qual === ultimaFala) return;
+  if (textos.length) {
+    if (!voz.temGravada(leitor, textos)) return;
+    ultimaFala = qual;
+    ouvir({ sozinha: true });
+  } else {
+    ultimaFala = qual;
+    emCurso = qual;
+    voz.falarGravada(leitor, [voz.avisoDaVez(p.vez, rodada)]);
+  }
 }
 function guardar() {
   const d = document.createElement("div");
@@ -360,7 +402,7 @@ const ACOES = {
   "assinar-limpar"() { app.tela.traco = ""; },
   "assinar-fechar"() { delete app.tela.assinando; app.tela.traco = ""; },
   inicio() { inicio(); atualizarSeDer(); },
-  voltar() { voltar(); if (app.vista === "abertura") atualizarSeDer(); },
+  voltar() { calar(); voltar(); if (app.vista === "abertura") atualizarSeDer(); },
   chao() { if (app.vista !== "chao") ir("chao"); },
   ajuda() { calar(); ir("porta"); },
   sair() { calar(); inicio(); },

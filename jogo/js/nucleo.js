@@ -1,6 +1,7 @@
 // Guardar, ir, voltar e avisar. Tudo que muda o estado passa por aqui.
 import * as m from "../motor.mjs";
 import { app, ano, pg } from "./pecas.js";
+import { calarGravada } from "./voz.js";
 
 export const CHAVE = "tres-dobras";
 export const CHAVE_JORNADA = "tres-dobras-jornada";
@@ -98,5 +99,5 @@ export function anunciar(t) {
   aviso.textContent = "";
   setTimeout(() => { aviso.textContent = t; }, 50);
 }
-export const calar = () => { window.speechSynthesis?.cancel(); };
+export const calar = () => { window.speechSynthesis?.cancel(); calarGravada(); };
 export const erro = (t) => { app.tela.erro = t; anunciar(t); };

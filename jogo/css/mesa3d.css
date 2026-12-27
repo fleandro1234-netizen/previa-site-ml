@@ -10,6 +10,10 @@ html.mesa-3d .na-mesa-3d .barra { background: linear-gradient(rgba(var(--mesa-ar
 /* a placa de quem joga e o pé dos botões ficam legíveis por cima da mesa */
 html.mesa-3d .na-mesa-3d .mesa > .vez { margin: 0 -8px 8px; padding: 8px 12px; border-radius: 12px; background: rgba(var(--mesa-ar, 15, 38, 46), .8); }
 html.mesa-3d .na-mesa-3d .mesa > .pe { background: linear-gradient(transparent, rgba(var(--mesa-ar, 15, 38, 46), .9) 22px); box-shadow: 0 60px 0 rgba(var(--mesa-ar, 15, 38, 46), .9); }
+.pilulas { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 -4px; }
+.pilulas .ver-mesa { margin: 0; }
+.pilulas .ver-mesa[data-a="voz"] { margin-right: auto; }
+html:not(.mesa-3d) .pilulas .ver-mesa { background: var(--petroleo, #1F4452); }
 .ver-mesa { justify-self: end; margin: 0 0 -4px; padding: 8px 14px; min-height: 44px; border: 1.5px solid var(--ouro); border-radius: 999px; background: rgba(var(--mesa-ar, 15, 38, 46), .72); color: var(--creme); font-weight: 700; text-decoration: none; }
 /* a linha da regra do ano (os muros, a Mesa, a Maré) também fica numa placa, logo abaixo da de quem joga */
 html.mesa-3d .na-mesa-3d .mesa > .linha-do-ano { width: auto; margin: -4px -8px 8px; padding: 6px 12px; border-radius: 12px; background: rgba(var(--mesa-ar, 15, 38, 46), .8); }

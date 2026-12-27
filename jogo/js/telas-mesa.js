@@ -73,7 +73,7 @@ export function trilha({ casa = P().casa, andando = null } = {}) {
       </div>
       ${t > 1 ? `<button type="button" class="linha-do-ano" data-a="do-ano"><strong>${C().regra}</strong><span>${resumoDoAno()}</span></button>${verMaior()}` : ""}
       ${tabuleiro(t, { casa, fichas: p.sementes, extra: extraNoTabuleiro() })}
-      <div class="pe">${!andando && mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(s.vezDe ?? p.vez) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}${acoes}</div>
+      <div class="pe">${andando ? "" : `<div class="pilulas"><button type="button" class="ver-mesa" data-a="voz" aria-pressed="${estado.ajustes.voz}">${estado.ajustes.voz ? "Vozes ligadas" : "Vozes desligadas"}</button>${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(s.vezDe ?? p.vez) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}</div>`}${acoes}</div>
     </main>`, { classe: t > 1 ? "campo-do-ano escura" : "", cabeca: barra(noMenu("voltar", "Sair"), andando ? "" : noMenu("regras-da-mesa", "Regras")) });
 }
 // as regras ficam a um toque, em uma folha por cima do tabuleiro

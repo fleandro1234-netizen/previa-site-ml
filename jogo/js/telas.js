@@ -19,29 +19,35 @@ const doAno = (t = ano()) => app.jornada?.anos?.[t];
 export const nomeDaTemporada = (t) => ({ 1: "primeira", 2: "segunda", 3: "terceira", 4: "quarta", 5: "quinta", 6: "sexta" })[t] + " temporada";
 
 // ------------------------------------------------------------------- capa ---
+// A entrada é da casa, e não de uma temporada: TRÊS DOBRAS é só a primeira. A passagem é a da casa (Josué 24.15, em conteudo/fonte/passagens.json).
+const VERSO_DA_CASA = { texto: "“Eu e a minha casa serviremos ao Senhor.”", referencia: "JOSUÉ 24.15" };
 export function abertura() {
-  const v = C(1).versiculo;
   const jogada = m.TEMPORADAS.find((t) => t === ano() && pg().partida) ?? m.TEMPORADAS.find((t) => app.estado.anos[t].partida);
   const comecou = jogada || app.jornada || construidas().length || app.estado.chaoAceito;
   const acoes = guardada() ? botao("casa", "Ver a casa") : jogada
     ? `${botao("continuar", `Continuar: ${C(jogada).titulo}`, `data-v="${jogada}" aria-label="Continuar a partida: ${C(jogada).titulo}"`)}${app.jornada ? botao("jornada", "Abrir a jornada", "", "contorno") : ""}`
     : app.jornada ? botao("jornada", "Abrir a jornada") : botao("comecar", comecou ? "Entrar em casa" : "Começar");
+  const feitas = construidas();
+  const legendaDaCasa = feitas.length ? `A casa de vocês. Construído até aqui: ${partes(feitas)}.` : "A casa, à luz da lua: o terreno e a planta, prontos para começar.";
   return pagina(`
-    <main class="capa">
-      <img class="casal" src="img/casal-ouro.png" width="360" height="243" alt="Casados para a Glória de Deus">
-      <h1 tabindex="-1">${letreiro("MARCA", "TRÊS DOBRAS")}</h1>
-      ${filete()}
-      <p class="sobretitulo">um jogo para casais</p>
-      <p class="verso">${esc(v.texto)}</p>
-      <p class="ref">${esc(v.referencia)}</p>
-      <p class="linguagens">cinco canteiros <span aria-hidden="true">·</span> três níveis</p>
-      <div class="medalhas" aria-hidden="true">${C(1).naipes.map((n) => `<span class="n-${n.id}">${medalha(n.id, 1)}</span>`).join("")}</div>
-      <div class="pe">${lembranca()}${acoes}
+    <main class="da-casa"><section class="casa-cheia escura entrada">
+      ${barra("")}<canvas class="obra" id="obra" role="img" aria-label="${legendaDaCasa}"></canvas>
+      <header class="topo">
+        <img class="casal" src="img/casal-ouro.png" width="360" height="243" alt="Casados para a Glória de Deus">
+        <h1 tabindex="-1">A nossa casa</h1>
+        ${filete()}
+        <p class="sobretitulo">um jogo para casais</p>
+      </header>
+      <div class="pe">
+        <p class="verso">${esc(VERSO_DA_CASA.texto)}</p>
+        <p class="ref">${esc(VERSO_DA_CASA.referencia)}</p>
+        <p class="linguagens">seis temporadas, uma casa</p>
+        ${lembranca()}${acoes}
         <nav class="atalhos" aria-label="Outras telas">
-          ${!guardada() && (jogada || app.jornada) ? link("casa", "A nossa casa") : ""}${link("ajustes", "Ajustes")}${link("sobre", "Sobre")}
+          ${!guardada() && (jogada || app.jornada) ? link("casa", "As seis temporadas") : ""}${link("ajustes", "Ajustes")}${link("sobre", "Sobre")}
         </nav>
       </div>
-    </main>`, { escura: true, cabeca: barra("") });
+    </section></main>`, { escura: true, cabeca: "" });
 }
 
 // ----------------------------------------------------------- a nossa casa ---
@@ -450,7 +456,7 @@ export function ajustes() {
         ${chave("som", "Sons do jogo", a.som)}
         ${chave("mesa3d", "Tabuleiro em 3D", a.mesa3d !== false)}
       </ul>
-      <p class="nota">A voz usada é a do próprio aparelho. Sem voz instalada em português, a leitura não toca. Os sons são cinco, curtos: dado, passo, papel, semente e Pacto. O tabuleiro em 3D vale nas seis temporadas, e no jogo cada um escolhe se olha de perto ou a mesa toda.</p>
+      <p class="nota">Com a leitura ligada, as cartas gravadas são lidas em duas vozes, uma na vez dele e outra na vez dela, e a vez é avisada antes do dado. Onde não há gravação, lê a voz do próprio aparelho; sem voz instalada em português, essa leitura não toca. Os sons são cinco, curtos: dado, passo, papel, semente e Pacto. O tabuleiro em 3D vale nas seis temporadas, e no jogo cada um escolhe se olha de perto ou a mesa toda.</p>
       <h2>O jogo e vocês</h2>
       <ul class="fios caminhos">
         ${guardada() ? "" : caminho("lembrete", "Um lembrete por semana", app.textos.lembrete === "nao" ? "Desligado aqui dentro" : "Aqui dentro e no calendário")}

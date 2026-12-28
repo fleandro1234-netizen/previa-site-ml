@@ -11,7 +11,7 @@ export const FALTA_LINHA = "A linha está em branco. Escrevam, ou toquem em “F
 
 // A rodada, igual nas seis temporadas: ninguém anda sem rolar, e nenhuma ficha entra sem a linha escrita por eles.
 export const rodada = (t, modo) => `<ol class="passos rodada">${(modo === "jornada"
-  ? ["Abram o próximo cartão. Ele tem três fases, uma de cada vez.", "Os dois fazem o que o cartão pede, e cada um responde, no seu celular, se o outro fez.",
+  ? ["Abram o próximo cartão. Ele tem três fases, uma de cada vez.", "Os dois fazem o que o cartão pede, e cada um responde, no seu aparelho, se o outro fez.",
     "O cartão contou? Cada um escreve a sua linha na Caderneta, com as próprias palavras.", "Escrita a linha, o próximo cartão abre."]
   : ["Rolem o dado e andem o peão. A casa diz o naipe da carta.", "Quem está na vez responde em voz alta. O outro só ouve.",
     "Cumpriram? Quem ouviu escreve uma linha na Caderneta, com as próprias palavras.", `Quem respondeu lê. Se for isso mesmo, ${PLANTA[t]} com o próprio toque.`, "A vez passa para o outro. Passar a carta não custa nada."])
@@ -34,7 +34,7 @@ export function lugarDaFicha(id, t, tem) {
 // "Apagar" só aparece quando o casal pede: a folha é para reler
 export const quererApagar = (tem) => (!tem ? "" : link("escolher-apagar", app.tela.escolherApagar ? "Pronto" : "Apagar algum texto"));
 const apagavel = (acao, i, texto) => (!app.tela.escolherApagar ? "" : app.tela.apagando === `${acao}-${i}`
-  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste celular?</p>${botao(acao, "Apagar", `data-v="${i}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
+  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste aparelho?</p>${botao(acao, "Apagar", `data-v="${i}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
   : link("apagar-texto-pede", "Apagar", `data-v="${acao}-${i}" aria-label="Apagar o texto: ${esc(texto.slice(0, 60))}"`));
 export const escrita = (n, t, texto, legenda, resto = "") => `<li class="n-${n}">${icone(naipe(n, t).icone)}<div><p class="${texto && ![SO_NOSSA, APAGADO].includes(texto) ? "a-mao" : "nossa"}">${esc(texto || SO_NOSSA)}</p><small>${legenda}</small>${resto}</div></li>`;
 const NA_FOLHA = 10;

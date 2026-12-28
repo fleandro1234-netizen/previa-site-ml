@@ -265,23 +265,32 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
   // ---------- a câmera: de perto, seguindo o casal, ou a mesa toda. O tabuleiro fica no vão entre o alto e os botões.
   let vista = "perto", presa = false, camPronta = false, medirVao = () => null;
   const vao = { x: 0, y: 0, w: 1, h: 1 }, olho = new THREE.Vector3(), mira = new THREE.Vector3();
+  const telaLarga = () => innerWidth >= 600 && innerHeight >= 520;      // tablet e computador
   function querCamera() {
     const H = kit.H, tg = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), fw = vao.w / innerWidth, fh = vao.h / innerHeight;
     if (vista === "toda") {
-      const fundo = H + 1.5, d = Math.max((W + .5) / (2 * tg * cam.aspect * fw), fundo * .93 / (2 * tg * fh)), alvo = new THREE.Vector3(0, 0, -.62);
+      const fundo = H + 1.5, d = Math.max((W + .5) / (2 * tg * cam.aspect * fw), fundo * (telaLarga() ? 1.12 : .93) / (2 * tg * fh)), alvo = new THREE.Vector3(0, 0, -.62);
       return [alvo.clone().addScaledVector(new THREE.Vector3(0, 1, .42).normalize(), d), alvo];
     }
     // de perto: uma faixa do tabuleiro, com o casal um pouco abaixo do meio e sem sobrar mesa vazia embaixo ou em cima
-    const largo = Math.min(W + .5, Math.max(kit.largo, kit.largo * (cam.aspect * fw) / .46)), d = largo / (2 * tg * cam.aspect * fw), rumo = new THREE.Vector3(0, .8, .62).normalize();
+    // em tela larga a fileira de baixo, que está mais perto do olho, abre mais que o meio: a folga guarda os cantos, onde a casinha começa
+    const largo = Math.min((W + .5) * 1.3, Math.max(kit.largo, kit.largo * (cam.aspect * fw) / .46)), d = largo / (2 * tg * cam.aspect * fw), rumo = new THREE.Vector3(0, .8, .62).normalize();
     const meioFundo = d * tg * fh / rumo.y, sobra = Math.max(0, W / 2 + .3 - largo / 2);
-    const [perto, longe] = [H / 2 + .35 - meioFundo, kit.fundo - .75 + meioFundo];
+    // em tela larga o vão é alto, e a conta simples do fundo erra: o que está embaixo cabe menos, e o que está em cima, mais
+    const cheia = telaLarga(), abre = tg * fh, embaixo = cheia ? d * abre / (rumo.y + rumo.z * abre) : meioFundo, emCima = cheia ? d * abre / (rumo.y - rumo.z * abre) : meioFundo;
+    const [perto, longe] = [H / 2 + .35 - embaixo, kit.fundo - .75 + emCima];
     const f = new THREE.Vector3(THREE.MathUtils.clamp(casal.position.x, -sobra, sobra), 0, perto < longe ? (perto + longe) / 2 : THREE.MathUtils.clamp(casal.position.z - meioFundo * .28, longe, perto));
+    if (cheia) {                                                       // a casinha inteira à vista, também nos cantos de baixo
+      const meia = largo / 2 * (1 - (casal.position.z - f.z) * rumo.z / d) - .75;
+      f.x = THREE.MathUtils.clamp(f.x, casal.position.x - meia, casal.position.x + meia);
+    }
     return [f.clone().addScaledVector(rumo, d), f];
   }
   function mede() {
     const [w, h] = [innerWidth, innerHeight];
     r.setSize(w, h, false); cam.aspect = w / h;
     Object.assign(vao, medirVao() ?? { x: 0, y: h * .16, w, h: h * .66 });
+    tela.dataset.vao = [vao.x, vao.y, vao.w, vao.h].map(Math.round).join(" ");
     // o centro da cena vai para o meio do vão, e não para o meio da tela
     cam.setViewOffset(w, h, w / 2 - (vao.x + vao.w / 2), h / 2 - (vao.y + vao.h / 2), w, h);
     cam.updateProjectionMatrix();
@@ -327,6 +336,8 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
   // ---------- o que o app pede
   const raio = new THREE.Raycaster();
   let casa = 1, movendo = 0, pedido = null, vindo = 0;
+  // onde a casinha aparece na tela, em pontos da página
+  const ondeEsta = () => { const p = casal.position.clone().project(cam); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }; };
   const marca = () => { Object.assign(tela.dataset, { pronta: kit ? "1" : "0", ano: String(kit?.t ?? 0), casa: String(casa), vista, movendo: String(movendo) }); };
   const pousa = () => { if (kit) casal.position.copy(lugar(casa)); casal.rotation.z = 0; peca.position.y = 0; peca.rotation.z = 0; };
   function aplicar({ casa: onde, sementes = {}, vista: qual, arte = null }) {
@@ -442,5 +453,5 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     return u >= u0 && u <= u1 && v >= v0 && v <= v1 ? "canteiros" : null;
   }
   mede(); sempre(0); r.render(cena, cam); marca();
-  return { aprontar, mostrar, descansar, repintar, rolar, andar, tirar, mare, balancar, noPonto };
+  return { aprontar, mostrar, descansar, repintar, rolar, andar, tirar, mare, balancar, noPonto, ondeEsta };
 }

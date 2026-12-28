@@ -96,7 +96,7 @@ export function regrasDaMesa() {
 }
 
 // ----------------------------------------------------------------- cartas ---
-const extrasCarta = (funda = false) => `<div class="extras">${funda ? linkDeConversa() : ""}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}${link("caderneta", "Caderneta")}</div>`;
+const extrasCarta = (funda = false) => `<div class="extras">${funda ? linkDeConversa() : ""}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o aparelho")}${letraMaior()}${link("caderneta", "Caderneta")}</div>`;
 
 // os três níveis à vista, como na carta impressa: o de vocês em destaque; tocar em outro muda o nível
 function niveisDaCarta(c) {
@@ -179,7 +179,7 @@ function linha() {
       ${recadoDeErro()}
       <div class="pe">${preso || mesa ? botao("plantar-linha", preso ? `Está escrito. ${ladrao(preso).nome} sai` : "Está escrito. Ir para a Mesa") : lugarDaFicha(n, t, p.sementes[n])}
         ${botao("plantar-linha", "Fica só entre nós", 'data-v="nossa"', "contorno")}
-        <p class="nota centro">Uma linha basta. Ela fica só neste celular, e dá para apagar.</p>
+        <p class="nota centro">Uma linha basta. Ela fica só neste aparelho, e dá para apagar.</p>
         <div class="extras">${link("voltar-a-carta", espelho ? "Trocar de naipe" : "Voltar à carta")}</div></div>`);
 }
 
@@ -204,7 +204,7 @@ function altar() {
       <div class="pe">
         ${app.tela.altarEspera ? `<div class="confirma" role="group" aria-label="O Altar espera"><p>O Altar espera por vocês, sem data. A partida está guardada aqui.</p>${botao("sair", "Parar por hoje")}${botao("altar-fica", "Ficar no Altar", "", "contorno")}</div>`
     : `<div class="par">${botao("altar", "Cumprimos")}${botao("altar-hoje-nao", "Hoje ainda não", "", "contorno")}</div>`}
-        <div class="extras no-chao">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}</div>
+        <div class="extras no-chao">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o aparelho")}${letraMaior()}</div>
       </div>
     </main>`, { escura: true });
 }
@@ -271,7 +271,7 @@ function pacto() {
         ${a.t === 3 ? diaDeOrar(a.registro.vigilia) : ""}
         <p class="nota">${a.t === 6 ? "Quem não jogou alguma temporada lê as promessas dela pela primeira vez, e assina as que puder assinar. " : ""}Assinem em um papel de vocês. Depois, cada um toca na sua linha.</p>
         ${pronto ? botao("pacto-feito", seguir)
-    : app.tela.assinando !== undefined ? folhaDeAssinar(LADO[app.tela.assinando], "Fica com o Pacto, na Caderneta deste celular.")
+    : app.tela.assinando !== undefined ? folhaDeAssinar(LADO[app.tela.assinando], "Fica com o Pacto, na Caderneta deste aparelho.")
       : app.tela.semAssinar ? `<div class="confirma" role="group" aria-label="Ainda não vamos assinar"><p>O Pacto espera vocês na próxima partida, sem data. A casa cresce quando ele for assinado.</p>${botao("pacto-depois", "Terminar sem assinar", "", "contorno")}${botao("pacto-fica", "Ficar no Pacto")}</div>`
       : `<div class="par">${LADO.map((x, i) => botao("assina", assinou[i] ? `${x} assinou. Desfazer` : `${x} assina`, `data-v="${i}" ${falta ? "disabled" : ""}`, assinou[i] ? "contorno" : "")).join("")}</div>${falta ? "" : `<div class="extras">${LADO.map((x, i) => (assinou[i] ? "" : link("assinar-dedo", `${x}, ${comQue()}`, `data-v="${i}"`))).join("")}</div>`}${link("pacto-nao", "Ainda não vamos assinar")}`}
         ${folhas.volta}

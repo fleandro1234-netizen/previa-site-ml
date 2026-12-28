@@ -101,13 +101,13 @@ export function pactoLido() {
   <div class="pe">${virar}${volta && ultima ? volta : ""}${botao("voltar", "Voltar", "", ultima ? "" : "contorno")}</div></main>`, { escura: true, cabeca: voltarBarra(), t });
 }
 // a jornada guardada não abriu: a tela diz o que houve e dá saída
-const quebrou = () => `<p class="erro">Não consegui abrir a jornada que estava neste celular. Uma cópia dela e o que vocês escreveram continuam guardados aqui.</p><div class="par">${botao("socorro-de-novo", "Tentar de novo", "", "contorno")}${botao("socorro-outra", "Começar outra")}</div>`;
-export const socorro = () => pagina(`<main class="meio"><h1 tabindex="-1">Não consegui abrir esta jornada</h1><p class="serif">Alguma coisa guardada não faz sentido. O que vocês escreveram continua neste celular.</p>
+const quebrou = () => `<p class="erro">Não consegui abrir a jornada que estava neste aparelho. Uma cópia dela e o que vocês escreveram continuam guardados aqui.</p><div class="par">${botao("socorro-de-novo", "Tentar de novo", "", "contorno")}${botao("socorro-outra", "Começar outra")}</div>`;
+export const socorro = () => pagina(`<main class="meio"><h1 tabindex="-1">Não consegui abrir esta jornada</h1><p class="serif">Alguma coisa guardada não faz sentido. O que vocês escreveram continua neste aparelho.</p>
   <div class="pe">${botao("socorro-de-novo", "Tentar de novo")}${botao("socorro-outra", "Começar outra", "", "contorno")}${botao("casa", "A nossa casa", "", "contorno")}</div></main>`, { cabeca: barra() });
 export function casa() {
   const feitas = construidas();
   if (guardada()) return casaGuardada(feitas);
-  const avisos = `${app.ligacaoSaiu && !app.jornada ? `<p class="erro" role="status">Este celular saiu da jornada: a ligação passou para outro aparelho ou foi desfeita. O que foi escrito aqui continua neste celular.</p>${botao("levar", "Levar os textos para o outro aparelho", "", "contorno")}` : ""}${convites()}${app.quebrada ? quebrou() : ""}`;
+  const avisos = `${app.ligacaoSaiu && !app.jornada ? `<p class="erro" role="status">Este aparelho saiu da jornada: a ligação passou para outro aparelho ou foi desfeita. O que foi escrito aqui continua neste aparelho.</p>${botao("levar", "Levar os textos para o outro aparelho", "", "contorno")}` : ""}${convites()}${app.quebrada ? quebrou() : ""}`;
   const legendaDaCasa = feitas.length ? `Construído até aqui: ${partes(feitas)}.` : "O terreno e a planta, prontos para começar.";
   return pagina(`
     <main class="da-casa">
@@ -184,8 +184,8 @@ export function temporada() {
   // a jornada segue a ordem: a temporada seguinte abre quando a anterior passa
   const chegou = naj || (!app.jornada && (t === 1 || app.revisao));
   const jornadaDaqui = chegou
-    ? `${botao(naj && t === app.jornada.t ? "jornada" : naj ? "ver-temporada" : "ligar", naj ? (t === app.jornada.t ? "Continuar a jornada" : "Ver o tabuleiro desta temporada") : "Jornada nos dois celulares", "", "contorno")}<p class="nota centro">${!naj ? "Cinquenta cartões, no ritmo de vocês, sem prazo." : naj.passou ? `${contagem(naj.contados, j.META)} A temporada passou e não fecha: dá para abrir os que sobraram e refazer qualquer um.` : `${naj.contados} cartões contados. A temporada passa com ${j.META}.`}</p>`
-    : `<p class="nota centro">Na jornada dos dois celulares, esta temporada abre quando vocês passarem da anterior com os cinco canteiros cheios.</p>`;
+    ? `${botao(naj && t === app.jornada.t ? "jornada" : naj ? "ver-temporada" : "ligar", naj ? (t === app.jornada.t ? "Continuar a jornada" : "Ver o tabuleiro desta temporada") : "Jornada nos dois aparelhos", "", "contorno")}<p class="nota centro">${!naj ? "Cinquenta cartões, no ritmo de vocês, sem prazo." : naj.passou ? `${contagem(naj.contados, j.META)} A temporada passou e não fecha: dá para abrir os que sobraram e refazer qualquer um.` : `${naj.contados} cartões contados. A temporada passa com ${j.META}.`}</p>`
+    : `<p class="nota centro">Na jornada dos dois aparelhos, esta temporada abre quando vocês passarem da anterior com os cinco canteiros cheios.</p>`;
   return pagina(`
     <main class="meio estreia">
       <img class="cena" src="img/cenas/t${t}.webp" width="860" height="620" alt="">
@@ -196,7 +196,7 @@ export function temporada() {
       <p class="pergunta-do-ano">${esc(d.pergunta)}</p>
       <p class="centro">Parte da casa: ${d.parte}${d.regra ? `<br>Regra do ano: ${d.regra}` : ""}</p>
       <div class="medalhas" aria-hidden="true">${d.naipes.map((n) => `<span class="n-${n.id}">${medalha(n.id, t)}</span>`).join("")}</div>
-      <div class="pe">${mesa}<p class="nota centro">Um celular, um dado, uma noite.</p>
+      <div class="pe">${mesa}<p class="nota centro">Um aparelho, um dado, uma noite.</p>
         ${app.tela.confirmaNova ? "" : jornadaDaqui}
         <nav class="atalhos" aria-label="Desta temporada">${t > 1 ? link("envelope", "Envelope") + link("jardim", "Jardim") : ""}${link("regras", "Regras")}${link("caderneta", "Caderneta")}${t > 1 ? "" : link("envelope", "Envelope")}</nav>
       </div>${arteDeReserva(t)}
@@ -218,8 +218,8 @@ export function regras() {
       <h2>Os cinco naipes</h2>
       <ul class="canteiros">${d.naipes.map((n) => painel(n.id, "", { t, rotulo: `${n.nome}, ${n.legenda}` })).join("")}</ul>
       ${`<p>O Pacto${t < 6 ? ", o envelope e a temporada seguinte abrem" : " e o envelope abrem"} quando ${osCheios(t)}. Antes disso, joguem quantas vezes quiserem.${naJornada() ? " Se faltar algum no fim, cada cartão refeito ajuda a encher." : " Somam as partidas de todas as noites, sem prazo."}</p>`}
-      ${naJornada() ? "" : `<h2>Na jornada dos dois celulares</h2>
-      <p>São cinquenta cartões. Cada um tem três fases, uma de cada vez: Conhecer, Aproximar e Aprofundar. Os dois fazem o que o cartão pede, e cada um responde, no seu celular, se o outro fez. Contou o cartão, cada um escreve a sua linha na Caderneta.</p>
+      ${naJornada() ? "" : `<h2>Na jornada dos dois aparelhos</h2>
+      <p>São cinquenta cartões. Cada um tem três fases, uma de cada vez: Conhecer, Aproximar e Aprofundar. Os dois fazem o que o cartão pede, e cada um responde, no seu aparelho, se o outro fez. Contou o cartão, cada um escreve a sua linha na Caderneta.</p>
       <p>A temporada passa, e a casa ganha ${d.parte}, com quarenta cartões contados, ${osCheios(t).replace(` de ${d.titulo} estiverem`, "")} e o Pacto assinado. Quem quiser passar um cartão, passa: ele volta mais leve, depois.</p>`}
       <div class="pe">${botao("voltar", "Voltar")}</div>
     </main>`, { cabeca: voltarBarra(), t });
@@ -236,7 +236,7 @@ export function paginaDoAno(t = ano()) {
   if (t === 4) { r.mesa = a.ano.mesa.map((l, i) => ({ ...l, nome: escrito(`lugar-${i}`) })); r.convite = a.ano.convite && { ...a.ano.convite, nome: escrito(`lugar-${a.ano.convite.lugar}`) }; }
   if (t === 5) { r.memorias = [0, 1, 2, 3].slice(0, a.ano.memorias).map((i) => escrito(`memoria-${i}`) || "Uma memória de vocês"); 
     r.abrigo = Object.keys(a.cartoes).filter((id) => id.startsWith("ESPELHO-") && a.cartoes[id].de !== undefined).map((id) => ({ carta: id, de: 1 - a.cartoes[id].de, texto: escrito(`abrigo-${Number(id.slice(-2))}`) })).filter((x) => x.texto); }
-  if (t === 6) { r.cadeira = escrito("cadeira"); r.bilhetes = a.ano.bilhetes.map((b) => { const x = escrito(`bilhete-${b.n}`); const foto = !x && app.fotos[`bilhete-${b.n}:6`] ? `bilhete-${b.n}:6` : ""; return { ...b, foto, texto: x || "Este bilhete está no outro celular.", falta: !x && !foto }; }); }
+  if (t === 6) { r.cadeira = escrito("cadeira"); r.bilhetes = a.ano.bilhetes.map((b) => { const x = escrito(`bilhete-${b.n}`); const foto = !x && app.fotos[`bilhete-${b.n}:6`] ? `bilhete-${b.n}:6` : ""; return { ...b, foto, texto: x || "Este bilhete está no outro aparelho.", falta: !x && !foto }; }); }
   return { t, mapa: a.fichas, registro: r, pacto: a.pacto.sim.every(Boolean) ? a.pacto.data : null, partida: null, aberto: a.envelope.aberto };
 }
 
@@ -390,7 +390,7 @@ export function envelope() {
         ${c.nota ? `<p class="nota centro cuidado">${esc(c.nota)}</p>` : ""}${naj?.nota?.tipo === "envelope-outro-dia" ? `<p class="nota centro recado" role="status">Esta fica para outro dia. Ela espera sem prazo.</p>` : ""}${recadoDeErro()}
         ${i > 0 || e.asos ? `<p class="nota centro passar">Ninguém é obrigado a responder. Se não for a hora, ${i === e.cartas.length - 1 ? "fechem" : "sigam para a próxima"}, sem explicar.</p>` : ""}${voto}
         <div class="par">${botao("j-ant", "Anterior", i === 0 ? "disabled" : "", "contorno")}${i === e.cartas.length - 1 ? botao("voltar", "Fechar", "", voto ? "contorno" : "") : botao("j-prox", "Próxima", "", voto.includes("par") ? "contorno" : "")}</div>
-        <div class="extras">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}</div>
+        <div class="extras">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o aparelho")}${letraMaior()}</div>
       </div>
     </main>`, { classe: app.tela.entra ? "rompe entra" : "", t });
 }
@@ -407,7 +407,7 @@ export function folha() {
         <ul>${p.registro.bilhetes.filter((b) => !b.falta).map((b) => `<li>${b.foto ? fotoDe(b.foto) : esc(b.texto)}</li>`).join("")}</ul>
         <p class="ref">${esc(C(6).versiculo.texto)}<br>${esc(C(6).versiculo.referencia)}</p>
       </div>
-      <div class="pe">${faltam ? `<p class="nota centro">${faltam === 1 ? "Falta um bilhete, que está" : `Faltam ${faltam} bilhetes, que estão`} no outro celular. Quem escreveu toca em “Mostrar os meus”, e a folha fica completa.</p>` : ""}${botao("imprimir", "Imprimir a folha", faltam ? "disabled" : "")}${botao("voltar", "Voltar", "", "contorno")}</div>
+      <div class="pe">${faltam ? `<p class="nota centro">${faltam === 1 ? "Falta um bilhete, que está" : `Faltam ${faltam} bilhetes, que estão`} no outro aparelho. Quem escreveu toca em “Mostrar os meus”, e a folha fica completa.</p>` : ""}${botao("imprimir", "Imprimir a folha", faltam ? "disabled" : "")}${botao("voltar", "Voltar", "", "contorno")}</div>
     </main>`, { cabeca: voltarBarra(), t: 6 });
 }
 
@@ -518,12 +518,12 @@ export function ajustes() {
       <h2>O jogo e vocês</h2>
       <ul class="fios caminhos">
         ${guardada() ? "" : caminho("lembrete", "Um lembrete por semana", app.textos.lembrete === "nao" ? "Desligado aqui dentro" : "Aqui dentro e no calendário")}
-        ${caminho("levar", "Levar para outro celular", "O que vocês escreveram, em um arquivo")}
+        ${caminho("levar", "Levar para outro aparelho", "O que vocês escreveram, em um arquivo")}
         ${caminho("vida", "Quando a vida muda", guardada() ? "A casa está guardada" : "Separação ou luto: a casa fica guardada")}
       </ul>
       <h2>O que fica guardado</h2>
       <p class="nota">Só neste aparelho: nível, partidas, fichas, cartas que já saíram, datas, estes ajustes, o que vocês escreverem no jogo e, se vocês quiserem, a assinatura e a foto do bilhete. O app não pede o nome de vocês.</p>
-      <p class="nota">Na jornada com dois celulares ligados, o andamento fica também no servidor do jogo. O que vocês escrevem, assinam ou fotografam passa para o outro celular quando alguém toca em mostrar, assina ou escreve a linha da Caderneta, e não fica guardado no caminho.</p>
+      <p class="nota">Na jornada com dois aparelhos ligados, o andamento fica também no servidor do jogo. O que vocês escrevem, assinam ou fotografam passa para o outro aparelho quando alguém toca em mostrar, assina ou escreve a linha da Caderneta, e não fica guardado no caminho.</p>
       ${app.tela.apagar
         ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar partidas, jornada, Caderneta, textos, datas e ajustes deste aparelho? Não dá para desfazer.</p>${botao("apagar-sim", "Apagar tudo")}${botao("apagar-nao", "Manter", "", "contorno")}</div>`
         : botao("apagar", "Apagar tudo", "", "contorno")}
@@ -539,7 +539,7 @@ export function sobre() {
       <p class="serif">TRÊS DOBRAS é um jogo cooperativo para casais, do ministério Casados para a Glória de Deus. São seis temporadas, e cada uma constrói uma parte da casa.</p>
       <p>O jogo não substitui acompanhamento profissional.</p>
       <p>Não há cadastro nem medição de uso. Quem hospeda os arquivos registra o acesso a eles, como em qualquer site.</p>
-      <p>Para guardar no celular: no menu do navegador, escolham “Adicionar à tela de início”.</p>
+      <p>Para guardar no aparelho: no menu do navegador, escolham “Adicionar à tela de início”.</p>
       <h2>Licenças</h2>
       <p class="nota">O jogo é de uso livre sem fins comerciais: quem copiar ou adaptar cita a fonte e mantém esta mesma licença, a Creative Commons CC BY-NC-SA 4.0.</p>
       <p class="nota">As letras Gentium Book Plus e Lato são de licença aberta, a OFL (Open Font License).</p>

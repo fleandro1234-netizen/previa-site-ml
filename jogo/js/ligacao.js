@@ -93,7 +93,7 @@ function escutar() {
   eventos.addEventListener("foto", (ev) => {
     const { id, k, foto } = JSON.parse(ev.data);
     if (DE_BILHETE.test(k) && fotoVale(foto) && app.fotos[k] !== foto) {
-      if (!guardarFoto(k, foto)) { app.tela.aviso = "Chegou a foto de um bilhete, e este celular está sem espaço para ela. Liberem espaço e abram o jogo de novo."; aoMudar(); return; }
+      if (!guardarFoto(k, foto)) { app.tela.aviso = "Chegou a foto de um bilhete, e este aparelho está sem espaço para ela. Liberem espaço e abram o jogo de novo."; aoMudar(); return; }
       guardarTexto(`novo/${k}`, "1");
     }
     falar("recebi", { id }).catch(() => {});
@@ -159,7 +159,7 @@ export async function iniciarLigacao(quandoMudar) {
     if (!inteira && (r.vista || r.esperando)) { doServidor(r); escutar(); }
     else if (app.textos.ligado) { recolherRascunhos(); app.ligacaoSaiu = !inteira; guardarTexto("ligado", ""); }   // saiu com o app fechado: quem abre fica sabendo, uma vez
     aoMudar();
-  } catch { /* sem servidor: a mesa e o modo de um celular só funcionam do mesmo jeito */ }
+  } catch { /* sem servidor: a mesa e o modo de um aparelho só funcionam do mesmo jeito */ }
 }
 
 export function comecarLocal(t = 1) {
@@ -223,7 +223,7 @@ async function fazerPedido(p) {
   if (!r) return SEM_REDE;
   if (r.codigo === 503) return "O servidor não conseguiu guardar agora. Toquem de novo daqui a pouco.";
   if (r.vista) doServidor(r);
-  if (r.codigo === 409) return "A jornada andou no outro celular. Confiram a tela e toquem de novo, se for o caso.";
+  if (r.codigo === 409) return "A jornada andou no outro aparelho. Confiram a tela e toquem de novo, se for o caso.";
   if (r.codigo === 401) { parar(); app.jornada = null; app.ligacaoSaiu = true; numero = 0; return "Esta ligação não vale mais."; }
   return r.ok ? "" : "Isso não vale agora.";
 }
@@ -297,7 +297,7 @@ async function deverSair() {
 export async function trocarAparelho(lado) {
   const r = await falar("trocar", { lado }).catch(() => null);
   if (r?.ok) return { codigo: r.codigo };
-  if (r?.codigo === 409) return { erro: `O celular ${DELE[lado]} está com o jogo aberto agora. Se ${LADO[lado].toLowerCase()} vai trocar de aparelho, o código se pede no celular ${DELE[lado]}.` };
+  if (r?.codigo === 409) return { erro: `O aparelho ${DELE[lado]} está com o jogo aberto agora. Se ${LADO[lado].toLowerCase()} vai trocar de aparelho, o código se pede no aparelho ${DELE[lado]}.` };
   return { erro: r ? "Não consegui criar o código agora. Tentem de novo." : "Sem conexão. Tentem de novo quando a rede voltar." };
 }
 // só na revisão: um casal inventado cumpre os cartões, para ver qualquer ponto da jornada

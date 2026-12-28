@@ -37,7 +37,7 @@ export async function reduzir(arquivo) {
   }
   return null;
 }
-const FALTA_ESPACO = "Este celular está sem espaço para mais uma foto. Escrevam o bilhete com o teclado.";
+const FALTA_ESPACO = "Este aparelho está sem espaço para mais uma foto. Escrevam o bilhete com o teclado.";
 export function fotografar() {
   if (Object.keys(app.fotos).filter((k) => k !== RASCUNHO).length >= j.MAX_FOTOS) { erro(`Cabem ${j.MAX_FOTOS} fotos na cadeira. Escrevam este bilhete com o teclado.`); return; }
   escolherArquivo("image/*", async (arquivo) => {

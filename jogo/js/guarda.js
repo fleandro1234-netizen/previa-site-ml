@@ -52,7 +52,7 @@ export const lembrete = () => {
       <h2>Aqui dentro</h2>
       <ul class="fios"><li><button type="button" class="marcar" data-a="lembrete-liga" aria-pressed="${ligado}"><i aria-hidden="true"></i>Lembrar depois de uma semana parado<span class="estado">${ligado ? "ligado" : "desligado"}</span></button></li></ul>
       <p class="nota">Aparece quando vocês abrem o app, e só se houver partida ou jornada em andamento.</p>
-      <h2 id="rot-dia">No calendário do celular</h2>
+      <h2 id="rot-dia">No calendário do aparelho</h2>
       <p>Escolham o dia e a hora que são de vocês dois. O calendário avisa toda semana.</p>
       <div class="escolhas dias" role="group" aria-labelledby="rot-dia">${SEMANA.map((d, i) => escolha("dia", i, d.replace("-feira", ""), String(app.tela.dia) === String(i))).join("")}</div>
       ${campo("hora-lembrete", "Hora", { tipo: "time", padrao: "20:00" })}${recadoDeErro()}
@@ -114,8 +114,8 @@ const jornadaBoa = (texto) => { try { const x = JSON.parse(texto); return x.tipo
 const aindaSemCasa = (g) => { const meu = app.jornada?.tipo === "local" ? null : ladoDoAparelho(); return g.saiu === true && !app.jornada && (meu === null || meu === g.lado) && [0, 1].includes(g.lado); };   // o antigo já saiu e este ainda não entrou
 function deOutroCelular(g) {
   if (g.jornada !== "servidor" || aindaSemCasa(g)) return "";
-  if (app.jornada?.tipo !== "servidor") return "Primeiro liguem este celular à jornada: no celular antigo, “Mudou de celular?”, e aqui, “Já tenho um código”. Depois tragam o arquivo.";
-  return g.lado === app.jornada.lado ? "" : `Este arquivo é do celular ${DELE[g.lado] ?? "do outro"}, e lá pode haver texto só ${DELE[g.lado] ?? "de quem escreveu"}. Ele abre no celular novo ${DELE[g.lado] ?? "de quem escreveu"}.`;
+  if (app.jornada?.tipo !== "servidor") return "Primeiro liguem este aparelho à jornada: no aparelho antigo, “Mudou de aparelho?”, e aqui, “Já tenho um código”. Depois tragam o arquivo.";
+  return g.lado === app.jornada.lado ? "" : `Este arquivo é do aparelho ${DELE[g.lado] ?? "do outro"}, e lá pode haver texto só ${DELE[g.lado] ?? "de quem escreveu"}. Ele abre no aparelho novo ${DELE[g.lado] ?? "de quem escreveu"}.`;
 }
 const PELA_METADE = "Este arquivo não é do Três Dobras, ou veio pela metade.";
 // Lê o arquivo sem confiar nele: só entra o que o próprio jogo teria escrito, e nada daqui é trocado. Devolve a frase do que houve.
@@ -126,8 +126,8 @@ export function desempacotar(texto) {
   const recusa = deOutroCelular(g);
   if (recusa) return { erro: recusa };
   const semCasa = aindaSemCasa(g);
-  if (g.jornada === "local" && app.jornada?.tipo === "servidor") return { erro: "Este celular está em uma jornada de dois celulares, e o arquivo é de uma jornada em um celular só. Os dois não se misturam." };
-  if (g.jornada !== "servidor" && app.jornada?.tipo === "servidor" && (Object.keys(g.fotos ?? {}).length || Object.keys(g.textos).some((k) => vale(k, g.textos[k]) && !DA_CASA.test(k)))) return { erro: "Este arquivo não diz de qual celular veio, e pode ter texto particular. Façam outro no celular de quem escreveu." };
+  if (g.jornada === "local" && app.jornada?.tipo === "servidor") return { erro: "Este aparelho está em uma jornada de dois aparelhos, e o arquivo é de uma jornada em um aparelho só. Os dois não se misturam." };
+  if (g.jornada !== "servidor" && app.jornada?.tipo === "servidor" && (Object.keys(g.fotos ?? {}).length || Object.keys(g.textos).some((k) => vale(k, g.textos[k]) && !DA_CASA.test(k)))) return { erro: "Este arquivo não diz de qual aparelho veio, e pode ter texto particular. Façam outro no aparelho de quem escreveu." };
   let novos = 0, ficaram = 0, semEspaco = 0;
   const nova = typeof g.mesa === "string" && !naMesa(app.estado) ? m.restaurar(g.mesa) : null;
   if (nova && naMesa(nova)) {
@@ -144,25 +144,25 @@ export function desempacotar(texto) {
     if (!j.DE_BILHETE.test(k) || !j.fotoVale(x) || app.fotos[k]) continue;
     if (Object.keys(app.fotos).length < j.MAX_FOTOS && guardarFoto(k, x)) novos += 1; else semEspaco += 1;
   }
-  return { feito: `${novos === 0 ? "Nada de novo: este celular já tinha tudo o que está no arquivo." : novos === 1 ? "Veio uma página escrita." : `Vieram ${novos} páginas escritas.`}${ficaram ? ` ${ficaram === 1 ? "Um texto era diferente daqui, e ficou o deste celular." : `${ficaram} textos eram diferentes daqui, e ficaram os deste celular.`}` : ""}${semEspaco ? " Alguma foto não coube neste celular." : ""}` };
+  return { feito: `${novos === 0 ? "Nada de novo: este aparelho já tinha tudo o que está no arquivo." : novos === 1 ? "Veio uma página escrita." : `Vieram ${novos} páginas escritas.`}${ficaram ? ` ${ficaram === 1 ? "Um texto era diferente daqui, e ficou o deste aparelho." : `${ficaram} textos eram diferentes daqui, e ficaram os deste aparelho.`}` : ""}${semEspaco ? " Alguma foto não coube neste aparelho." : ""}` };
 }
 // O que é só de um sai fechado com a palavra que a pessoa escolhe na hora. As letras aparecem de propósito: campo coberto, o iPhone
 // toma por senha e se oferece para guardar no app Senhas, e no celular dos dois a palavra dela ficaria à mão dele.
 const A_VISTA = `class="da-palavra" autocapitalize="none" autocorrect="off" spellcheck="false"`;
 const SEM_CADEADO = "Neste endereço o navegador não consegue fechar nem abrir arquivo com palavra. Abram o jogo pelo endereço que começa com https.";
 const OITO = porExtenso(MENOR_PALAVRA).toLowerCase();
-const palavraNova = (l) => `<p>Escolha uma palavra ou uma frase curta que só você saiba. Sem ela o arquivo não abre, e o jogo não guarda a palavra em lugar nenhum. Se você esquecer, faça outro arquivo aqui: o que você escreveu continua neste celular.</p>
+const palavraNova = (l) => `<p>Escolha uma palavra ou uma frase curta que só você saiba. Sem ela o arquivo não abre, e o jogo não guarda a palavra em lugar nenhum. Se você esquecer, faça outro arquivo aqui: o que você escreveu continua neste aparelho.</p>
   <p class="cuidado">A palavra aparece na tela enquanto você digita. Faça isso em um momento só seu.</p>
   ${campo("palavra", "A sua palavra", { max: 60, extra: A_VISTA, dica: `Pelo menos ${OITO} letras. Maiúscula ou minúscula, tanto faz.` })}${recadoDeErro()}
   ${botao("fechar-arquivo", "Fechar e fazer o arquivo", `data-v="${l}"`)}${botao("levar-so-nao", "Agora não", "", "contorno")}`;
 const soDeUm = (l) => {
   const ela = LADO[l].toLowerCase(), fechando = app.tela.fechando === l;
   return `<div class="escrito${fechando ? " abrir" : ""}">${fechando ? `<h2>O arquivo só ${DELE[l]}</h2>${palavraNova(l)}`
-    : `<p>Aqui há também o que só ${ela} escreveu, da jornada nos dois celulares. Isso não vai no arquivo de cima. Vai em outro, fechado com uma palavra que só ${ela} sabe, e o jogo só aceita no celular ${DELE[l]}.</p>
+    : `<p>Aqui há também o que só ${ela} escreveu, da jornada nos dois aparelhos. Isso não vai no arquivo de cima. Vai em outro, fechado com uma palavra que só ${ela} sabe, e o jogo só aceita no aparelho ${DELE[l]}.</p>
     ${podeFechar() ? botao("levar-so", `Fazer o arquivo só ${DELE[l]}`, `data-v="${l}"`, "contorno") : `<p class="cuidado">${SEM_CADEADO}</p>`}
-    ${app.tela.salvoSo === l ? `<p role="status">O arquivo só ${DELE[l]} está pronto e fechado. No celular novo, o jogo vai pedir a palavra.</p>` : ""}`}</div>`;
+    ${app.tela.salvoSo === l ? `<p role="status">O arquivo só ${DELE[l]} está pronto e fechado. No aparelho novo, o jogo vai pedir a palavra.</p>` : ""}`}</div>`;
 };
-const palavraDoArquivo = (l) => `<div class="escrito abrir"><h2>Este arquivo está fechado</h2><p>Nele está o que só ${LADO[l].toLowerCase()} escreveu. Digite a palavra que ${LADO[l].toLowerCase()} escolheu no celular antigo.</p>
+const palavraDoArquivo = (l) => `<div class="escrito abrir"><h2>Este arquivo está fechado</h2><p>Nele está o que só ${LADO[l].toLowerCase()} escreveu. Digite a palavra que ${LADO[l].toLowerCase()} escolheu no aparelho antigo.</p>
   ${campo("palavra-do-arquivo", "A palavra", { max: 60, extra: A_VISTA })}${recadoDeErro()}
   ${botao("abrir-arquivo", "Abrir o arquivo")}${botao("abrir-arquivo-nao", "Agora não", "", "contorno")}</div>`;
 export const levar = () => {
@@ -171,19 +171,19 @@ export const levar = () => {
   const aParte = temAParte();
   return pagina(`
     <main class="meio">
-      <h1 tabindex="-1">Levar para outro celular</h1>
-      <p class="serif">O que vocês escrevem mora só neste aparelho. Para mudar de celular, os textos vão em um arquivo, que sai daqui e entra lá pela mão de vocês.</p>
-      <h2>No celular antigo</h2>
-      <p>${vazio ? aParte.length ? "Ainda não há nada escrito pelos dois neste celular." : "Ainda não há nada escrito neste celular." : `Neste celular há ${emPalavras(tem)}.`}</p>
+      <h1 tabindex="-1">Levar para outro aparelho</h1>
+      <p class="serif">O que vocês escrevem mora só neste aparelho. Para mudar de aparelho, os textos vão em um arquivo, que sai daqui e entra lá pela mão de vocês.</p>
+      <h2>No aparelho antigo</h2>
+      <p>${vazio ? aParte.length ? "Ainda não há nada escrito pelos dois neste aparelho." : "Ainda não há nada escrito neste aparelho." : `Neste aparelho há ${emPalavras(tem)}.`}</p>
       ${botao("levar-fazer", "Fazer o arquivo", vazio && !naMesa(app.estado) && !app.jornada ? "disabled" : "")}
       ${app.tela.salvo ? `<p class="nota" role="status">O arquivo está pronto, com o nome “${NOME_DO_ARQUIVO}”.</p>` : ""}
       <p class="nota cuidado">Este arquivo não tem senha: quem abrir, lê. Passem por um caminho que seja só de vocês e apaguem depois.</p>
       ${aParte.map(soDeUm).join("")}
-      <h2>No celular novo</h2>
-      <p>${app.jornada?.tipo === "servidor" ? "Este celular já está na jornada. É só trazer o arquivo." : "Se vocês fazem a jornada nos dois celulares, liguem primeiro este celular a ela, com o código. Depois tragam o arquivo."}</p>
+      <h2>No aparelho novo</h2>
+      <p>${app.jornada?.tipo === "servidor" ? "Este aparelho já está na jornada. É só trazer o arquivo." : "Se vocês fazem a jornada nos dois aparelhos, liguem primeiro este aparelho a ela, com o código. Depois tragam o arquivo."}</p>
       ${app.tela.trazido ? palavraDoArquivo(app.tela.trazido.lado) : `${botao("trazer", "Trazer o arquivo", "", "contorno")}${app.tela.fechando === undefined ? recadoDeErro() : ""}`}
       ${app.tela.veio ? `<p class="escrito" role="status">${esc(app.tela.veio)}</p>` : ""}
-      <p class="nota">O que já está escrito neste celular nunca é trocado pelo arquivo.</p>
+      <p class="nota">O que já está escrito neste aparelho nunca é trocado pelo arquivo.</p>
       <div class="pe">${botao("voltar", "Voltar", "", "contorno")}</div>
     </main>`, { cabeca: voltarBarra() });
 };
@@ -196,7 +196,7 @@ export const vida = () => pagina(`
       <p>Se um dia fizer sentido, ela se abre de novo do ponto em que ficou.</p>
       <div class="pe">${botao("casa", "Ver a casa")}${botao("vida-abrir", "Abrir a casa de novo", "", "contorno")}</div>`
     : `<p class="serif">Uma separação ou um luto mudam tudo, e o jogo não precisa continuar pedindo nada. A casa pode ficar guardada: o que foi construído e escrito continua aqui para ver, sem contagem, sem convite e sem lembrete.</p>
-      <p>Só este celular muda. O outro não recebe aviso nenhum. E dá para abrir de novo quando você quiser.</p>
+      <p>Só este aparelho muda. O outro não recebe aviso nenhum. E dá para abrir de novo quando você quiser.</p>
       <p>Você não precisa passar por isso sem companhia. Procure quem ande ao seu lado: um pastor, um profissional, alguém de confiança. Para conversar agora, a qualquer hora, o CVV atende no 188.</p>
       <div class="pe">${botao("vida-guardar", "Guardar a casa")}${botao("voltar", "Voltar", "", "contorno")}</div>`}
       <p class="nota centro">${link("ajuda", "Ver outros telefones de ajuda")}</p>
@@ -206,8 +206,8 @@ export const vida = () => pagina(`
 export const enderecoDoCodigo = (codigo) => `${location.origin}${location.pathname}#codigo=${codigo}`;
 const soAqui = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 export const codigoNaTela = (codigo) => `<p class="codigo" aria-label="Código: ${codigo.split("").join(" ")}">${codigo}</p>
-  ${desenhoDoCodigo(enderecoDoCodigo(codigo), "Quadrado com o código, para a câmera do outro celular")}
-  <p class="serif centro">Juntos: apontem a câmera do outro celular para o quadrado e abram o endereço que aparecer.</p>${soAqui() ? `<p class="nota centro">Este endereço (${esc(location.host)}) só abre neste computador. Para ligar um celular, abram o jogo pelo endereço da rede.</p>` : ""}`;
+  ${desenhoDoCodigo(enderecoDoCodigo(codigo), "Quadrado com o código, para a câmera do outro aparelho")}
+  <p class="serif centro">Juntos: apontem a câmera do outro aparelho para o quadrado e abram o endereço que aparecer.</p>${soAqui() ? `<p class="nota centro">Este endereço (${esc(location.host)}) só abre neste computador. Para ligar um aparelho, abram o jogo pelo endereço da rede.</p>` : ""}`;
 // o endereço que a câmera abriu traz o código depois do #, que o navegador não manda a servidor nenhum
 export function codigoDoEndereco() {
   const c = location.hash.match(/^#codigo=([A-Za-z]{6})$/)?.[1]?.toUpperCase();

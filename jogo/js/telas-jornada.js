@@ -29,9 +29,9 @@ const tela = (conteudo, extra = {}) => pagina(conteudo, { t: A().t, cabeca: barr
 // O alto de toda tela da jornada: quem está com o celular (um aparelho só), ou o aviso de que a ligação caiu; e o que o outro escreveu.
 const comQuem = () => `${quemEsta()}${textoQueChegou()}${app.tela.aviso ? `<p class="escrito aviso" role="status">${esc(app.tela.aviso)}</p>` : ""}`;
 const quemEsta = () => (local()
-  ? `<div class="com-quem" role="group" aria-label="Quem está com o celular">${[0, 1].map((l) => escolha("trocar-lado", l, l === eu() ? `Com ${LADO[l].toLowerCase()}` : `Passar para ${LADO[l].toLowerCase()}`, l === eu())).join("")}</div>`
-  : J().fora ? `<p class="sem-rede" role="status">Sem conexão com o outro celular. Tentando de novo.</p>` : "");
-const espere = (frase) => `<p class="serif centro espere">${frase}</p>${local() ? botao("trocar-lado", `Passar o celular para ${ela()}`, `data-v="${1 - eu()}"`) : ""}`;
+  ? `<div class="com-quem" role="group" aria-label="Quem está com o aparelho">${[0, 1].map((l) => escolha("trocar-lado", l, l === eu() ? `Com ${LADO[l].toLowerCase()}` : `Passar para ${LADO[l].toLowerCase()}`, l === eu())).join("")}</div>`
+  : J().fora ? `<p class="sem-rede" role="status">Sem conexão com o outro aparelho. Tentando de novo.</p>` : "");
+const espere = (frase) => `<p class="serif centro espere">${frase}</p>${local() ? botao("trocar-lado", `Passar o aparelho para ${ela()}`, `data-v="${1 - eu()}"`) : ""}`;
 const verTabuleiro = () => link("ver-tabuleiro", "Tabuleiro");
 
 // ------------------------------------------------------------------ ligar ---
@@ -43,31 +43,31 @@ export function ligar() {
   if (app.esperando && !s.daCamera) {
     return pagina(`<main class="meio"><h1 tabindex="-1">O código de vocês</h1>
       ${codigoNaTela(app.esperando.codigo)}
-      <p class="serif centro">A distância: no outro celular, abram este mesmo endereço, entrem em casa, toquem em “Jornada nos dois celulares” e em “Já tenho um código”.</p>
+      <p class="serif centro">A distância: no outro aparelho, abram este mesmo endereço, entrem em casa, toquem em “Jornada nos dois aparelhos” e em “Já tenho um código”.</p>
       <p class="nota centro">Vale por trinta minutos e serve uma vez só. Esta tela muda sozinha quando o outro entrar.</p>
       <div class="pe">${botao("desistir", "Cancelar o código", "", "contorno")}</div></main>`, { cabeca: voltarBarra() });
   }
   if (s.passo === "lado") {
-    return pagina(`<main class="meio"><h1 tabindex="-1">De quem é este celular?</h1>${venceu}
+    return pagina(`<main class="meio"><h1 tabindex="-1">De quem é este aparelho?</h1>${venceu}
       <p class="serif centro">É só para o app saber de quem é cada resposta. Ele não pede nome.</p>
       <div class="par">${botao("criar", "Dele", 'data-v="0"')}${botao("criar", "Dela", 'data-v="1"')}</div>${recadoDeErro()}</main>`, { cabeca: voltarBarra() });
   }
   if (s.passo === "codigo") {
-    return pagina(`<main class="meio"><h1 tabindex="-1">${s.daCamera ? "Ligar os dois celulares" : "Digitem o código"}</h1>
-      ${s.daCamera ? `<p class="serif">O código veio pela câmera. Confiram se é o mesmo que está no outro celular.</p>${app.esperando ? '<p class="nota">O código que este celular tinha criado deixa de valer.</p>' : ""}` : ""}
-      ${campo("codigo", "As seis letras do outro celular", { max: 8, extra: 'autocapitalize="characters" spellcheck="false" class="letras"' })}${recadoDeErro()}
-      <div class="pe">${botao("entrar", "Ligar os celulares")}</div></main>`, { cabeca: voltarBarra() });
+    return pagina(`<main class="meio"><h1 tabindex="-1">${s.daCamera ? "Ligar os dois aparelhos" : "Digitem o código"}</h1>
+      ${s.daCamera ? `<p class="serif">O código veio pela câmera. Confiram se é o mesmo que está no outro aparelho.</p>${app.esperando ? '<p class="nota">O código que este aparelho tinha criado deixa de valer.</p>' : ""}` : ""}
+      ${campo("codigo", "As seis letras do outro aparelho", { max: 8, extra: 'autocapitalize="characters" spellcheck="false" class="letras"' })}${recadoDeErro()}
+      <div class="pe">${botao("entrar", "Ligar os aparelhos")}</div></main>`, { cabeca: voltarBarra() });
   }
   return pagina(`<main class="meio"><h1 tabindex="-1">A jornada</h1>
-      ${app.ligacaoSaiu ? `<p class="erro">Este celular saiu da jornada: a ligação passou para outro aparelho ou foi desfeita. O que foi escrito aqui continua neste celular.</p>${botao("levar", "Levar os textos para o outro aparelho", "", "contorno")}` : venceu}
+      ${app.ligacaoSaiu ? `<p class="erro">Este aparelho saiu da jornada: a ligação passou para outro aparelho ou foi desfeita. O que foi escrito aqui continua neste aparelho.</p>${botao("levar", "Levar os textos para o outro aparelho", "", "contorno")}` : venceu}
       <p class="serif">Cinquenta cartões, três fases em cada um. Os dois fazem, e cada um responde se o outro fez. A temporada passa, e a casa cresce, com quarenta cartões, os cinco canteiros cheios e o Pacto assinado.</p>
       <p>${sobre}</p>
-      <h2>Dois celulares</h2>
+      <h2>Dois aparelhos</h2>
       ${app.servidor ? `<p>Cada um no seu, juntos ou a distância.</p>${botao("ligar-dois", "Criar o código")}${botao("ligar-codigo", "Já tenho um código", "", "contorno")}`
-        : `<p class="nota">Este endereço ainda não liga dois celulares: isso precisa do servidor do jogo.</p>`}
-      <h2>Um celular só</h2>
+        : `<p class="nota">Este endereço ainda não liga dois aparelhos: isso precisa do servidor do jogo.</p>`}
+      <h2>Um aparelho só</h2>
       <p>Passando de mão em mão, com uma vez para cada um.</p>
-      ${botao("ligar-um", "Começar neste celular", "", app.servidor ? "contorno" : "")}${recadoDeErro()}
+      ${botao("ligar-um", "Começar neste aparelho", "", app.servidor ? "contorno" : "")}${recadoDeErro()}
     </main>`, { cabeca: voltarBarra() });
 }
 
@@ -123,13 +123,13 @@ function refazerNaTela(a) {
     return `<li><button type="button" class="muro n-${n}" data-a="refazer" data-v="${n}" ${quis ? "disabled" : ""}><strong>${nomeNaipe(n)}</strong><em>${quis ? `O seu toque está guardado. Abre se ${ela()} também tocar.` : legenda(n)}</em></button></li>`; }).join("")}</ul>`;
 }
 // trocar de aparelho sem perder a jornada: o código vale para um lado só, e o celular antigo desse lado sai
-const celularNovo = () => `<div class="confirma" role="group" aria-label="Mudou de celular?">${app.tela.novo === true
-  ? `<p>De quem é o celular novo? A jornada continua de onde está. O que foi escrito vai por um arquivo: em Ajustes, “Levar para outro celular”.</p><div class="par">${botao("codigo-novo", "Meu", `data-v="${eu()}"`)}${botao("codigo-novo", eu() ? "Dele" : "Dela", `data-v="${1 - eu()}"`)}</div>${recadoDeErro()}`
-  : `${codigoNaTela(app.tela.novo)}<p>Ou, no celular novo: “Jornada nos dois celulares”, “Já tenho um código”. Vale por trinta minutos e serve uma vez só.</p>`}${botao("celular-novo-nao", "Fechar", "", "contorno")}</div>`;
+const celularNovo = () => `<div class="confirma" role="group" aria-label="Mudou de aparelho?">${app.tela.novo === true
+  ? `<p>De quem é o aparelho novo? A jornada continua de onde está. O que foi escrito vai por um arquivo: em Ajustes, “Levar para outro aparelho”.</p><div class="par">${botao("codigo-novo", "Meu", `data-v="${eu()}"`)}${botao("codigo-novo", eu() ? "Dele" : "Dela", `data-v="${1 - eu()}"`)}</div>${recadoDeErro()}`
+  : `${codigoNaTela(app.tela.novo)}<p>Ou, no aparelho novo: “Jornada nos dois aparelhos”, “Já tenho um código”. Vale por trinta minutos e serve uma vez só.</p>`}${botao("celular-novo-nao", "Fechar", "", "contorno")}</div>`;
 // Trocar de aparelho e desfazer ficam à mão dos dois, também na pausa: ninguém fica preso à espera do outro.
 const daLigacao = ({ pausar = false } = {}) => (app.tela.parar
-  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>${local() ? "Apagar a jornada deste celular? O que vocês escreveram na Caderneta também sai." : "Desfazer a ligação deste celular? No outro, a jornada fica em pausa. Para voltar, só com um código feito lá, em “Mudou de celular?”."}</p>${botao("parar-sim", local() ? "Apagar a jornada" : "Desfazer a ligação")}${botao("parar-nao", "Manter", "", "contorno")}${recadoDeErro()}</div>`
-  : app.tela.novo ? celularNovo() : `<nav class="atalhos" aria-label="A jornada">${pausar ? link("pausar", "Pausar") : ""}${local() ? "" : link("celular-novo", "Mudou de celular?")}${link("parar", local() ? "Apagar a jornada" : "Desfazer a ligação")}</nav>`);
+  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>${local() ? "Apagar a jornada deste aparelho? O que vocês escreveram na Caderneta também sai." : "Desfazer a ligação deste aparelho? No outro, a jornada fica em pausa. Para voltar, só com um código feito lá, em “Mudou de aparelho?”."}</p>${botao("parar-sim", local() ? "Apagar a jornada" : "Desfazer a ligação")}${botao("parar-nao", "Manter", "", "contorno")}${recadoDeErro()}</div>`
+  : app.tela.novo ? celularNovo() : `<nav class="atalhos" aria-label="A jornada">${pausar ? link("pausar", "Pausar") : ""}${local() ? "" : link("celular-novo", "Mudou de aparelho?")}${link("parar", local() ? "Apagar a jornada" : "Desfazer a ligação")}</nav>`);
 export function oTabuleiro({ casa = null } = {}) {
   const a = A();
   const t = a.t;
@@ -174,7 +174,7 @@ function textos(a, id, f) {
   const k = chaveDe(eu(), `carta/${a.t}/${id}/${f}`);
   const meu = app.textos[k];
   const outro = app.textos[chaveDe(1 - eu(), `carta/${a.t}/${id}/${f}`)];
-  if (escrevendo()) return `<div class="escrito">${campo("escrito", local() ? "O que você quer guardar" : "Só para você, até tocar em mostrar", { linhas: 4, max: 500, padrao: meu, dica: local() ? "Fica à vista dos dois neste celular." : "" })}<div class="par">${botao("guardar-escrito", "Guardar")}${botao("escrever-nao", "Não guardar", "", "contorno")}</div></div>`;
+  if (escrevendo()) return `<div class="escrito">${campo("escrito", local() ? "O que você quer guardar" : "Só para você, até tocar em mostrar", { linhas: 4, max: 500, padrao: meu, dica: local() ? "Fica à vista dos dois neste aparelho." : "" })}<div class="par">${botao("guardar-escrito", "Guardar")}${botao("escrever-nao", "Não guardar", "", "contorno")}</div></div>`;
   return `${meu ? `<div class="escrito"><h2>${local() ? `${LADO[eu()]} escreveu` : "Você escreveu"}</h2><p>${esc(meu)}</p>${local() ? "" : app.textos[`mostrei/${k}`] ? `<p class="nota" role="status">${comoFoi(k)}</p>` : botao("mostrar", `Mostrar para ${ela()}`, "", "contorno miudo")}</div>` : ""}
     ${outro ? `<div class="escrito"><h2>${LADO[1 - eu()]} ${local() ? "escreveu" : "mostrou"}</h2><p>${esc(outro)}</p></div>` : ""}`;
 }
@@ -227,7 +227,7 @@ function cartao() {
         ${acoes}
         ${segredo ? "" : textos(a, id, c.f)}
         ${app.tela.confirmaPasso ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Passar este cartão? Ninguém precisa explicar.</p>${botao("passo", "Passo")}${botao("passo-nao", "Ficar no cartão", "", "contorno")}</div>${convite()}` : ""}
-        <div class="extras">${segredo || app.tela.confirmaPasso ? "" : link("quero-passar", "Passo")}${segredo || escrevendo() ? "" : link("escrever", app.textos[chaveDe(L, `carta/${a.t}/${id}/${c.f}`)] ? "Editar" : "Escrever")}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}${verTabuleiro()}</div>
+        <div class="extras">${segredo || app.tela.confirmaPasso ? "" : link("quero-passar", "Passo")}${segredo || escrevendo() ? "" : link("escrever", app.textos[chaveDe(L, `carta/${a.t}/${id}/${c.f}`)] ? "Editar" : "Escrever")}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o aparelho")}${letraMaior()}${verTabuleiro()}</div>
       </div>
     </main>`, { classe: app.tela.entra ? "entra" : "" });
 }
@@ -261,7 +261,7 @@ function espelho(a, id, c) {
           <div class="como"><h2>${c.leve ? "Conte para mim" : "Como funciona"}</h2><p>${como}</p>${C().espelho.fim ? `<p>${esc(C().espelho.fim)}</p>` : ""}</div>
           <div class="rodape-carta"><span>${esc(C().titulo)}</span><span>${siglaDe(id)}</span></div></div>
         ${versoDaCarta()}</div>
-      <div class="acoes">${A().nota?.velha ? "" : aNota()}${abrigo}${acoes}<div class="extras">${link("passo", "Passo")}${link("guardar", "Guardar o celular")}${letraMaior()}${verTabuleiro()}</div></div>
+      <div class="acoes">${A().nota?.velha ? "" : aNota()}${abrigo}${acoes}<div class="extras">${link("passo", "Passo")}${link("guardar", "Guardar o aparelho")}${letraMaior()}${verTabuleiro()}</div></div>
     </main>`, { classe: app.tela.entra ? "entra" : "" });
 }
 
@@ -275,7 +275,7 @@ function altar(a) {
     const osBilhetes = a.t === 6 && passo === 2 && a.ano.bilhetes.length ? `<div class="papel-claro"><h2>Os bilhetes da cadeira</h2>${listaDeBilhetes(a)}</div>` : "";
     return tela(`${comQuem()}<main class="altar">${papelDoAltar(c, passo, { leitor: eu(), pacto: !m.canteirosQueFaltam(a.t, a.fichas).length })}${osBilhetes}
       <div class="pe">${sim ? espera() : botao("altar", "Cumprimos")}
-        <div class="extras no-chao">${sim ? "" : `<p class="nota centro">O Altar é dos dois juntos, em casa ou por chamada. Se um não está pronto, ele espera, sem data.</p>`}${link("guardar", "Guardar o celular")}${letraMaior()}${verTabuleiro()}</div></div></main>`, { escura: true });
+        <div class="extras no-chao">${sim ? "" : `<p class="nota centro">O Altar é dos dois juntos, em casa ou por chamada. Se um não está pronto, ele espera, sem data.</p>`}${link("guardar", "Guardar o aparelho")}${letraMaior()}${verTabuleiro()}</div></div></main>`, { escura: true });
   }
   const faltaBilhete = a.t === 6 && a.ano.bilhetes.length < m.BILHETES;
   const faltaDia = a.t === 3 && !a.ano.vigilia;
@@ -290,14 +290,14 @@ function altar(a) {
     <div class="pe">
       ${a.t === 3 ? diaDeOrar(a.ano.vigilia) : ""}
       ${pedeBilhete}
-      <p class="nota">Assinem em um papel de vocês, e cada um toca ${local() ? "na sua vez" : "no seu celular"}. A data entra quando os dois assinarem. Se um não está pronto, o Pacto espera.</p>
-      ${sim ? espera() : app.tela.assinando !== undefined && !faltaBilhete && !faltaDia ? folhaDeAssinar("Você", local() ? "Fica com o Pacto, na Caderneta deste celular." : `Fica com o Pacto, neste celular e no ${dela()}. O servidor não guarda.`)
+      <p class="nota">Assinem em um papel de vocês, e cada um toca ${local() ? "na sua vez" : "no seu aparelho"}. A data entra quando os dois assinarem. Se um não está pronto, o Pacto espera.</p>
+      ${sim ? espera() : app.tela.assinando !== undefined && !faltaBilhete && !faltaDia ? folhaDeAssinar("Você", local() ? "Fica com o Pacto, na Caderneta deste aparelho." : `Fica com o Pacto, neste aparelho e no ${dela()}. O servidor não guarda.`)
     : `${botao("altar", "Eu assinei", faltaBilhete || faltaDia ? "disabled" : "")}${faltaBilhete || faltaDia ? "" : botao("assinar-dedo", `Assinar ${comQue()}`, `data-v="${eu()}"`, "contorno")}`}
       ${folhas.volta}<div class="extras">${letraMaior()}${verTabuleiro()}</div></div></main>`, { escura: true });
 }
 
 // ------------------------------------------------- antes do primeiro cartão ---
-const bastaUm = () => (local() ? "" : `<p class="nota cuidado">Basta um de vocês escrever. O que for guardado primeiro vale para os dois celulares.</p>`);
+const bastaUm = () => (local() ? "" : `<p class="nota cuidado">Basta um de vocês escrever. O que for guardado primeiro vale para os dois aparelhos.</p>`);
 function preparo() {
   const a = A();
   const etapa = a.preparo[0];
@@ -402,7 +402,7 @@ function muros() {
     ${v ? (v.volta ? `<p class="hora-grande">${quando(v.volta)}</p><p class="nota centro">É a hora da volta.</p>` : `<div class="papel-claro">${campo("volta", "A que horas vocês voltam?", { tipo: "time", padrao: "20:00" })}${recadoDeErro()}${botao("marcar-volta", "Marcar a volta")}</div>`) : ""}
     <ul class="atos">${linhas}</ul>
     ${!v?.volta && v ? `<p class="nota">Na pausa, quem quiser escreve por sete minutos: como alguém de fora, que quer o bem dos dois, contaria essa briga?</p>` : ""}
-    <div class="pe">${a.ano.muros.every((w) => (w.de === L ? w.fiz : !w.fiz)) && local() ? botao("trocar-lado", `Passar o celular para ${ela()}`, `data-v="${1 - L}"`) : ""}<div class="extras">${verTabuleiro()}</div></div></main>`);
+    <div class="pe">${a.ano.muros.every((w) => (w.de === L ? w.fiz : !w.fiz)) && local() ? botao("trocar-lado", `Passar o aparelho para ${ela()}`, `data-v="${1 - L}"`) : ""}<div class="extras">${verTabuleiro()}</div></div></main>`);
 }
 function mare(r) {
   return tela(`${comQuem()}<main class="meio">${daMare(r.seguram, r.recuo)}<h1 tabindex="-1">A Maré</h1>
@@ -431,11 +431,11 @@ function doAno() {
 const fotoDoBilhete = (b) => { const k = `bilhete-${b.n}:6`; return !app.textos[k] && app.fotos[k] ? k : ""; };
 const semTexto = (a) => a.ano.bilhetes.filter((b) => !guardado(`bilhete-${b.n}`) && !fotoDoBilhete(b));
 const listaDeBilhetes = (a) => { const l = a.ano.bilhetes.map((b) => (fotoDoBilhete(b) ? fotoDe(fotoDoBilhete(b)) : esc(guardado(`bilhete-${b.n}`)))).filter(Boolean); const faltam = semTexto(a).length;
-  return `<ul class="fios registro">${l.map((x) => `<li>${x}</li>`).join("")}</ul>${faltam ? `<p class="nota">${faltam === 1 ? "Um bilhete está" : `${porExtenso(faltam)} bilhetes estão`} no celular ${dela()}.</p>` : ""}`; };
+  return `<ul class="fios registro">${l.map((x) => `<li>${x}</li>`).join("")}</ul>${faltam ? `<p class="nota">${faltam === 1 ? "Um bilhete está" : `${porExtenso(faltam)} bilhetes estão`} no aparelho ${dela()}.</p>` : ""}`; };
 // os meus que o outro ainda não tem: sem isso ele não consegue reler
 const porMostrar = (a) => (local() ? [] : a.ano.bilhetes.filter((b) => b.de === eu() && (guardado(`bilhete-${b.n}`) || fotoDoBilhete(b)) && !app.textos[`mostrei/bilhete-${b.n}:6`]));
-const bilhetes = (a) => `${bilhetesParaReler(a.ano.bilhetes.map((b) => ({ ...b, foto: fotoDoBilhete(b), texto: guardado(`bilhete-${b.n}`) || `Este bilhete está no celular ${b.de === eu() ? "antigo, de quem escreveu" : dela()}.` })))}
-  ${porMostrar(a).length ? botao("mostrar-bilhetes", `Mostrar os meus para ${ela()}`, "", "contorno") : !local() && a.ano.bilhetes.some((b) => b.de === eu()) ? `<p class="nota" role="status">Os seus já foram para o celular ${dela()}.</p>` : ""}`;
+const bilhetes = (a) => `${bilhetesParaReler(a.ano.bilhetes.map((b) => ({ ...b, foto: fotoDoBilhete(b), texto: guardado(`bilhete-${b.n}`) || `Este bilhete está no aparelho ${b.de === eu() ? "antigo, de quem escreveu" : dela()}.` })))}
+  ${porMostrar(a).length ? botao("mostrar-bilhetes", `Mostrar os meus para ${ela()}`, "", "contorno") : !local() && a.ano.bilhetes.some((b) => b.de === eu()) ? `<p class="nota" role="status">Os seus já foram para o aparelho ${dela()}.</p>` : ""}`;
 const novoBilhete = () => tela(`${comQuem()}<main class="meio">${cadeiraPosta(A().ano.bilhetes.length)}<h1 tabindex="-1">Um bilhete</h1><p class="serif">Uma frase para quem vai sentar na cadeira.</p>${formDoBilhete(campo("bilhete", "O bilhete", { linhas: 4, max: 240 }))}${recadoDeErro()}
   <div class="pe">${botao("bilhete", "Pôr na cadeira")}${botao("a-jornada", "Voltar", "", "contorno")}</div></main>`);
 
@@ -449,7 +449,7 @@ function passou() {
     const faltam = semTexto(a);
     const dosOutros = faltam.some((b) => b.de !== L);
     const pe = a.ano.releu[L] ? espere(`Agora ${ela()} relê.`)
-      : `${faltam.length ? `<p class="nota centro">${dosOutros ? `Falta ler ${faltam.length === 1 ? "um bilhete" : `${faltam.length} bilhetes`} do celular ${dela()}. Peça para ${ela()} tocar em “Mostrar os meus”.` : "Um bilhete seu ficou no celular antigo. Escreva de novo ou tire da cadeira."}</p>` : ""}${botao("releu", "Pode ir", faltam.length ? "disabled" : "")}`;
+      : `${faltam.length ? `<p class="nota centro">${dosOutros ? `Falta ler ${faltam.length === 1 ? "um bilhete" : `${faltam.length} bilhetes`} do aparelho ${dela()}. Peça para ${ela()} tocar em “Mostrar os meus”.` : "Um bilhete seu ficou no aparelho antigo. Escreva de novo ou tire da cadeira."}</p>` : ""}${botao("releu", "Pode ir", faltam.length ? "disabled" : "")}`;
     return tela(`${comQuem()}<main class="meio"><h1 tabindex="-1">Releiam tudo</h1><p class="serif">Quem receber a folha vai ler o que está aqui. Qualquer um tira o bilhete que quiser, sem explicar. Nada do jogo vai para outra pessoa sem o sim de quem disse.</p>${bilhetes(a)}<div class="pe">${recadoDeErro()}${pe}</div></main>`);
   }
   if (a.t === 6 && !a.ano.entregue) return tela(`${comQuem()}<main class="meio"><h1 tabindex="-1">O último ato</h1><p class="serif">${textoDaEntrega}</p>${botao("folha", "Ver a folha para imprimir", "", "contorno")}<div class="pe">${botao("entregue", "Entregamos")}</div></main>`, { escura: true });
@@ -475,7 +475,7 @@ function minhaLinha() {
       ${linhaEmBranco({ t, id: n, pergunta, rotulo: ouviu ? "O que eu ouvi" : "O que vivemos agora" })}
       ${recadoDeErro()}
       <div class="pe">${botao("guardar-linha", "Escrever na Caderneta")}${botao("guardar-linha", "Fica só entre nós", 'data-v="nossa"', "contorno")}
-        <p class="nota centro">${local() ? "Os dois leem na Caderneta deste celular." : `${LADO[1 - eu()]} também lê, no celular ${dela()}.`} Dá para apagar.</p></div>
+        <p class="nota centro">${local() ? "Os dois leem na Caderneta deste aparelho." : `${LADO[1 - eu()]} também lê, no aparelho ${dela()}.`} Dá para apagar.</p></div>
     </main>`);
 }
 
@@ -587,7 +587,7 @@ export const ACOES_JORNADA = {
   "ligar-um"() {
     const aparte = ligacao.comecarLocal(app.revisao ? ano() : 1);
     abrirJornada();
-    if (aparte) app.tela.aviso = "O que era só seu, da jornada nos dois celulares, ficou guardado à parte neste aparelho. Ninguém vê, e volta quando ele se ligar de novo ao outro.";
+    if (aparte) app.tela.aviso = "O que era só seu, da jornada nos dois aparelhos, ficou guardado à parte neste aparelho. Ninguém vê, e volta quando ele se ligar de novo ao outro.";
   },
   "ligar-dois"() { ir("ligar", { tela: { passo: "lado" } }); },
   "ligar-codigo"() { ir("ligar", { tela: { passo: "codigo" } }); },
@@ -649,7 +649,7 @@ export const ACOES_JORNADA = {
   passo: () => pede({ a: "passo" }),
   escrever() { app.tela.escrever = true; },
   "escrever-nao"() { largarRascunho(app.chave, "escrito"); app.tela.escrever = false; delete app.tela.campos; },   // não quis guardar: não fica em lugar nenhum
-  "guardar-escrito"() { ligacao.escrever(chaveDoCartao(), lido("escrito", app.textos[chaveDoCartao()])); largarRascunho(app.chave, "escrito"); app.tela.escrever = false; delete app.tela.campos; anunciar("Guardado neste celular."); },
+  "guardar-escrito"() { ligacao.escrever(chaveDoCartao(), lido("escrito", app.textos[chaveDoCartao()])); largarRascunho(app.chave, "escrito"); app.tela.escrever = false; delete app.tela.campos; anunciar("Guardado neste aparelho."); },
   async mostrar() { const k = chaveDoCartao(); await ligacao.escrever(k, app.textos[k], { mostrar: true }); anunciar(comoFoi(k)); },
   "espelho-ouviu": () => pede({ a: "espelho", ouviu: true }),
   "espelho-certo": () => doEspelho({ certo: true }),
@@ -733,7 +733,7 @@ export const ACOES_JORNADA = {
     anunciar("Bilhete na cadeira.");
   },
   "tirar-bilhete": (v) => { app.tela.apagando = null; return pede({ a: "tirar-bilhete", n: Number(v) }, { fica: true }); },
-  async "mostrar-bilhetes"() { for (const b of porMostrar(A())) await ligacao.mostrarAoOutro(`bilhete-${b.n}:6`); anunciar(`Os seus bilhetes foram para o celular ${dela()}.`); },
+  async "mostrar-bilhetes"() { for (const b of porMostrar(A())) await ligacao.mostrarAoOutro(`bilhete-${b.n}:6`); anunciar(`Os seus bilhetes foram para o aparelho ${dela()}.`); },
   releu: () => pede({ a: "releu" }),
   entregue: () => pede({ a: "entregue" }),
   async seguinte() { if (await pede({ a: "temporada-seguinte" })) { app.vendo = 0; mudarAno(J().t); } },

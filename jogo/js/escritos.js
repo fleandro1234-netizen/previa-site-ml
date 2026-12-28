@@ -97,7 +97,7 @@ export function textoQueChegou() {
   if (!l.length) return "";
   return `<section class="escrito chegou" role="status"><h2>${LADO[1 - app.jornada.lado]} escreveu para você</h2><p class="onde">${ondeFoi(l[0])}</p>${app.textos[l[0]] ? `<p>${esc(app.textos[l[0]])}</p>` : fotoDe(l[0])}${botao("li", l.length > 1 ? `Li. ${l.length === 2 ? "Tem mais um" : `Tem mais ${l.length - 1}`}` : "Li", `data-v="${l[0]}"`, "miudo")}</section>`;
 }
-export const comoFoi = (k) => (app.textos[`devo/${k}`] ? "Sem conexão. Vai sozinho quando a rede voltar." : app.textos[`chegou/${k}`] ? `Chegou ao celular ${DELE[1 - app.jornada.lado]}.` : `Vai chegar quando ${LADO[1 - app.jornada.lado].toLowerCase()} abrir o app.`);
+export const comoFoi = (k) => (app.textos[`devo/${k}`] ? "Sem conexão. Vai sozinho quando a rede voltar." : app.textos[`chegou/${k}`] ? `Chegou ao aparelho ${DELE[1 - app.jornada.lado]}.` : `Vai chegar quando ${LADO[1 - app.jornada.lado].toLowerCase()} abrir o app.`);
 
 // os textos de uma fase, dentro do cartão
 export const ditosDaFase = (t, id, f) => [0, 1].map((l) => ({ l, texto: app.textos[chaveDe(l, `carta/${t}/${id}/${f}`)] })).filter((x) => x.texto)
@@ -105,7 +105,7 @@ export const ditosDaFase = (t, id, f) => [0, 1].map((l) => ({ l, texto: app.text
 
 // na Caderneta: tudo o que se escreveu e se mostrou nesta temporada, cartão por cartão
 const apagar = (k) => (!app.tela.escolherApagar ? "" : app.tela.apagando === k
-  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste celular?</p>${botao("apagar-texto", "Apagar", `data-v="${k}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
+  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste aparelho?</p>${botao("apagar-texto", "Apagar", `data-v="${k}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
   : link("apagar-texto-pede", "Apagar", `data-v="${k}" aria-label="Apagar o texto: ${esc(app.textos[k].slice(0, 60))}"`));
 // as linhas da Caderneta: uma de cada um, por cartão que contou
 function linhasDaJornada(t) {
@@ -117,7 +117,7 @@ function linhasDaJornada(t) {
 }
 export const escritosDoAno = (t) => `<h2>O que vocês escreveram</h2>${linhasDaJornada(t)}${dosCartoes(t)}${asSobras(t)}`;
 const pedirApagar = (k) => (app.tela.apagando === k
-  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste celular?</p>${botao("apagar-texto", "Apagar", `data-v="${k}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
+  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste aparelho?</p>${botao("apagar-texto", "Apagar", `data-v="${k}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
   : botao("apagar-texto-pede", "Apagar", `data-v="${k}" aria-label="Apagar o texto: ${esc(app.textos[k].slice(0, 60))}"`, "contorno miudo"));
 // o que a pessoa digitou e não entrou no jogo, porque o outro respondeu antes
 function asSobras(t) {

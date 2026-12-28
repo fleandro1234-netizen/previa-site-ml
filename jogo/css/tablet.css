@@ -1,0 +1,43 @@
+/* O tablet: o mesmo jogo, na tela inteira. A letra-base cresce, e com ela tudo o que se mede por ela; o desenho não muda.
+   Só vale para aparelho de toque com tela larga e alta: o celular (em pé ou deitado) e o computador ficam como estavam.
+   A letra-base é em porcentagem: quem aumentou a letra no aparelho continua com a dele. Conferir: testes/tablet.test.mjs */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 520px) {
+  html { font-size: 117%; }
+  .tela { max-width: none; }
+  .barra { padding-inline: 1rem; min-height: 4rem; }
+  .no-menu { min-width: 4.25rem; }
+  .no-menu .im { width: 1.75rem; height: 1.75rem; }
+  .botao { min-height: 3.75rem; }
+  /* o que se lê e se escreve fica em uma coluna larga, no meio: linha comprida demais cansa.
+     A largura vai em :where, sem peso: quem tem largura própria (o quadrado da câmera, o selo) continua com a dele */
+  :where(.meio:not(.mesa, .com-envelope) > *, .tela-carta > *, .altar > *) { width: 100%; max-width: 38rem; }
+  .meio:not(.mesa, .com-envelope) > :where(:not(.cena, .no-alto, .portas, .fundo-altar, .obra)), .tela-carta > *, .altar > :where(:not(.fundo-altar)) { margin-inline: auto; }
+  :where(.meio, .altar) > :is(.cena, .no-alto, .portas, .fundo-altar, .obra) { max-width: none; }
+  /* letra muito aumentada no aparelho: os botões deixam de ficar presos embaixo, para não tomar metade da tela */
+  @container tela (max-width: 22rem) { .mesa > .pe { position: static; } }
+}
+@media (pointer: coarse) and (min-width: 740px) and (min-height: 700px) { html { font-size: 128%; } }
+@media (pointer: coarse) and (min-width: 1000px) and (min-height: 1000px) { html { font-size: 150%; } }
+
+/* em pé: o tabuleiro cresce até onde a altura deixa, com o dado embaixo */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 520px) and (max-aspect-ratio: 5/4), (pointer: coarse) and (min-width: 600px) and (max-width: 899px) and (min-height: 520px) {
+  .envelope.menor { width: min(100%, max(200px, 8rem)); }
+  .mesa > .tabuleiro:not(.da-arte) { width: min(100%, calc((100svh - var(--fora, 17rem)) * .68)); margin-inline: auto; }
+  /* a altura é a que sobra entre o alto e os botões, medida na tela; a do celular tem um mínimo pela largura, que aqui passaria dos botões */
+  .mesa .volta { height: max(18rem, calc(100svh - var(--fora, 13rem) - 2rem)); }
+}
+
+/* deitado: o tabuleiro à esquerda, na altura da tela, e a coluna dos botões à direita */
+@media (pointer: coarse) and (min-width: 900px) and (min-height: 520px) and (min-aspect-ratio: 5/4) {
+  @container tela (min-width: 34rem) {
+    .mesa { --direita: clamp(15rem, 27vw, 19rem); padding-inline: 1.25rem; align-content: center; }
+    .tela:has(> .mesa) > .barra { width: calc(clamp(15rem, 27vw, 19rem) + 2.5rem); flex-wrap: nowrap; padding-inline: .5rem; }
+    .tela:has(> .mesa) > .barra .no-menu { min-width: 0; padding-inline: .35rem; }
+    html.mesa-3d .na-mesa-3d .mesa > .pe { background: none !important; box-shadow: none; }
+    .mesa > .vez { flex-wrap: nowrap; gap: .5rem; }
+    .mesa > .tabuleiro { align-self: center; }
+    .mesa > .pe { position: static; }
+    .volta { height: min(calc(100svh - 3rem), calc((100cqi - clamp(15rem, 27vw, 19rem) - 5rem) * .66)); }
+    .casa-cheia, .casa-cheia.menor { min-height: 100svh; }
+  }
+}

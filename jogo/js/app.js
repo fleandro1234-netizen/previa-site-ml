@@ -372,7 +372,7 @@ function guardar() {
   d.className = "guardado";
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-modal", "true");
-  d.setAttribute("aria-label", "Celular guardado");
+  d.setAttribute("aria-label", "Aparelho guardado");
   d.innerHTML = `<div class="barra"><span class="vao"></span>${noMenu("chao", "Chão seguro")}${noMenu("ajuda", "Ajuda")}</div><button type="button" class="volta-toque" data-a="destapar">${capaDoAno(ano())}<span>Olhem um para o outro.<br>Toquem aqui para voltar.</span></button>`;
   raiz.querySelector(".tela").inert = true;
   raiz.append(d);
@@ -426,7 +426,7 @@ const ACOES = {
   li(v) { guardarTexto(`novo/${v}`, ""); },
   "apagar-texto-pede"(v) { app.tela.apagando = v; },
   "apagar-texto-nao"() { app.tela.apagando = null; },
-  "apagar-texto"(v) { apagarTexto(v); app.tela.apagando = null; anunciar("Texto apagado deste celular."); },
+  "apagar-texto"(v) { apagarTexto(v); app.tela.apagando = null; anunciar("Texto apagado deste aparelho."); },
   "ler-aqui"(v) { app.tela.lendo = v; },
   "letra-maior"() { mudar(m.ajustar(app.estado, { letra: app.estado.ajustes.letra < 3 ? app.estado.ajustes.letra + 1 : 1 })); },
   "regra-entendi"(v) { guardarTexto(`visto/regra/${v}`, "1"); },
@@ -443,8 +443,8 @@ const ACOES = {
   "regras-da-mesa"() { ir("regras-da-mesa"); },
   "pacto-vira"(v) { app.tela.folhaPacto = Number(v); },
   caderneta() { ir("caderneta"); },
-  "apagar-linha"(v) { mudarPagina(m.apagarLinha(pg(), Number(v))); app.tela.apagando = null; anunciar("Texto apagado deste celular."); },
-  "apagar-noite"(v) { mudarPagina(m.apagarNoite(pg(), Number(v))); app.tela.apagando = null; anunciar("Texto apagado deste celular."); },
+  "apagar-linha"(v) { mudarPagina(m.apagarLinha(pg(), Number(v))); app.tela.apagando = null; anunciar("Texto apagado deste aparelho."); },
+  "apagar-noite"(v) { mudarPagina(m.apagarNoite(pg(), Number(v))); app.tela.apagando = null; anunciar("Texto apagado deste aparelho."); },
   "escolher-apagar"() { app.tela.escolherApagar = !app.tela.escolherApagar; app.tela.apagando = null; },
   "todas-as-linhas"() { app.tela.todas = true; },
   envelope() { ir("envelope"); },
@@ -514,7 +514,7 @@ const ACOES = {
     app.quebrada = false;
     app.modo = "mesa";
     inicio();
-    anunciar(ler(CHAVE_SAIR) ? "Tudo apagado neste celular. A ligação com o outro se desfaz quando a rede voltar." : "Tudo apagado.");
+    anunciar(ler(CHAVE_SAIR) ? "Tudo apagado neste aparelho. A ligação com o outro se desfaz quando a rede voltar." : "Tudo apagado.");
   },
 };
 // o mesmo nome de toque pode valer na mesa e na jornada: quem decide é a forma de jogar aberta
@@ -700,7 +700,7 @@ async function iniciar() {
 // A câmera abriu o endereço com o código: o app leva até a tela certa, com as letras no lugar. Quem liga é o toque da pessoa.
 function chegouPelaCamera(codigo) {
   if (!app.servidor || guardada()) return;
-  if (app.jornada) { entrarEm("casa", []); erro("Este celular já está em uma jornada. Para ligar em outra, primeiro desfaçam esta, na tela da jornada."); return desenhar(); }
+  if (app.jornada) { entrarEm("casa", []); erro("Este aparelho já está em uma jornada. Para ligar em outra, primeiro desfaçam esta, na tela da jornada."); return desenhar(); }
   if (app.esperando?.codigo === codigo) return;                    // é o quadrado deste mesmo celular
   comChao(() => { entrarEm("ligar", ["casa"]); app.tela = { passo: "codigo", daCamera: true, campos: { codigo } }; });
   desenhar();

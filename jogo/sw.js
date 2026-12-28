@@ -1,6 +1,6 @@
 // Guarda a casca inteira na primeira abertura. A versão nova é baixada ao lado e
 // só passa a valer quando a página pede, o que ela faz apenas fora de partida.
-const VERSAO = "2.18.0";
+const VERSAO = "2.19.0";
 const PREFIXO = "td-casca-";
 const CACHE = PREFIXO + VERSAO;
 const META = "td-meta";
@@ -66,6 +66,7 @@ self.addEventListener("message", (ev) => {
 self.addEventListener("fetch", (ev) => {
   const url = new URL(ev.request.url);
   if (ev.request.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/api/")) return;
+  if (/\/video\/como-jogar-\d\.(mp4|webp)$/.test(url.pathname)) return;      // vídeo vai direto à rede: o iPhone pede em pedaços
   if (/\/voz\/[a-z]+\/[0-9a-f]+\.mp3$/.test(url.pathname)) {
     ev.respondWith((async () => {
       const c = await caches.open(VOZES);

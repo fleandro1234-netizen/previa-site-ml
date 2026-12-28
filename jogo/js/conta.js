@@ -15,7 +15,7 @@ const guardar = (c) => { memoria = c; gravar(CHAVE_CONTA, c ? JSON.stringify(c) 
 export const largarConta = () => { const email = emailDaConta(); guardar(email ? { email } : null); };
 
 // o que abre sem conta: a capa, a ajuda e o que explica o jogo
-const LIVRES = new Set(["abertura", "conta", "chao", "porta", "contato", "ajustes", "sobre", "regras"]);
+const LIVRES = new Set(["abertura", "conta", "chao", "porta", "contato", "ajustes", "sobre", "regras", "video"]);
 let depois = null;                   // aonde a pessoa ia quando a conta foi pedida
 export function pedirConta() {
   if (temConta() || LIVRES.has(app.vista)) return;

@@ -178,6 +178,7 @@ export function temporada() {
   if (!estaAberta(t)) return temporadaFechada(t);
   const p = pg().partida;
   const naj = doAno(t);
+  const estreando = !p && !naj && !Object.values(pg().mapa ?? {}).some(Boolean);      // quem ainda não jogou esta temporada vê o vídeo antes de tudo
   const mesa = app.tela.confirmaNova
     ? `<p>Começar outra apaga a partida em andamento. A Caderneta continua.</p>${botao("nova-sim", "Começar outra partida")}${botao("nova-nao", "Ficar com esta", "", "contorno")}`
     : p ? `${botao("continuar", "Continuar a partida")}${botao("nova", "Começar outra partida", "", "contorno")}`
@@ -197,11 +198,28 @@ export function temporada() {
       <p class="pergunta-do-ano">${esc(d.pergunta)}</p>
       <p class="centro">Parte da casa: ${d.parte}${d.regra ? `<br>Regra do ano: ${d.regra}` : ""}</p>
       <div class="medalhas" aria-hidden="true">${d.naipes.map((n) => `<span class="n-${n.id}">${medalha(n.id, t)}</span>`).join("")}</div>
-      <div class="pe">${mesa}<p class="nota centro">Um aparelho, um dado, uma noite.</p>
+      <div class="pe">${estreando ? `<p class="centro">${link("video", "Primeira vez? Vejam o vídeo", `data-v="${t}"`)}</p>` : ""}${mesa}<p class="nota centro">Um aparelho, um dado, uma noite.</p>
         ${app.tela.confirmaNova ? "" : jornadaDaqui}
-        <nav class="atalhos" aria-label="Desta temporada">${t > 1 ? link("envelope", "Envelope") + link("jardim", "Jardim") : ""}${link("regras", "Regras")}${link("caderneta", "Caderneta")}${t > 1 ? "" : link("envelope", "Envelope")}</nav>
+        <nav class="atalhos" aria-label="Desta temporada">${t > 1 ? link("envelope", "Envelope") + link("jardim", "Jardim") : ""}${estreando ? "" : link("video", "Vídeo", `data-v="${t}"`)}${link("regras", "Regras")}${link("caderneta", "Caderneta")}${t > 1 ? "" : link("envelope", "Envelope")}</nav>
       </div>${arteDeReserva(t)}
     </main>`, { escura: true, cabeca: voltarBarra(), t, classe: "campo-do-ano" });
+}
+
+// Um vídeo por temporada, com o que muda em cada uma, e o sétimo, dos dois celulares. O arquivo só é pedido quando alguém toca.
+const FILMES = [, 71, 67, 72, 64, 67, 68, 88];
+export function video() {
+  const n = app.tela.qual ?? ano();
+  const tempo = `${Math.floor(FILMES[n] / 60)} minuto e ${FILMES[n] % 60} segundos`;
+  const nome = n === 7 ? "Em dois aparelhos" : C(n).titulo;
+  return pagina(`
+    <main class="meio">
+      <h1 tabindex="-1">Como se joga</h1>
+      <p class="serif centro">${nome}</p>
+      <video class="filme" src="video/como-jogar-${n}.mp4" poster="video/como-jogar-${n}.webp" width="1080" height="1920" controls playsinline preload="none" aria-label="Vídeo: ${nome}"></video>
+      <p class="erro centro sem-video" role="status" hidden>O vídeo precisa de internet. Confiram a ligação e toquem de novo.</p>
+      <p class="nota centro">Tem ${tempo}, com voz e legenda.</p>
+      <div class="pe">${botao("voltar", "Voltar")}</div>
+    </main>`, { cabeca: voltarBarra(), t: n === 7 ? 0 : n });
 }
 
 export function regras() {
@@ -210,6 +228,8 @@ export function regras() {
   return pagina(`
     <main class="meio">
       <h1 tabindex="-1">Como se joga</h1>
+      ${botao("video", "Ver o vídeo desta temporada", `data-v="${t}"`, "contorno")}
+      <p class="centro">${link("video", "Vídeo: dois aparelhos", 'data-v="7"')}</p>
       ${d.aviso ? `<p class="violencia">${esc(d.aviso)}</p>` : ""}
       <h2>${naJornada() ? "Cada cartão" : "Cada rodada"}</h2>
       ${rodada(t, naJornada() ? "jornada" : "mesa")}

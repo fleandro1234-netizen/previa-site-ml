@@ -86,6 +86,7 @@ export function regrasDaMesa() {
   }).join("");
   return sobre(`
       <h1 tabindex="-1">As regras</h1>
+      <p class="centro">${link("video", "Ver o vídeo desta temporada", `data-v="${t}"`)}</p>
       <h2>Daqui para a frente</h2>
       <ul class="adiante">${adiante}</ul>
       <h2>Cada rodada</h2>

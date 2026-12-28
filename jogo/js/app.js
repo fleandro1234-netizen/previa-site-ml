@@ -32,7 +32,7 @@ let animando = 0;                      // a animação em curso; trocar o númer
 const mostrada = { t: 0, casa: 0 };    // onde o peão da jornada foi visto pela última vez
 
 const TELAS = {
-  abertura: telas.abertura, casa: telas.casa, temporada: telas.temporada, regras: telas.regras, caderneta: telas.caderneta, envelope: telas.envelope, folha: telas.folha,
+  abertura: telas.abertura, casa: telas.casa, temporada: telas.temporada, regras: telas.regras, video: telas.video, caderneta: telas.caderneta, envelope: telas.envelope, folha: telas.folha,
   chao: telas.chao, nivel: telas.nivel, porta: telas.porta, contato: telas.contato, ajustes: telas.ajustes, sobre: telas.sobre, "pacto-lido": telas.pactoLido,
   conta: telaDaConta, mesa, derrubar, "regras-da-mesa": regrasDaMesa, ligar, jornada, lembrete, levar, vida,
 };
@@ -41,7 +41,7 @@ function chaveDaTela() {
   if (app.vista === "mesa" && !jaViuARegra(ano(), "mesa")) return `mesa/${ano()}/regra`;
   if (app.vista === "mesa") return `mesa/${ano()}/${p.fase}/${p.carta?.id}/${p.altarPasso}/${p.vez}/${p.x?.muros?.length ?? ""}/${p.x?.virou ?? ""}/${p.x?.mare?.dado ?? ""}/${pg().registro.bilhetes?.length ?? ""}`;
   if (app.vista === "jornada") return `jornada/${telaDaJornada()[0]}`;
-  return `${app.vista}/${ano()}/${app.tela.i}/${app.tela.passo}`;
+  return `${app.vista}/${ano()}/${app.tela.i}/${app.tela.passo}${app.tela.qual ? `/${app.tela.qual}` : ""}`;
 }
 
 // ---------------------------------------------------------------- desenhar ---
@@ -445,6 +445,7 @@ const ACOES = {
   "socorro-de-novo"() { app.tela = {}; app.chaveDaJornada = ""; lerLocal(); if (app.jornada) abrirJornada(); else entrarEm("casa", []); },
   async "socorro-outra"() { gravar(CHAVE_QUEBRADA, ler(CHAVE_JORNADA)); const e = await sairDaJornada(); if (e) return erro(e); app.quebrada = false; entrarEm("ligar", ["casa"]); },
   regras() { ir("regras"); },
+  video(v) { calar(); ir("video", { tela: { qual: Number(v) || ano() } }); },
   "regras-da-mesa"() { ir("regras-da-mesa"); },
   "pacto-vira"(v) { app.tela.folhaPacto = Number(v); },
   caderneta() { ir("caderneta"); },
@@ -587,6 +588,8 @@ window.addEventListener("resize", () => { caberTabuleiro(); const o = raiz.query
 // acima da capa vale uma entrada no histórico do navegador. Voltar pelo aparelho faz o mesmo que o "Voltar" da tela.
 // Na capa não sobra entrada nenhuma: ali o voltar do aparelho sai do app, como em qualquer aplicativo.
 // As entradas só guardam um número (o degrau). Nenhuma tela é reaberta pelo "avançar" do navegador.
+// o erro de um vídeo não sobe pela página: é ouvido na descida
+raiz.addEventListener("error", (ev) => { if (ev.target.localName === "video") { const a = raiz.querySelector(".sem-video"); if (a) a.hidden = false; } }, true);
 let degrau = Number(history.state?.degrau) || 0;   // em que entrada do histórico o app está (0 = a da capa)
 let viajando = 0;                                  // history.go() do próprio app que ainda não chegou
 let espera = 0;

@@ -657,3 +657,6 @@ html.contraste .tela:is(.t1, .t2, .t3, .t4, .t5, .t6):not(.escura) > .barra { ba
 /* contato: os botões vêm logo depois do texto, e a nota respira embaixo deles */
 .contato > .pe { margin-top: 0; padding-top: 8px; }
 .contato > .pe + .nota { margin-top: 14px; }
+
+/* o vídeo de como jogar: em pé, inteiro na tela, com os controles do próprio aparelho */
+.filme { display: block; width: auto; max-width: 100%; height: min(68svh, 44rem); aspect-ratio: 9 / 16; margin: 10px auto 8px; border: 1px solid rgba(201,165,58,.55); border-radius: 16px; background: #0F272E; object-fit: contain; }

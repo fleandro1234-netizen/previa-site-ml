@@ -63,7 +63,7 @@ export function ligar() {
       <p class="serif">Cinquenta cartões, três fases em cada um. Os dois fazem, e cada um responde se o outro fez. A temporada passa, e a casa cresce, com quarenta cartões, os cinco canteiros cheios e o Pacto assinado.</p>
       <p>${sobre}</p>
       <h2>Dois aparelhos</h2>
-      ${app.servidor ? `<p>Cada um no seu, juntos ou a distância.</p>${botao("ligar-dois", "Criar o código")}${botao("ligar-codigo", "Já tenho um código", "", "contorno")}`
+      ${app.servidor ? `<p>Cada um no seu, juntos ou a distância.</p><p class="centro">${link("video", "Ver no vídeo como se faz", 'data-v="7"')}</p>${botao("ligar-dois", "Criar o código")}${botao("ligar-codigo", "Já tenho um código", "", "contorno")}`
         : `<p class="nota">Este endereço ainda não liga dois aparelhos: isso precisa do servidor do jogo.</p>`}
       <h2>Um aparelho só</h2>
       <p>Passando de mão em mão, com uma vez para cada um.</p>

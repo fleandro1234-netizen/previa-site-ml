@@ -1,6 +1,6 @@
 // Guarda a casca inteira na primeira abertura. A versão nova é baixada ao lado e
 // só passa a valer quando a página pede, o que ela faz apenas fora de partida.
-const VERSAO = "2.16.0";
+const VERSAO = "2.17.0";
 const PREFIXO = "td-casca-";
 const CACHE = PREFIXO + VERSAO;
 const META = "td-meta";

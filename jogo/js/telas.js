@@ -523,7 +523,7 @@ export function ajustes() {
       </ul>
       <h2>O que fica guardado</h2>
       <p class="nota">Só neste aparelho: nível, partidas, fichas, cartas que já saíram, datas, estes ajustes, o que vocês escreverem no jogo e, se vocês quiserem, a assinatura e a foto do bilhete. O app não pede o nome de vocês.</p>
-      <p class="nota">Na jornada com dois aparelhos ligados, o andamento fica também no servidor do jogo. O que vocês escrevem, assinam ou fotografam passa para o outro aparelho quando alguém toca em mostrar, assina ou escreve a linha da Caderneta, e não fica guardado no caminho.</p>
+      <p class="nota">Na jornada com dois aparelhos ligados, o andamento fica também no servidor do jogo. O que vocês escrevem, assinam ou fotografam passa para o outro aparelho quando alguém toca em mostrar, assina ou escreve a linha da Caderneta${app.nuvem ? ". Vai fechado, só os dois aparelhos abrem, e some do servidor quando chega, ou em trinta dias. O servidor fica nos Estados Unidos e não recebe nome nem e-mail." : ", e não fica guardado no caminho."}</p>
       ${app.tela.apagar
         ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar partidas, jornada, Caderneta, textos, datas e ajustes deste aparelho? Não dá para desfazer.</p>${botao("apagar-sim", "Apagar tudo")}${botao("apagar-nao", "Manter", "", "contorno")}</div>`
         : botao("apagar", "Apagar tudo", "", "contorno")}

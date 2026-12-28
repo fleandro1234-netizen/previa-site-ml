@@ -1,7 +1,9 @@
 // Onde a jornada mora. Um celular só: aqui mesmo, passando de mão em mão. Dois celulares: no servidor do jogo, que guarda
-// só o andamento. Texto escrito nunca é gravado no servidor: passa de um celular ao outro quando alguém toca em mostrar.
+// só o andamento. Texto escrito passa de um celular ao outro quando alguém toca em mostrar: pela rede de casa ele nunca é
+// gravado; pela internet (nuvem.js) vai fechado, e some do servidor quando chega.
 import * as j from "../jornada.mjs";
 import { SERVIDOR } from "../config.js";
+import * as nuvem from "./nuvem.js";
 import { app, LADO, DELE } from "./pecas.js";
 import { ler, gravar, guardarTexto, guardarFoto, CHAVE_JORNADA, CHAVE_QUEBRADA, CHAVE_SAIR } from "./nucleo.js";
 import { acertarDono, recolherRascunhos } from "./escritos.js";
@@ -54,6 +56,7 @@ function vigiarCodigo() {
 }
 // devolve true se a tela mudou
 function doServidor(r) {
+  if ("revisao" in r) app.revisaoServidor = Boolean(r.revisao);
   const esperava = app.esperando?.codigo;
   app.esperando = r.esperando ?? null;
   vigiarCodigo();
@@ -65,6 +68,7 @@ function doServidor(r) {
 
 // ------------------------------------------------------------- servidor -----
 async function falar(caminho, corpo) {
+  if (nuvem.NUVEM) return nuvem.falar(caminho, corpo);
   const r = await fetch(`api/${caminho}`, corpo === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
   const dados = await r.json().catch(() => ({}));
   return { ok: r.ok, codigo: r.status, ...dados };
@@ -74,7 +78,7 @@ function escutar() {
   app.ligacaoSaiu = false;
   app.codigoVenceu = false;
   if (eventos) return;
-  eventos = new EventSource("api/eventos");
+  eventos = nuvem.NUVEM ? nuvem.escuta() : new EventSource("api/eventos");
   eventos.addEventListener("vista", (ev) => { if (doServidor(JSON.parse(ev.data))) aoMudar(); });
   // o outro ligou um celular novo neste lado, ou esta ligação foi desfeita
   eventos.addEventListener("fim", () => { if (saindo) return; parar(); recolherRascunhos(); app.jornada = null; app.ligacaoSaiu = true; numero = 0; aoMudar(); });
@@ -110,17 +114,19 @@ function escutar() {
 function parar() { eventos?.close(); eventos = null; }
 // O celular no bolso, ou sem sinal, perde a conversa com o servidor sem o navegador avisar. Então o app olha por conta
 // própria: avisa na hora em que o aparelho fica sem rede e, quando ela volta ou a tela reacende, busca a jornada de novo.
-const ligado = () => app.jornada?.tipo === "servidor" || Boolean(app.esperando);
+const ligado = () => app.jornada?.tipo === "servidor" || Boolean(app.esperando) || (nuvem.temChave() && !inteira);
+let deNovo = 0;           // aberto sem rede, com a jornada na internet: tenta até conseguir
 function ficouFora() { if (app.jornada?.tipo === "servidor" && !app.jornada.fora) { app.jornada.fora = true; aoMudar(); } }
 async function retomarConversa() {
   if (await deverSair()) return;
   if (!ligado()) return;
   const r = await falar("vista").catch(() => null);
-  if (!r?.ok) return ficouFora();
+  if (!r?.ok) { if (nuvem.NUVEM && !eventos) { clearTimeout(deNovo); deNovo = setTimeout(retomarConversa, 5000); } return ficouFora(); }
+  clearTimeout(deNovo);
   parar();
   if (!r.vista && !r.esperando) {
     recolherRascunhos();
-    if (app.jornada) app.ligacaoSaiu = true; else app.codigoVenceu = true;   // código que ninguém usou não é ligação desfeita
+    if (app.jornada || (!app.esperando && app.textos.ligado)) app.ligacaoSaiu = true; else app.codigoVenceu = true;   // código que ninguém usou não é ligação desfeita
     app.jornada = null; app.esperando = null; numero = 0;
     return aoMudar();
   }
@@ -150,16 +156,18 @@ export async function iniciarLigacao(quandoMudar) {
   aoMudar = quandoMudar;
   lerLocal();
   if (!SERVIDOR) return;
+  app.nuvem = Boolean(nuvem.NUVEM);
+  if (app.nuvem) app.servidor = true;            // os botões aparecem mesmo sem rede; quem toca fica sabendo
   try {
     if (await deverSair()) return;
     const r = await falar("vista");
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("vista");
     app.servidor = true;
     app.revisaoServidor = Boolean(r.revisao);
     if (!inteira && (r.vista || r.esperando)) { doServidor(r); escutar(); }
     else if (app.textos.ligado) { recolherRascunhos(); app.ligacaoSaiu = !inteira; guardarTexto("ligado", ""); }   // saiu com o app fechado: quem abre fica sabendo, uma vez
     aoMudar();
-  } catch { /* sem servidor: a mesa e o modo de um aparelho só funcionam do mesmo jeito */ }
+  } catch { if (ligado()) deNovo = setTimeout(retomarConversa, 5000); /* sem servidor: a mesa e o modo de um aparelho só funcionam do mesmo jeito */ }
 }
 
 export function comecarLocal(t = 1) {
@@ -297,7 +305,7 @@ async function deverSair() {
 export async function trocarAparelho(lado) {
   const r = await falar("trocar", { lado }).catch(() => null);
   if (r?.ok) return { codigo: r.codigo };
-  if (r?.codigo === 409) return { erro: `O aparelho ${DELE[lado]} está com o jogo aberto agora. Se ${LADO[lado].toLowerCase()} vai trocar de aparelho, o código se pede no aparelho ${DELE[lado]}.` };
+  if (r?.codigo === 409) return { erro: `O aparelho ${DELE[lado]} está com o jogo aberto agora. Se ${LADO[lado].toLowerCase()} vai trocar de aparelho, o código se pede no aparelho ${DELE[lado]}.${nuvem.NUVEM ? " Se ele acabou de ser fechado, espere meio minuto e peça de novo." : ""}` };
   return { erro: r ? "Não consegui criar o código agora. Tentem de novo." : "Sem conexão. Tentem de novo quando a rede voltar." };
 }
 // só na revisão: um casal inventado cumpre os cartões, para ver qualquer ponto da jornada

@@ -1,6 +1,6 @@
 // Guarda a casca inteira na primeira abertura. A versão nova é baixada ao lado e
 // só passa a valer quando a página pede, o que ela faz apenas fora de partida.
-const VERSAO = "2.15.0";
+const VERSAO = "2.16.0";
 const PREFIXO = "td-casca-";
 const CACHE = PREFIXO + VERSAO;
 const META = "td-meta";
@@ -8,7 +8,7 @@ const META = "td-meta";
 const VOZES = "td-vozes-1";
 const ARQUIVOS = [
   "./", "index.html", "manifest.webmanifest", "config.js", "motor.mjs", "jornada.mjs",
-  "js/app.js", "js/nucleo.js", "js/pecas.js", "js/telas.js", "js/telas-mesa.js", "js/telas-jornada.js", "js/caderneta.js", "js/papel.js", "js/guarda.js", "js/cofre.js", "js/qr.js", "js/ligacao.js", "js/escritos.js", "js/tabuleiro.js", "js/animacao.js", "js/som.js", "js/voz.js", "js/fala.js", "js/geometria.js", "js/contornos.js", "js/casa.js", "js/desenhos.js", "js/mesa.js", "js/mesa3d.js", "js/mesa-pintor.js", "js/mesa-arte.js", "vendor/three.module.min.js", "vendor/three.core.js", "vendor/LICENCA-three.txt",
+  "js/app.js", "js/nucleo.js", "js/nuvem.js", "js/pecas.js", "js/telas.js", "js/telas-mesa.js", "js/telas-jornada.js", "js/caderneta.js", "js/papel.js", "js/guarda.js", "js/cofre.js", "js/qr.js", "js/ligacao.js", "js/escritos.js", "js/tabuleiro.js", "js/animacao.js", "js/som.js", "js/voz.js", "js/fala.js", "js/geometria.js", "js/contornos.js", "js/casa.js", "js/desenhos.js", "js/mesa.js", "js/mesa3d.js", "js/mesa-pintor.js", "js/mesa-arte.js", "vendor/three.module.min.js", "vendor/three.core.js", "vendor/LICENCA-three.txt",
   "css/fontes.css", "css/estilo.css", "css/temporadas.css", "css/saga.css", "css/mesa3d.css", "css/noite.css", "css/tablet.css",
   "temporadas/t1.json", "temporadas/t2.json", "temporadas/t3.json", "temporadas/t4.json", "temporadas/t5.json", "temporadas/t6.json",
   "img/cenas/a-mare.webp", "img/cenas/a-mesa.webp", "img/cenas/a-nossa-casa-lua.webp", "img/cenas/a-nossa-casa.webp", "img/cenas/altar-1.webp", "img/cenas/altar-2.webp", "img/cenas/altar-3.webp", "img/cenas/altar-4.webp", "img/cenas/altar-5.webp", "img/cenas/altar-6.webp", "img/cenas/ancora-presa.webp", "img/cenas/ancora-solta.webp", "img/cenas/cadeira-bilhetes.webp", "img/cenas/cadeira.webp", "img/cenas/casal-e-cadeira.webp", "img/cenas/coracao.webp", "img/cenas/envelope-1.webp", "img/cenas/envelope-2.webp", "img/cenas/envelope-3.webp", "img/cenas/envelope-4.webp", "img/cenas/envelope-5.webp", "img/cenas/envelope-6.webp", "img/cenas/familia.webp", "img/cenas/ladrao-aberto.webp", "img/cenas/ladrao-fechado.webp", "img/cenas/porta-1.webp", "img/cenas/porta-2.webp", "img/cenas/porta-3.webp", "img/cenas/porta-4.webp", "img/cenas/porta-5.webp", "img/cenas/porta-6.webp", "img/cenas/selo.webp", "img/cenas/t1.webp", "img/cenas/t2.webp", "img/cenas/t3.webp", "img/cenas/t4.webp", "img/cenas/t5.webp", "img/cenas/t6.webp",

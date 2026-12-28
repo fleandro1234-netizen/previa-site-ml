@@ -2,7 +2,7 @@
 // O estado NUNCA guarda texto escrito pelo casal: só número, data, hora e código de cartão. Texto mora no aparelho.
 // `lado` é 0 (ele) ou 1 (ela). Tudo entra por agir(J, lado, pedido, {agora, rng}) e sai por vista(J, lado), que tira o que é secreto.
 // A regra escrita está em REGRAS-DA-SAGA.md, seções 1.5 e 1.6 e "Nos dois celulares" de cada temporada.
-import { NAIPES_DO_ANO, TEMPORADAS, ABRE_ENVELOPE, canteirosQueFaltam, MUROS, LADROES, CUSTO, LUGARES, MEMORIAS, BILHETES, ESPELHOS_FUNDOS, dataValida, embaralhar, sortearDado, mare } from "./motor.mjs";
+import { NAIPES_DO_ANO, TEMPORADAS, ABRE_ENVELOPE, canteirosQueFaltam, MUROS, LADROES, CUSTO, LUGARES, MEMORIAS, BILHETES, ESPELHOS_FUNDOS, dataValida, soTexto, embaralhar, sortearDado, mare } from "./motor.mjs";
 
 export const PORTAS = [6, 12, 18, 24, 30];
 export const META = 40;
@@ -24,8 +24,8 @@ export const NA_ETAPA = 8;         // contados que abrem a porta
 const DIA = 24 * 60 * 60 * 1000;
 export const PRAZO = 7 * DIA;
 export const SIM_VALE = 30 * 60 * 1000;   // o "eu quero abrir" de um espera o do outro por meia hora: sim de ontem não vale hoje
-const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
+const HORA = soTexto(/^([01]\d|2[0-3]):[0-5]\d$/);
+const DATA = soTexto(/^\d{4}-\d{2}-\d{2}$/);
 const item = (lista, i) => (Number.isInteger(i) && i >= 0 && i < lista.length ? lista[i] : null);   // pedido vem de fora: índice só se for número
 const dois = (n) => String(n).padStart(2, "0");
 const copia = (x) => structuredClone(x);
@@ -660,8 +660,10 @@ const GERAIS = {
 };
 
 // Devolve uma jornada nova, ou a mesma se o pedido não vale. `rev` sobe a cada mudança: o celular manda a que viu.
+// Um pedido só leva texto curto, número e sim ou não. O que vier diferente é de aparelho adulterado, e não entra.
+const simples = (x) => x === undefined || typeof x === "boolean" || Number.isFinite(x) || (typeof x === "string" && x.length <= 200);
 export function agir(J, lado, pedido, { agora = Date.now(), rng = Math.random, fuso = 180, lancadas = 6 } = {}) {
-  if (![0, 1].includes(lado) || !pedido || typeof pedido.a !== "string" || (J.pausa && pedido.a !== "retomar")) return J;
+  if (![0, 1].includes(lado) || !pedido || typeof pedido.a !== "string" || !Object.values(pedido).every(simples) || (J.pausa && pedido.a !== "retomar")) return J;
   const n = copia(J);
   const t = pedido.t ?? n.t;
   if (!Object.hasOwn(n.anos, t)) return J;

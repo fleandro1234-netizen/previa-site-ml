@@ -368,8 +368,10 @@ export function seguirLadrao(a, baralho, rng = Math.random, nivel = 3) {
   if (n.partida.x.abertos.length >= 3) { n.partida.fase = "oracao"; return n; }   // casa sem porta: o peão não anda
   return andar(n, baralho, rng, nivel);
 }
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+// só texto: uma lista com um texto dentro passaria pela conta e quebraria quem lê depois
+export const soTexto = (forma) => ({ test: (x) => typeof x === "string" && forma.test(x) });
+const DATA = soTexto(/^\d{4}-\d{2}-\d{2}$/);
+const HORA = soTexto(/^([01]\d|2[0-3]):[0-5]\d$/);
 // o dia tem de existir no calendário: 31 de fevereiro não vale
 const diaExiste = (d) => { const [a, m, dia] = d.split("-").map(Number); const x = new Date(a, m - 1, dia); return x.getFullYear() === a && x.getMonth() === m - 1 && x.getDate() === dia; };
 export const dataValida = (d, h) => DATA.test(d ?? "") && diaExiste(d) && HORA.test(h ?? "");

@@ -291,7 +291,7 @@ function altar(a) {
       ${a.t === 3 ? diaDeOrar(a.ano.vigilia) : ""}
       ${pedeBilhete}
       <p class="nota">Assinem em um papel de vocês, e cada um toca ${local() ? "na sua vez" : "no seu aparelho"}. A data entra quando os dois assinarem. Se um não está pronto, o Pacto espera.</p>
-      ${sim ? espera() : app.tela.assinando !== undefined && !faltaBilhete && !faltaDia ? folhaDeAssinar("Você", local() ? "Fica com o Pacto, na Caderneta deste aparelho." : `Fica com o Pacto, neste aparelho e no ${dela()}. O servidor não guarda.`)
+      ${sim ? espera() : app.tela.assinando !== undefined && !faltaBilhete && !faltaDia ? folhaDeAssinar("Você", local() ? "Fica com o Pacto, na Caderneta deste aparelho." : `Fica com o Pacto, neste aparelho e no ${dela()}. ${app.nuvem ? "Vai fechado: só os dois aparelhos abrem." : "O servidor não guarda."}`)
     : `${botao("altar", "Eu assinei", faltaBilhete || faltaDia ? "disabled" : "")}${faltaBilhete || faltaDia ? "" : botao("assinar-dedo", `Assinar ${comQue()}`, `data-v="${eu()}"`, "contorno")}`}
       ${folhas.volta}<div class="extras">${letraMaior()}${verTabuleiro()}</div></div></main>`, { escura: true });
 }

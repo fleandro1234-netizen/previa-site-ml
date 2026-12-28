@@ -10,6 +10,7 @@ export const CHAVE_FOTOS = "tres-dobras-fotos";
 export const CHAVE_RASCUNHOS = "tres-dobras-rascunhos";
 export const CHAVE_QUEBRADA = "tres-dobras-jornada-quebrada";
 export const CHAVE_LIGACAO = "tres-dobras-ligacao"; // a chave deste aparelho no servidor da internet: não vai em arquivo nenhum
+export const CHAVE_CONTA = "tres-dobras-conta";     // o e-mail e a chave da sessão de quem entrou: não vai em arquivo nenhum
 export const CHAVE_SAIR = "tres-dobras-sair";     // apagaram tudo sem rede: a ligação se desfaz quando ela voltar
 const aviso = document.getElementById("aviso");
 

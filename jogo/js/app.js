@@ -13,6 +13,7 @@ import { iniciarLigacao, lerLocal, sairDaJornada, pedir, pedindo } from "./ligac
 import { apagarTexto } from "./escritos.js";
 import { pintarFotos, ligarAssinatura, riscando, fotografar, RASCUNHO } from "./papel.js";
 import { lembrete, levar, vida, ACOES_GUARDA, codigoDoEndereco, marcarQueAndou, guardada } from "./guarda.js";
+import { PEDE_CONTA, telaDaConta, pedirConta, conferirConta, sairDaConta, esquecerConta, ACOES_CONTA } from "./conta.js";
 import { CHAVE, CHAVE_JORNADA, CHAVE_SAIR, CHAVE_TEXTOS, CHAVE_FOTOS, CHAVE_RASCUNHOS, CHAVE_QUEBRADA, lerFotos, guardarFoto, ler, gravar, mudouPorFora, mudar, mudarPagina, mudarAno, guardarTexto, rascunhar, ir, inicio, voltar, entrarEm, anunciar, calar, erro } from "./nucleo.js";
 import { andarPeao, mostrarCasa, rolarDado, semMovimento, assentarPecas, cartaDaCasa, levantarMare, balancarPeao, centro } from "./animacao.js";
 import * as mesa3d from "./mesa.js";
@@ -33,7 +34,7 @@ const mostrada = { t: 0, casa: 0 };    // onde o peão da jornada foi visto pela
 const TELAS = {
   abertura: telas.abertura, casa: telas.casa, temporada: telas.temporada, regras: telas.regras, caderneta: telas.caderneta, envelope: telas.envelope, folha: telas.folha,
   chao: telas.chao, nivel: telas.nivel, porta: telas.porta, contato: telas.contato, ajustes: telas.ajustes, sobre: telas.sobre, "pacto-lido": telas.pactoLido,
-  mesa, derrubar, "regras-da-mesa": regrasDaMesa, ligar, jornada, lembrete, levar, vida,
+  conta: telaDaConta, mesa, derrubar, "regras-da-mesa": regrasDaMesa, ligar, jornada, lembrete, levar, vida,
 };
 function chaveDaTela() {
   const p = pg().partida;
@@ -172,6 +173,7 @@ function desenhar() {
   try { falarSozinha(); } catch { /* voz é enfeite: nunca para o jogo */ }
 }
 function desenharTela() {
+  pedirConta();                          // só na página que pede conta: sem ela, daqui para dentro é a tela de entrar
   const h = document.documentElement;
   const { ajustes } = app.estado;
   h.classList.toggle("letra-2", ajustes.letra === 2);
@@ -267,7 +269,9 @@ function caberTabuleiro() {
   quadro.style.removeProperty("--descer");
   const aoLado = pe && pe.getBoundingClientRect().left >= quadro.getBoundingClientRect().right;
   const alto = quadro.getBoundingClientRect().top + window.scrollY;
-  const antes = medidas[nome] ?? { alto: 0, baixo: 0 };
+  const antes = { alto: 0, baixo: 0, ...medidas[nome] };
+  // só a sobra de uma ou duas linhas de recado é guardada: a de um aviso inteiro, como a linha que o outro escreveu, sai com ele
+  if (antes.alto - alto > 3.5 * parseFloat(getComputedStyle(document.documentElement).fontSize)) antes.alto = 0;
   // durante o lance, no lugar dos botões está a bandeja do dado, de outra altura: vale a medida de antes
   const m2 = medidas[nome] = mesa.classList.contains("andando") && antes.alto ? antes
     : { alto: aoLado ? alto : Math.max(antes.alto, alto), baixo: aoLado ? 10 : Math.max(antes.baixo, pe?.offsetHeight ?? 6) };
@@ -397,6 +401,7 @@ function cumprir(tipo, i, resposta) {
 }
 const ACOES = {
   ...ACOES_GUARDA,
+  ...ACOES_CONTA,
   lembrete() { ir("lembrete"); },
   levar() { ir("levar"); },
   vida() { ir("vida"); },
@@ -506,6 +511,7 @@ const ACOES = {
   "apagar-nao"() { app.tela.apagar = false; },
   async "apagar-sim"() {
     await sairDaJornada({ mesmoSemRede: true });
+    if (PEDE_CONTA) { await sairDaConta(); esquecerConta(); }
     for (const k of [CHAVE, CHAVE_JORNADA, CHAVE_TEXTOS, CHAVE_FOTOS, CHAVE_RASCUNHOS, CHAVE_QUEBRADA]) gravar(k, null);
     app.estado = m.estadoInicial();
     app.textos = {};
@@ -563,6 +569,8 @@ raiz.addEventListener("input", (ev) => {
   // o que se digita na jornada e na Caderneta não se perde se a tela mudar, ou o app fechar, no meio da frase
   if ((app.vista === "jornada" || ["linha", "noite"].includes(ev.target.name)) && !["date", "time"].includes(ev.target.type)) rascunhar(ev.target.name, ev.target.value);
 });
+// na conta, o Enter do teclado vale o botão da tela
+raiz.addEventListener("keydown", (ev) => { if (app.vista === "conta" && ev.key === "Enter" && ev.target.name) { ev.preventDefault(); raiz.querySelector(".pe .botao")?.click(); } });
 raiz.addEventListener("change", (ev) => { if (ev.target.name) app.tela.campos = { ...app.tela.campos, [ev.target.name]: ev.target.value }; });
 // no Safari do iPhone, quando o teclado fecha, os botões presos embaixo aparecem no lugar certo, mas o toque os atravessa e cai no tabuleiro: refaz-se o lugar deles
 window.visualViewport?.addEventListener("resize", () => {
@@ -694,6 +702,7 @@ async function iniciar() {
   const codigo = codigoDoEndereco();
   desenhar();
   ligarCasca();
+  if (await conferirConta()) desenhar();
   await ligando;
   if (codigo) chegouPelaCamera(codigo);
 }

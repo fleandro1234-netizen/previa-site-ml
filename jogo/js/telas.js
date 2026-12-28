@@ -10,6 +10,7 @@ import { folhasDoPacto, tituloDoPacto, outroDesenho, assinaturas, seloDoPacto } 
 import { fotoDe, rubrica } from "./papel.js";
 import * as D from "./desenhos.js";
 import { guardada, lembranca } from "./guarda.js";
+import { PEDE_CONTA, nosAjustes } from "./conta.js";
 import { livro, rodada, linhasDaMesa, noitesDaMesa } from "./caderneta.js";
 
 export const textoPorta = `Se há violência, vício em curso ou traição aberta, o jogo não é o lugar. Fechem e procurem o pastor ou um profissional ainda esta semana. O jogo espera. Isso não.`;
@@ -521,11 +522,12 @@ export function ajustes() {
         ${caminho("levar", "Levar para outro aparelho", "O que vocês escreveram, em um arquivo")}
         ${caminho("vida", "Quando a vida muda", guardada() ? "A casa está guardada" : "Separação ou luto: a casa fica guardada")}
       </ul>
+      ${nosAjustes()}
       <h2>O que fica guardado</h2>
       <p class="nota">Só neste aparelho: nível, partidas, fichas, cartas que já saíram, datas, estes ajustes, o que vocês escreverem no jogo e, se vocês quiserem, a assinatura e a foto do bilhete. O app não pede o nome de vocês.</p>
-      <p class="nota">Na jornada com dois aparelhos ligados, o andamento fica também no servidor do jogo. O que vocês escrevem, assinam ou fotografam passa para o outro aparelho quando alguém toca em mostrar, assina ou escreve a linha da Caderneta${app.nuvem ? ". Vai fechado, só os dois aparelhos abrem, e some do servidor quando chega, ou em trinta dias. O servidor fica nos Estados Unidos e não recebe nome nem e-mail." : ", e não fica guardado no caminho."}</p>
+      <p class="nota">Na jornada com dois aparelhos ligados, o andamento fica também no servidor do jogo. O que vocês escrevem, assinam ou fotografam passa para o outro aparelho quando alguém toca em mostrar, assina ou escreve a linha da Caderneta${app.nuvem ? ". Vai fechado, só os dois aparelhos abrem, e some do servidor quando chega, ou em trinta dias. O servidor fica nos Estados Unidos " + (PEDE_CONTA ? "e não recebe o nome de vocês." : "e não recebe nome nem e-mail.") : ", e não fica guardado no caminho."}</p>
       ${app.tela.apagar
-        ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar partidas, jornada, Caderneta, textos, datas e ajustes deste aparelho? Não dá para desfazer.</p>${botao("apagar-sim", "Apagar tudo")}${botao("apagar-nao", "Manter", "", "contorno")}</div>`
+        ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar partidas, jornada, Caderneta, textos, datas e ajustes deste aparelho${PEDE_CONTA ? ", e sair da conta" : ""}? Não dá para desfazer.</p>${botao("apagar-sim", "Apagar tudo")}${botao("apagar-nao", "Manter", "", "contorno")}</div>`
         : botao("apagar", "Apagar tudo", "", "contorno")}
       <div class="pe">${botao("voltar", "Voltar")}</div>
     </main>`, { cabeca: voltarBarra() });
@@ -538,7 +540,7 @@ export function sobre() {
       <img class="logo" src="img/logo-petroleo.png" width="640" height="204" alt="Casados para a Glória de Deus">
       <p class="serif">TRÊS DOBRAS é um jogo cooperativo para casais, do ministério Casados para a Glória de Deus. São seis temporadas, e cada uma constrói uma parte da casa.</p>
       <p>O jogo não substitui acompanhamento profissional.</p>
-      <p>Não há cadastro nem medição de uso. Quem hospeda os arquivos registra o acesso a eles, como em qualquer site.</p>
+      <p>${PEDE_CONTA ? "Para entrar, cada um cria uma conta com e-mail e senha. O e-mail e a senha, embaralhada, ficam no serviço de contas que hospeda o jogo, nos Estados Unidos, e servem só para entrar. O jogo guarda também o dia da última entrada. Para apagar a conta, falem com quem mandou o endereço. Não há medição de uso." : "Não há cadastro nem medição de uso."} Quem hospeda os arquivos registra o acesso a eles, como em qualquer site.</p>
       <p>Para guardar no aparelho: no menu do navegador, escolham “Adicionar à tela de início”.</p>
       <h2>Licenças</h2>
       <p class="nota">O jogo é de uso livre sem fins comerciais: quem copiar ou adaptar cita a fonte e mantém esta mesma licença, a Creative Commons CC BY-NC-SA 4.0.</p>

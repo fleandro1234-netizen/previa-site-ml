@@ -1,6 +1,7 @@
 // Onde a jornada mora. Um celular só: aqui mesmo, passando de mão em mão. Dois celulares: no servidor do jogo, que guarda
 // só o andamento. Texto escrito passa de um celular ao outro quando alguém toca em mostrar: pela rede de casa ele nunca é
 // gravado; pela internet (nuvem.js) vai fechado, e some do servidor quando chega.
+import { largarConta } from "./conta.js";
 import * as j from "../jornada.mjs";
 import { SERVIDOR } from "../config.js";
 import * as nuvem from "./nuvem.js";
@@ -183,9 +184,12 @@ export function trocarLado(lado) {
   mostrarVista(j.vista(inteira, lado), lado, "local");
   guardarLocal();
 }
+// a conta deste aparelho não vale mais no servidor: a tela seguinte já é a de entrar
+const semConta = () => { largarConta(); return "Entre de novo na sua conta."; };
 export async function criarCodigo(lado, t) {
   if (await deverSair()) return SEM_SERVIDOR;
   const r = await falar("parear", { lado, t }).catch(() => ({ ok: false }));
+  if (r.erro === "conta") return semConta();
   if (!r.ok) return SEM_SERVIDOR;
   largarQuebrada();
   parar();                                       // a escuta antiga, se houver, é de outro código
@@ -196,6 +200,7 @@ export async function criarCodigo(lado, t) {
 export async function entrarComCodigo(codigo) {
   if (await deverSair()) return SEM_SERVIDOR;     // a saída que ficou devendo vem antes, para não derrubar a ligação nova
   const r = await falar("entrar", { codigo }).catch(() => ({ ok: false }));
+  if (r.erro === "conta") return semConta();
   if (r.codigo === 429) return "Muitas tentativas. Esperem alguns minutos.";
   if (!r.ok) return r.codigo ? "Este código não vale, ou já venceu: cada um dura trinta minutos. Confiram as letras ou peçam outro." : SEM_SERVIDOR;
   largarQuebrada();

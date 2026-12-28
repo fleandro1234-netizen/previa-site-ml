@@ -2,7 +2,7 @@
 // aparelho vai no cabeçalho. Texto, assinatura e foto saem daqui fechados: só o outro aparelho do casal abre.
 // Quem não liga dois aparelhos não fala com servidor nenhum: sem chave guardada, nada sai daqui.
 import { SERVIDOR } from "../config.js";
-import { ler, gravar, CHAVE_LIGACAO } from "./nucleo.js";
+import { ler, gravar, CHAVE_LIGACAO, CHAVE_CONTA } from "./nucleo.js";
 
 export const NUVEM = typeof SERVIDOR === "string" ? SERVIDOR.replace(/\/+$/, "") : "";
 const RITMO = [[15, 1000], [60, 2000], [300, 4000], [Infinity, 10000]];      // segundos sem novidade: de quanto em quanto se pergunta
@@ -48,8 +48,10 @@ async function abrir({ tipo, k, iv, cifra }) {
 // --------------------------------------------------------------- falar -----
 async function mandar(caminho, corpo) {
   const chave = guardada()?.chave;
+  let sessao = "";                                              // ligar dois aparelhos pede a conta; jogar, só a chave
+  if (caminho === "parear" || caminho === "entrar") try { sessao = JSON.parse(ler(CHAVE_CONTA))?.sessao ?? ""; } catch { /* sem conta */ }
   const r = await fetch(`${NUVEM}/api/${caminho}`, { method: "POST", cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(DEMORA),
-    headers: { "Content-Type": "application/json", ...(chave ? { Authorization: `Bearer ${chave}` } : {}) }, body: JSON.stringify(corpo) });
+    headers: { "Content-Type": "application/json", ...(chave ? { Authorization: `Bearer ${chave}` } : {}), ...(sessao ? { "X-Conta": sessao } : {}) }, body: JSON.stringify(corpo) });
   const dados = await r.json().catch(() => ({}));
   if ("pub" in dados) { doOutro = dados.pub; }
   if (dados.vista) { lado = dados.lado; ultimo = Math.max(ultimo, dados.n); }

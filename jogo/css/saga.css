@@ -46,7 +46,7 @@
    Só com letra de aparelho muito grande ele para de encolher (metade da largura) e a página rola. */
 .moldura-arte { position: relative; margin: 0 auto; width: min(100%, max(min(100%, 13rem), calc((100vh - var(--fora, 17rem)) * var(--prop, .64)))); width: min(100%, max(min(100%, 13rem), calc((100svh - var(--fora, 17rem)) * var(--prop, .64)))); }
 /* largura dividida pela altura do quadro de cada temporada: 249,6 por 396,8 menos o `topo` de QUADRO (js/tabuleiro.js) */
-[data-t="2"] { --prop: .819; } [data-t="3"] { --prop: .822; } [data-t="4"] { --prop: .808; } [data-t="5"] { --prop: .806; } [data-t="6"] { --prop: .737; }
+[data-t="2"] { --prop: .819; } [data-t="3"] { --prop: .822; } [data-t="4"] { --prop: .808; } [data-t="5"] { --prop: .814; } [data-t="6"] { --prop: .737; }
 .arte { display: block; width: 100%; height: auto; }
 .estreia { position: relative; }
 .reserva { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
@@ -214,6 +214,8 @@ html:has(#app .casa-cheia) { background: #14283A; }   /* no Safari, a faixa do r
 .estacao em { font: italic 1.0625rem/1.3 var(--serifa); color: #F0DFB2; }
 .situacao { display: block; font-weight: 700; font-size: .9375rem; }
 .estacao .situacao::before { content: "✓ "; }
+.estacao .situacao.espera { font-weight: 400; }
+.estacao .situacao.espera::before { content: none; }
 /* a capa da temporada: a cena do vídeo aprovado no alto, que some na cor da temporada, e o título por cima */
 .cena { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: min(21rem, 46svh); object-fit: cover; object-position: center 30%; pointer-events: none; }
 .tela:has(.cena) { position: relative; isolation: isolate; }
@@ -587,23 +589,20 @@ html.contraste .casa.n-PALAVRA b { color: #000000; }
 }
 
 /* ------------------------------------------------------------------ a temporada nas telas claras
-   A faixa do alto é um pedaço da arte de cada temporada: trança, entardecer, aço, tijolo, onda e folha. As imagens são as do verso das cartas. */
+   A faixa do alto é um pedaço da arte de cada temporada: trança, entardecer, aço, tijolo, onda e folha. As fotos são as do verso das cartas. */
 html.contraste .tela { --tinta: #000000; --tinta-suave: #000000; }
 .tela:is(.t1, .t2, .t3, .t4, .t5, .t6):not(.escura) > .barra { --tinta: #F3ECDD; position: relative; isolation: isolate; color: #F3ECDD; background: var(--campo, #1F4452) center / cover no-repeat; border-bottom: 2px solid var(--ouro); }
-.tela.t2:not(.escura) > .barra { background-image: linear-gradient(rgba(51,34,74,.28), transparent 70%), url("../img/versos/f2.webp"); background-size: 100% 100%, 100% 270%; background-position: top; }
-.tela.t3:not(.escura) > .barra { background-image: linear-gradient(rgba(34,49,58,.42), rgba(34,49,58,.42)), url("../img/versos/f3.webp"); }
-.tela.t4:not(.escura) > .barra { background-image: linear-gradient(rgba(94,36,19,.38), rgba(94,36,19,.38)), url("../img/versos/f4.webp"); }
-.tela.t5:not(.escura) > .barra { background-image: url("../img/versos/f5.webp"); }
-.tela.t6:not(.escura) > .barra { background-image: linear-gradient(rgba(36,58,30,.38), rgba(36,58,30,.38)), url("../img/versos/f6.webp"); }
-.barra .tranca { position: absolute; z-index: -1; left: 0; bottom: 2px; width: 100%; height: 14px; opacity: .8; }
-.barra:has(.tranca):has(.no-menu) { padding-bottom: 14px; }   /* o nome embaixo do ícone não encosta na trança */
+.tela.t1:not(.escura) > .barra { background-image: linear-gradient(rgba(12,42,48,.45), rgba(12,42,48,.45)), url("../img/versos/f1.webp"); background-position: center 40%; }
+.tela.t2:not(.escura) > .barra { background-image: linear-gradient(rgba(40,24,50,.42), rgba(40,24,50,.42)), url("../img/versos/f2.webp"); background-position: center 62%; }
+.tela.t3:not(.escura) > .barra { background-image: linear-gradient(rgba(24,34,40,.5), rgba(24,34,40,.5)), url("../img/versos/f3.webp"); background-position: center 30%; }
+.tela.t4:not(.escura) > .barra { background-image: linear-gradient(rgba(70,28,16,.5), rgba(70,28,16,.5)), url("../img/versos/f4.webp"); background-position: center 30%; }
+.tela.t5:not(.escura) > .barra { background-image: linear-gradient(rgba(14,28,48,.42), rgba(14,28,48,.42)), url("../img/versos/f5.webp"); background-position: center 45%; }
+.tela.t6:not(.escura) > .barra { background-image: linear-gradient(rgba(22,42,24,.5), rgba(22,42,24,.5)), url("../img/versos/f6.webp"); background-position: center 35%; }
 @media (max-height: 700px) {   /* com a barra do navegador aberta, o menu cede altura para o pé da tela ficar à vista */
   .no-menu { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
-  .barra { min-height: 48px; } .barra .tranca { height: 9px; }
-  .barra:has(.tranca):has(.no-menu) { padding-bottom: 7px; }
+  .barra { min-height: 48px; }
 }
 html.contraste .tela:is(.t1, .t2, .t3, .t4, .t5, .t6):not(.escura) > .barra { background-image: none; }
-html.contraste .barra .tranca { display: none; }
 
 /* ------------------------------------------------------------------ a folha que sobe sobre o tabuleiro
    A folha tem a altura do que traz, e o tabuleiro fica com o resto da tela: não sobra vazio entre o texto e o botão. */
@@ -654,3 +653,7 @@ html.contraste .barra .tranca { display: none; }
 
 /* os campos crescem sozinhos: o risquinho de esticar, no canto, é coisa de site */
 .campo textarea { resize: none; }
+
+/* contato: os botões vêm logo depois do texto, e a nota respira embaixo deles */
+.contato > .pe { margin-top: 0; padding-top: 8px; }
+.contato > .pe + .nota { margin-top: 14px; }

@@ -4,12 +4,13 @@
 import * as THREE from "../vendor/three.module.min.js";
 import { ARTE } from "./mesa-arte.js";
 import { GEO } from "./geometria.js";
-import { NAIPES_DO_ANO } from "../motor.mjs";
+import { CONTORNO } from "./contornos.js";
+import { NAIPES_DO_ANO, TRILHAS } from "../motor.mjs";
 import { C } from "./pecas.js";
 import { figura, pintarArte } from "./mesa-pintor.js";
 
 const COR_1 = { PALAVRA: 0xc49d28, TEMPO: 0x3b7a9e, PRESENTE: 0x6b8559, SERVICO: 0xc5553d, TOQUE: 0x8a2f45, ESPELHO: 0x24424f };
-const W = 6, ESP = 0.16, CASAS = ARTE.casas.length;
+const W = 6, ESP = 0.16, RELEVO = .075, CASAS = ARTE.casas.length;
 const PASSO_DOS_MONTES = .86;
 const PONTOS = 6;                                             // pontos do pano para cada unidade do desenho do tabuleiro
 const suave = (k) => k * k * (3 - 2 * k);
@@ -26,7 +27,10 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
   const sol = new THREE.DirectionalLight(0xffe9c4, 2.3);
   sol.position.set(4.5, 10, 5.5); cena.add(sol);
   const nitida = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = r.capabilities.getMaxAnisotropy(); return t; };
-  const pano = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); return nitida(new THREE.CanvasTexture(c)); };
+  // Os panos são pintados na memória comum, e não na placa de vídeo: a cópia de um pano da placa para a mesa em 3D perdia
+  // um triângulo do tabuleiro no Android (visto no emulador em 27/12/2026)
+  const pincel = (c) => c.getContext("2d", { willReadFrequently: true });
+  const pano = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(pincel(c), w, h); return nitida(new THREE.CanvasTexture(c)); };
   await Promise.all([document.fonts.load('700 60px "Gentium"'), document.fonts.load('italic 400 30px "Gentium"'), document.fonts.load('700 12px "Lato"')]);
 
   // ---------- a mesa
@@ -43,18 +47,19 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     m.rotation.x = -Math.PI / 2; m.position.y = y; m.userData.forca = forca; pai.add(m); return m;
   }
   const papel = new THREE.MeshStandardMaterial({ color: 0xefe6d2, roughness: .85 });
+  const nogueira = new THREE.MeshStandardMaterial({ color: 0x7a4a2c, roughness: .7 });   // a borda das casas
   const selo = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: .35, metalness: .6, emissive: 0x7a5a00, emissiveIntensity: .2 });
 
   // ---------- o que é de cada ano: o tabuleiro, os montes com o verso daquele ano e o envelope
   let kit = null;
   const noTabuleiro = ([u, v], y = ESP) => new THREE.Vector3((u - .5) * W, y, (v - .5) * kit.H);
-  const lugar = (casa) => noTabuleiro(casa > CASAS ? kit.altar : kit.pts[casa - 1]);
+  const lugar = (casa) => noTabuleiro(casa > CASAS ? kit.altar : kit.pts[casa - 1], casa > 1 && casa <= CASAS ? ESP + RELEVO : ESP);
   const prontas = new Map();
   // as figuras do ano chegam antes de o tabuleiro abrir: o verso das cartas e a arte
   function aprontar(t) {
     if (!prontas.has(t)) {
-      const arte = t === 1 ? [figura("img/tabuleiros/t1-mesa.webp")] : [figura(`img/tabuleiros/t${t}.webp`), figura(`img/tabuleiros/s${t}.webp`)];
-      prontas.set(t, Promise.all([figura(`img/tabuleiros/t${t}-verso.webp`), ...arte]).then(([costas, foto]) => ({ costas, foto })));
+      const arte = t === 1 ? [figura("img/tabuleiros/t1-mesa.webp"), figura("img/tabuleiros/t1-mesa-luz.webp")] : [figura(`img/tabuleiros/t${t}.webp`), figura(`img/tabuleiros/s${t}.webp`)];
+      prontas.set(t, Promise.all([figura(`img/tabuleiros/t${t}-verso.webp`), ...arte]).then(([costas, foto, luz]) => ({ costas, foto, luz })));
     }
     return prontas.get(t);
   }
@@ -71,7 +76,10 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     const k = { t, grupo: g, arte, pano: null, montes: {}, graos: {} };
     if (t === 1) {
       Object.assign(k, { H: W / ARTE.proporcao, pts: ARTE.casas, altar: ARTE.altar, faixa: ARTE.faixa, escala: .8, largo: 3.5, fio: "#b48f2a" });
-      k.tex = nitida(new THREE.Texture(figs.foto)); k.tex.needsUpdate = true;
+      // duas fotos do mesmo tabuleiro: com a corda apagada e com ela acesa. A acesa entra até onde a corda já brilha.
+      Object.assign(k, { foto: figs.foto, luz: figs.luz, corda: 0 });
+      k.pano = document.createElement("canvas"); k.pano.width = figs.foto.naturalWidth; k.pano.height = figs.foto.naturalHeight;
+      k.tex = nitida(new THREE.CanvasTexture(k.pano));
     } else {
       const v = arte.viewBox.baseVal, G = GEO[t], em = ([x, y]) => [(x - v.x) / v.width, (y - v.y) / v.height];
       Object.assign(k, { H: (W * v.height) / v.width, pts: G.p.map(em), altar: em(G.al), faixa: [0, 0, 1, 1], escala: .68, largo: 3.1, vb: [v.x, v.y] });
@@ -93,6 +101,23 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     const tabuleiro = new THREE.Mesh(new THREE.BoxGeometry(W, ESP, k.H), [borda, borda, new THREE.MeshBasicMaterial({ map: k.tex }), borda, borda, borda]);
     tabuleiro.position.y = ESP / 2; g.add(tabuleiro);         // a arte fica com a cor exata da aprovada
 
+    // as casas são peças de madeira com a foto em cima, como na prévia aprovada: a face é o próprio pano do tabuleiro, então o
+    // anel da casa andada e o número sobem junto. O INÍCIO fica no plano, porque a etiqueta dele passa da borda da figura.
+    const face = new THREE.MeshBasicMaterial({ map: k.tex }), lado = (t === 1 ? ARTE.lado : GEO[t].lado * 1.09 / arte.viewBox.baseVal.width) * W;
+    k.pts.forEach(([u, v], i) => {
+      if (!i) return;
+      const c = CONTORNO[t][TRILHAS[t][i]], pos = new THREE.Vector3((u - .5) * W, ESP, (v - .5) * k.H), forma = new THREE.Shape(Array.from({ length: c.length / 2 }, (_, e) => new THREE.Vector2(c[2 * e] * lado, -c[2 * e + 1] * lado)));
+      const formas = [forma];
+      if (t > 1) { const [d, raio] = GEO[t].num, e = W / arte.viewBox.baseVal.width, disco = new THREE.Shape(); disco.absarc(0, -d * e, (Math.max(4.7, raio + .2) + .3) * e, 0, Math.PI * 2); formas.push(disco); }
+      formas.forEach((f, qual) => {
+        const geo = new THREE.ExtrudeGeometry(f, { depth: RELEVO + qual * .003, bevelEnabled: false, curveSegments: 20 }); geo.rotateX(-Math.PI / 2);
+        const p = geo.attributes.position, uv = geo.attributes.uv;
+        for (let q = 0; q < p.count; q += 1) uv.setXY(q, (p.getX(q) + pos.x) / W + .5, .5 - (p.getZ(q) + pos.z) / k.H);
+        const m = new THREE.Mesh(geo, [face, nogueira]); m.position.copy(pos); g.add(m);
+      });
+      mancha(t === 1 || t === 4 ? caixa : borrao, lado * (t === 1 || t === 4 ? 1.02 : 1.12), lado * (t === 1 || t === 4 ? 1.02 : 1.12), t === 1 || t === 4 ? .55 : .8, ESP + .003, g).position.set(pos.x + .035, ESP + .003, pos.z + .05);
+    });
+
     // o verso da carta é a foto do verso que o app mostra quando a carta chega de costas
     k.verso = nitida(new THREE.Texture(figs.costas)); k.verso.needsUpdate = true;
     const matVerso = new THREE.MeshStandardMaterial({ map: k.verso, roughness: .6 });
@@ -112,7 +137,7 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
       mancha(caixa, .78, 1.2, .5, .005, g).position.set(m.position.x + .04, .005, m.position.z + .05);
     });
     const env = C(t)?.envelope ?? {}, titulo = env.titulo ?? "", onde = (env.epigrafe ?? "").split(", ").at(-1) ?? "";
-    const face = pano(760, 540, (c, w, h) => {
+    const frenteDoEnvelope = pano(760, 540, (c, w, h) => {
       const tinta = t === 1 ? "#8a2f45" : "#4a2f2a";
       c.fillStyle = "#efe3c8"; c.fillRect(0, 0, w, h);
       c.strokeStyle = "#b9a887"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * .56); c.lineTo(w, 0); c.stroke();
@@ -124,7 +149,7 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
       c.font = 'italic 400 30px "Gentium"'; c.fillText(onde, w / 2, h * .93);
     });
     k.envelope = new THREE.Group();
-    const corpo = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .75), [papel, papel, new THREE.MeshStandardMaterial({ map: face, roughness: .8 }), papel, papel, papel]);
+    const corpo = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .75), [papel, papel, new THREE.MeshStandardMaterial({ map: frenteDoEnvelope, roughness: .8 }), papel, papel, papel]);
     corpo.position.y = .03;
     const lacre = new THREE.Mesh(new THREE.CylinderGeometry(.13, .14, .035, 36), selo); lacre.position.set(0, .07, .04);
     const rebordo = new THREE.Mesh(new THREE.TorusGeometry(.099, .011, 6, 28), selo); rebordo.rotation.x = Math.PI / 2; rebordo.position.set(0, .0875, .04);   // a borda alta do sinete
@@ -138,36 +163,29 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     casal.scale.setScalar(k.escala);
   }
 
-  // ---------- a peça do casal: uma casinha, a "nossa casa", com as duas cores do peão de sempre
+  // ---------- a peça do casal: a casinha de madeira, a "nossa casa"
   // (uma casinha pequena, e não duas figuras: a peça não diz quem é o casal)
-  const luzDaJanela = new THREE.MeshStandardMaterial({ color: 0xf6d98a, emissive: 0xf0c64a, emissiveIntensity: .55, roughness: .4 });
   function casinha() {
-    const g = new THREE.Group(), CHAO = .051;
-    const ouro = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: .34, metalness: .32 });
-    const parede = new THREE.MeshStandardMaterial({ color: 0xf3ecdd, roughness: .62 });
-    const telha = new THREE.MeshStandardMaterial({ color: 0x8a2f45, roughness: .5 });      // o vinho
-    const madeira = new THREE.MeshStandardMaterial({ color: 0x3b7a9e, roughness: .5 });    // o azul
-    // base redonda, com dois chanfros que apanham a luz
-    const base = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.27, 0], [.292, .012], [.292, .032], [.278, .048], [.262, CHAO], [0, CHAO]].map(([r, y]) => new THREE.Vector2(r, y)), 36), ouro);
-    // as paredes e a empena numa peça só: o contorno da casa, com 0,36 de fundo
-    const frente = new THREE.Shape([[-.21, 0], [.21, 0], [.21, .28], [0, .47], [-.21, .28]].map(([x, y]) => new THREE.Vector2(x, y)));
-    const corpo = new THREE.Mesh(new THREE.ExtrudeGeometry(frente, { depth: .36, bevelEnabled: false }), parede); corpo.position.set(0, CHAO, -.18);
-    // duas águas de telhado, com beiral dos lados e na frente
-    const agua = (lado) => { const t = new THREE.Mesh(new THREE.BoxGeometry(.36, .04, .46), telha); t.position.set(lado * .145, CHAO + .366, 0); t.rotation.z = -lado * .735; return t; };
-    const cumeeira = new THREE.Mesh(new THREE.BoxGeometry(.05, .03, .46), telha); cumeeira.position.set(0, CHAO + .492, 0);
-    const chamine = new THREE.Mesh(new THREE.BoxGeometry(.065, .15, .065), parede); chamine.position.set(-.115, CHAO + .46, -.07);
-    const porta = new THREE.Mesh(new THREE.BoxGeometry(.09, .155, .014), madeira); porta.position.set(0, CHAO + .0775, .181);
-    g.add(base, corpo, agua(1), agua(-1), cumeeira, chamine, porta);
-    // as janelas acesas: duas na frente e uma de cada lado
-    for (const x of [-.128, .128]) { const j = new THREE.Mesh(new THREE.BoxGeometry(.078, .078, .014), luzDaJanela); j.position.set(x, CHAO + .165, .181); g.add(j); }
-    for (const x of [-.211, .211]) { const j = new THREE.Mesh(new THREE.BoxGeometry(.014, .078, .1), luzDaJanela); j.position.set(x, CHAO + .165, 0); g.add(j); }
+    const g = new THREE.Group();
+    const veio = (claro, escuro) => pano(256, 256, (c, w, h) => {
+      c.fillStyle = claro; c.fillRect(0, 0, w, h); let s = 11; const sorte = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 46; i += 1) { const y = sorte() * h * 1.3 - 30, d = 18 + sorte() * 34; c.strokeStyle = escuro; c.globalAlpha = .08 + sorte() * .2; c.lineWidth = 1 + sorte() * 7; c.beginPath(); c.moveTo(-5, y + d); c.bezierCurveTo(w * .3, y + d * .2, w * .6, y + d * .9, w + 5, y - d * .3); c.stroke(); }
+    });
+    const madeira = (textura) => { textura.wrapS = textura.wrapT = THREE.RepeatWrapping; textura.repeat.set(2, 2); return new THREE.MeshStandardMaterial({ map: textura, roughness: .55 }); };
+    const parede = madeira(veio("#5f3a23", "#24130a")), telha = new THREE.MeshStandardMaterial({ color: 0x7d5238, roughness: .6 }), vao = new THREE.MeshStandardMaterial({ color: 0x24130b, roughness: .8 });
+    const frente = new THREE.Shape([[-.235, 0], [.235, 0], [.235, .3], [0, .53], [-.235, .3]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const corpo = new THREE.Mesh(new THREE.ExtrudeGeometry(frente, { depth: .34, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 2 }), parede); corpo.position.set(0, .008, -.17);
+    const agua = (lado) => { const t = new THREE.Mesh(new THREE.BoxGeometry(.4, .05, .4), telha); t.position.set(lado * .143, .425, 0); t.rotation.z = -lado * .775; return t; };
+    const arco = new THREE.Shape(); arco.moveTo(-.06, 0); arco.lineTo(.06, 0); arco.lineTo(.06, .14); arco.absarc(0, .14, .06, 0, Math.PI, false); arco.lineTo(-.06, 0);
+    const porta = new THREE.Mesh(new THREE.ExtrudeGeometry(arco, { depth: .008, bevelEnabled: false }), vao); porta.position.set(0, .008, .176);
+    g.add(corpo, agua(1), agua(-1), porta);
     return g;
   }
   const casal = new THREE.Group();
   const peca = casinha();
   casal.add(peca); casal.scale.setScalar(.92);
   casal.position.set(0, ESP, 0); cena.add(casal);
-  const sombraDaCasa = mancha(borrao, .78, .7, .5, ESP + .004), sombraDoDado = mancha(borrao, .5, .5, .45, ESP + .005);
+  const sombraDaCasa = mancha(borrao, .78, .7, .5, ESP + .004), sombraDoDado = mancha(borrao, .5, .5, .45, ESP + RELEVO + .005);
   // a sombra fica no tabuleiro quando a peça sobe: abre e clareia com a altura
   const assenta = (m, x, z, altura, tamanho = 1) => { m.position.x = x + altura * .12; m.position.z = z + altura * .1; m.scale.setScalar(tamanho * (1 + altura * .5)); m.material.opacity = m.userData.forca * Math.max(.25, 1 - altura * .55); };
   const anel = new THREE.Mesh(new THREE.RingGeometry(.455, .5, 56), new THREE.MeshBasicMaterial({ color: 0xe5be55, transparent: true, opacity: .8, depthWrite: false }));   // um filete, para não brigar com as casas
@@ -223,7 +241,15 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
   function pintaPano() {
     pintadoEm = T;
     if (!kit?.pano || !kit.arte?.isConnected) return;
-    const c = kit.pano.getContext("2d");
+    const c = pincel(kit.pano);
+    if (kit.t === 1) {
+      const { width: w, height: h } = kit.pano, e = Math.max(w / 760, h / 1120), ate = w / 2 + (Number(kit.arte.querySelector("rect")?.getAttribute("width") ?? 0) - 380) * e;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(kit.foto, 0, 0);
+      const faixa = (x, larg, forca) => { c.save(); c.globalAlpha = forca; c.beginPath(); c.rect(x, 0, larg, h); c.clip(); c.drawImage(kit.luz, 0, 0, w, h); c.restore(); };
+      if (Number(kit.arte.querySelector("rect")?.getAttribute("width")) > 0) { faixa(0, ate, 1); for (let i = 0; i < 14; i += 1) faixa(Math.round(ate) + i * Math.round(e * 5), Math.round(e * 5), 1 - (i + 1) / 15); }
+      kit.tex.needsUpdate = true; tela.dataset.pano = "2"; tela.dataset.corda = String(Math.round(ate));
+      return;
+    }
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = kit.fio; c.fillRect(0, 0, kit.pano.width, kit.pano.height);
     c.setTransform(PONTOS, 0, 0, PONTOS, -kit.vb[0] * PONTOS, -kit.vb[1] * PONTOS);
     const faltam = pintarArte(c, kit.arte);
@@ -266,11 +292,10 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     selo.emissiveIntensity = .25 + .2 * Math.sin(s * 1.7);
     if (!kit) { sombraDoDado.visible = false; return; }
     const k = casal.scale.x, porte = k / .92;
-    anel.position.set(casal.position.x, ESP + .006, casal.position.z); anel.material.opacity = .45 + .3 * Math.sin(s * 3.2); anel.scale.setScalar(porte * (1 + .06 * Math.sin(s * 3.2)));
-    luzDaJanela.emissiveIntensity = .5 + .2 * Math.sin(s * 2.1);   // a casa está viva: a luz das janelas respira
-    assenta(sombraDaCasa, casal.position.x + .04, casal.position.z + .05, peca.position.y * k, porte);
+    anel.position.set(casal.position.x, casal.position.y + .008, casal.position.z); anel.material.opacity = .45 + .3 * Math.sin(s * 3.2); anel.scale.setScalar(porte * (1 + .06 * Math.sin(s * 3.2)));
+    sombraDaCasa.position.y = casal.position.y + .006; assenta(sombraDaCasa, casal.position.x + .04, casal.position.z + .05, peca.position.y * k, porte);
     sombraDoDado.visible = dado.visible;
-    if (dado.visible) { assenta(sombraDoDado, dado.position.x + .03, dado.position.z + .04, Math.max(0, dado.position.y - ESP - .22)); sombraDoDado.material.opacity *= dado.scale.x; }
+    if (dado.visible) { assenta(sombraDoDado, dado.position.x + .03, dado.position.z + .04, Math.max(0, dado.position.y - ESP - RELEVO - .22)); sombraDoDado.material.opacity *= dado.scale.x; }
     if (sujoAte && T - pintadoEm > 110) { if (T >= sujoAte) sujoAte = 0; pintaPano(); }
     if (!presa) {
       const [o, m] = querCamera(), q = camPronta ? 1 - Math.exp(-dt / 240) : 1; camPronta = true;
@@ -329,7 +354,7 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
   async function rolar(face, vale = () => true) {
     if (!kit) return;
     movendo += 1; marca();
-    const alvo = casal.position.clone().lerp(new THREE.Vector3(0, 0, casal.position.z * .55), .45); alvo.y = ESP + .22;
+    const alvo = casal.position.clone().lerp(new THREE.Vector3(0, 0, casal.position.z * .55), .45); alvo.y = ESP + RELEVO + .22;
     const de = alvo.clone().add(new THREE.Vector3(2.4, 0, 2.6)), eixo = new THREE.Vector3(1, .35, .6).normalize(), q = new THREE.Quaternion();
     dado.visible = true; dado.scale.setScalar(1);
     await anima(1050, (k) => {
@@ -391,7 +416,7 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
   // a Maré do ano 5: a onda passa por cima do tabuleiro; se as âncoras seguraram, o casal balança e fica
   async function mare(vale = () => true) {
     if (!kit) return;
-    onda.visible = true; onda.scale.set(W + .3, kit.H + .3, 1); onda.position.set(0, ESP + .02, 0);
+    onda.visible = true; onda.scale.set(W + .3, kit.H + .3, 1); onda.position.set(0, ESP + RELEVO + .02, 0);
     await anima(1500, (k) => { onda.material.opacity = .66 * Math.sin(Math.PI * k); vagas.offset.y = k * .7; }, { curva: reta, vale });
     onda.visible = false; onda.material.opacity = 0;
   }

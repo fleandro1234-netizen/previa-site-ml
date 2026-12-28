@@ -44,7 +44,7 @@ export function acertar(raiz, { t, quem = 0 } = {}) {
   const noAltar = quadro.querySelector(".medalhao .peao");
   const casa = t > 1 ? Number(quadro.dataset.peao) || 1 : noAltar ? CASAS + 1 : Number(quadro.querySelector(".casa.aqui")?.dataset.casa) || 1;
   const sementes = Object.fromEntries([...quadro.querySelectorAll(".faixa-canteiros [data-naipe]")].map((c) => [c.dataset.naipe, c.querySelectorAll(".pontos .cheio").length]));
-  cena.mostrar({ t, campo, arte: quadro.querySelector("svg.arte"), casa, sementes, vista: vistaDe(quem), vao: () => { const q = quadro.isConnected ? quadro.getBoundingClientRect() : null; const p = pagina.getBoundingClientRect(); return q && { x: p.left, y: q.top, w: p.width, h: q.height }; } });
+  cena.mostrar({ t, campo, arte: quadro.querySelector("svg.arte, svg.corda"), casa, sementes, vista: vistaDe(quem), vao: () => { const q = quadro.isConnected ? quadro.getBoundingClientRect() : null; const p = pagina.getBoundingClientRect(); return q && { x: p.left, y: q.top, w: p.width, h: q.height }; } });
   return true;
 }
 export const rolar = (face, vale) => cena.rolar(face, vale);

@@ -5,7 +5,7 @@ import { app, ano, C, pg, esc, frase, icone, naipe, nomeNaipe, legenda, botao, l
 import * as D from "./desenhos.js";
 import { tabuleiro, tipoDe, murosNoTabuleiro, pecasNoTabuleiro, pratosNoTabuleiro } from "./tabuleiro.js";
 import * as mesa3d from "./mesa.js";
-import { confirmaSubida } from "./telas.js";
+import { confirmaSubida, estaAberta, osCheios, pilulaDeConversa, linkDeConversa } from "./telas.js";
 import { rodada, PLANTAR, PLANTA, FALTA_LINHA, linhaEmBranco, lugarDaFicha, paginaDaNoite } from "./caderneta.js";
 import { mudarPagina, ir, inicio, entrarEm, anunciar, calar, erro, largarRascunho, guardarTexto } from "./nucleo.js";
 import { rubrica, folhaDeAssinar, fotoDe } from "./papel.js";
@@ -21,7 +21,7 @@ const outro = (i) => 1 - i;
 const sobre = (miolo, extra = {}) => {
   const p = P();
   return tela(`
-    <div class="tras" inert aria-hidden="true">${tabuleiro(ano(), { casa: p.casa, fichas: p.sementes, extra: extraNoTabuleiro() })}</div>
+    <div class="tras" inert aria-hidden="true">${tabuleiro(ano(), { casa: p.casa, fichas: p.sementes, encheu: pg().mapa, extra: extraNoTabuleiro() })}</div>
     <main class="meio folha-sobe">${miolo}</main>`, { classe: "com-folha", ...extra });
 };
 
@@ -72,8 +72,8 @@ export function trilha({ casa = P().casa, andando = null } = {}) {
         <button type="button" class="marcador" data-a="nivel-tela" aria-label="Nível ${estado.nivel}, ${nomeNivel}. Mudar"><b>${estado.nivel}</b><span>mudar nível</span></button>
       </div>
       ${t > 1 ? `<button type="button" class="linha-do-ano" data-a="do-ano"><strong>${C().regra}</strong><span>${resumoDoAno()}</span></button>${verMaior()}` : ""}
-      ${tabuleiro(t, { casa, fichas: p.sementes, extra: extraNoTabuleiro() })}
-      <div class="pe">${andando ? "" : `<div class="pilulas"><button type="button" class="ver-mesa" data-a="voz" aria-pressed="${estado.ajustes.voz}">${estado.ajustes.voz ? "Vozes ligadas" : "Vozes desligadas"}</button>${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(s.vezDe ?? p.vez) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}</div>`}${acoes}</div>
+      ${tabuleiro(t, { casa, fichas: p.sementes, encheu: pg().mapa, extra: extraNoTabuleiro() })}
+      <div class="pe">${andando ? "" : `<div class="pilulas"><button type="button" class="ver-mesa" data-a="voz" aria-pressed="${estado.ajustes.voz}">${estado.ajustes.voz ? "Vozes ligadas" : "Vozes desligadas"}</button>${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(s.vezDe ?? p.vez) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}${s.passaram ? pilulaDeConversa() : ""}</div>`}${acoes}</div>
     </main>`, { classe: t > 1 ? "campo-do-ano escura" : "", cabeca: barra(noMenu("voltar", "Sair"), andando ? "" : noMenu("regras-da-mesa", "Regras")) });
 }
 // as regras ficam a um toque, em uma folha por cima do tabuleiro
@@ -96,7 +96,7 @@ export function regrasDaMesa() {
 }
 
 // ----------------------------------------------------------------- cartas ---
-const extrasCarta = () => `<div class="extras">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}${link("caderneta", "Caderneta")}</div>`;
+const extrasCarta = (funda = false) => `<div class="extras">${funda ? linkDeConversa() : ""}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}${link("caderneta", "Caderneta")}</div>`;
 
 // os três níveis à vista, como na carta impressa: o de vocês em destaque; tocar em outro muda o nível
 function niveisDaCarta(c) {
@@ -140,7 +140,7 @@ function carta() {
         </div>
         ${versoDaCarta()}
       </div>
-      <div class="acoes">${cuidado ? `<p class="nota centro cuidado">${esc(cuidado)}</p>` : ""}${nota ? `<p class="nota centro">${nota}</p>` : ""}${acoes}${extrasCarta()}</div>
+      <div class="acoes">${cuidado ? `<p class="nota centro cuidado">${esc(cuidado)}</p>` : ""}${nota ? `<p class="nota centro">${nota}</p>` : ""}${acoes}${extrasCarta(Boolean(funda || cuidado))}</div>
     </main>`, { classe: app.tela.entra ? "entra" : "" });
 }
 
@@ -186,20 +186,20 @@ function linha() {
 // ---------------------------------------------------------- Altar e Pacto ---
 // `leitor`: na jornada, o celular tem dono, e a frase vem na forma certa de quem lê
 // cada temporada tem o seu desenho atrás do Altar: a trança, o sol, o escudo, a casa, a rocha e a coroa
-export const papelDoAltar = (c, passo, { leitor = null } = {}) => `${D.altar({ t: ano() })}<div class="papel">
+export const papelDoAltar = (c, passo, { leitor = null, pacto = true } = {}) => `${D.altar({ t: ano() })}<div class="papel">
     <svg class="cruz" viewBox="-14 -20 28 40" aria-hidden="true" focusable="false"><path d="M-3.5 -19h7v9h9v6.5h-9v22h-7v-22h-9V-10h9z" fill="#D9AE45"/></svg>
     <h1 tabindex="-1">ALTAR</h1>
-    <p class="sub">${esc(C().altar.titulo)} · ${passo + 1} de 4</p>
+    <p class="sub">${esc(C().altar.titulo)} · ${passo + 1} de ${pacto ? 4 : 3}</p>
     <div class="pergunta"><h2 class="${c.titulo.length > 10 ? "titulo-longo" : ""}">${c.titulo}</h2><p>${frase(leitor === null ? c.texto : paraQuem(c.texto, leitor))}</p></div>
     ${lerAqui(c)}${c.nota ? `<p class="nota cuidado">${esc(c.nota)}</p>` : ""}
-    ${passo === 0 ? `<p class="nota">O último passo é o Pacto: separem um papel de vocês e uma caneta.</p>` : ""}
+    ${passo === 0 && pacto ? `<p class="nota">O último passo é o Pacto: separem um papel de vocês e uma caneta.</p>` : ""}
   </div>`;
 function altar() {
   const p = P();
   const b = pg().registro.bilhetes;
   return tela(`
     <main class="altar">
-      ${papelDoAltar(C().altar.cartas[p.altarPasso], p.altarPasso)}
+      ${papelDoAltar(C().altar.cartas[p.altarPasso], p.altarPasso, { pacto: m.vemOPacto(pg()) })}
       ${ano() === 6 && p.altarPasso === 2 && b.length ? `<div class="papel-claro"><h2>Os bilhetes da cadeira</h2><ul class="fios registro">${b.map((x) => `<li>${esc(x.texto)}</li>`).join("")}</ul></div>` : ""}
       <div class="pe">
         ${app.tela.altarEspera ? `<div class="confirma" role="group" aria-label="O Altar espera"><p>O Altar espera por vocês, sem data. A partida está guardada aqui.</p>${botao("sair", "Parar por hoje")}${botao("altar-fica", "Ficar no Altar", "", "contorno")}</div>`
@@ -294,15 +294,16 @@ function fim() {
   }).join("");
   const abre = !a.envelopeAberto && !m.travaDoEnvelope(a, Date.now());
   const assinou = P().assinou.every(Boolean);
+  const porEncher = m.canteirosQueFaltam(a.t, a.mapa);
   const cadeira = a.t === 6 ? ` A casa fica para ${esc(a.registro.cadeira || "quem Deus mandar")}.` : "";
   return tela(`
     <main class="${assinou ? "da-casa" : "meio"}">
       ${assinou ? `${casaCheia({ titulo: "A casa cresceu", nova: a.t, legenda: `A casa ganhou ${d.parte}`, texto: `Vocês assinaram o Pacto.<em>A casa ganhou ${d.parte}.${cadeira}</em>`,
     botoes: `${botao("descer", "Ver o mapa desta partida", 'data-v="o-mapa"')}${a.t === 6 ? outroDesenho() : ""}` })}<div class="meio"><h2 id="o-mapa" tabindex="-1">O mapa desta partida</h2>` : '<h1 tabindex="-1">O mapa desta partida</h1>'}
-      ${assinou || a.pactoData ? "" : `<p class="serif centro">O Pacto espera vocês na próxima partida. A casa cresce quando ele for assinado.</p>`}
+      ${assinou || a.pactoData ? "" : `<p class="serif centro">${porEncher.length ? `O Pacto aparece quando ${osCheios(a.t)}. Falta encher ${lista(porEncher.map((n) => `${nomeNaipe(n)} (${a.mapa[n]} de ${m.ABRE_ENVELOPE[a.t]})`))}. Joguem quantas noites quiserem.` : "O Pacto espera vocês na próxima partida. A casa cresce quando ele for assinado."}</p>`}
       <ul class="canteiros">${nomes}</ul>
       ${paginaDaNoite(a, { opcoes: vazios.length ? vazios : linhas.map((l) => l.naipe), vazio: vazios.length > 0, mes: mesDaNoite(vazios), hoje: hoje() })}${recadoDeErro()}
-      ${abre ? `<h2>${nomeDoEnvelope()}</h2><p>${fem ? "Uma" : "Um"} ${d.lugar.um} completou. Rompam o lacre em casa, a sós.</p>${botao("envelope", "Ver o envelope", "", "contorno")}` : ""}
+      ${abre ? `<h2>${nomeDoEnvelope()}</h2><p>${fem ? "As cinco estão cheias" : "Os cinco estão cheios"}. Rompam o lacre em casa, a sós.</p>${botao("envelope", "Ver o envelope", "", "contorno")}` : ""}${a.t > 1 && !a.jardimDoAno && !m.travaDoEnvelope(a, Date.now(), "jardim") ? `<h2>O JARDIM FECHADO</h2><p>O Jardim desta temporada também pode ser aberto, a sós, se os dois quiserem.</p>${botao("jardim", "Ver o Jardim", "", "contorno")}` : ""}
       <div class="pe">${app.tela.branco && !P().pagina
     ? `<div class="confirma" role="group" aria-label="A página está em branco"><p>A página desta noite ainda está em branco.</p>${botao("preencher", "Preencher agora")}${botao("terminar", "Deixar em branco hoje", 'data-v="branco"', "contorno")}</div>`
     : `${botao("terminar", "Terminar a partida", "", P().pagina ? "" : "contorno")}${botao("caderneta", "Ver a Caderneta", "", "contorno")}`}</div>
@@ -471,7 +472,7 @@ function lugarEmVista(mesa, mao, nomes) {
 // a Mesa vista de cima: o lugar inteiro é a área do toque
 export function mesaPosta(mesa, { mao, nomes = (i) => mesa[i].nome }) {
   const v = lugarEmVista(mesa, mao, nomes);
-  const lugares = C(4).lugares.map((l, i) => ({ nome: (nomes(i) || l.nome).toUpperCase(), espacos: l.espacos, fichas: l.espacos.filter((_, k) => mesa[i].postos[k]) }));
+  const lugares = C(4).lugares.map((l, i) => ({ nome: nomes(i) || l.nome[0] + l.nome.slice(1).toLowerCase(), espacos: l.espacos, fichas: l.espacos.filter((_, k) => mesa[i].postos[k]) }));
   return noAlto(`<div class="posta">${D.mesa({ lugares })}${lugares.map((l, i) => `<button type="button" class="assento assento-${i}" data-a="lugar-da-mesa" data-v="${i}" aria-pressed="${i === v}" aria-label="${esc(nomes(i) || C(4).lugares[i].nome)}: ${l.fichas.length} de 3 fichas"></button>`).join("")}</div>`, "da-mesa");
 }
 export function lugaresDaMesa(mesa, { mao, nomes = (i) => mesa[i].nome }) {
@@ -654,7 +655,7 @@ const dataDoForm = () => ({ data: lido("data"), hora: lido("hora") });
 const FALTA_DATA = "Escolham o dia e a hora.";
 
 export const ACOES_MESA = {
-  jogar() { ir("nivel"); },
+  jogar() { if (estaAberta(ano())) ir("nivel"); },
   continuar(v) { if (v) app.irParaAno(Number(v)); app.modo = "mesa"; entrarEm("mesa"); },
   nova() { app.tela.confirmaNova = true; },
   "nova-nao"() { app.tela.confirmaNova = false; },
@@ -683,7 +684,7 @@ export const ACOES_MESA = {
     jogada(m.escreverLinha(pg(), { texto: lido("linha"), soNossa: nossa, data: hoje(), agora: Date.now() }), preso ? `${ladrao(preso).nome} saiu. A peça está livre.` : ano() === 4 && !espelho ? "" : plantou(n));
   },
   "voltar-a-carta"() { jogada(m.voltarDaLinha(pg())); },
-  passo() { calar(); jogada(m.passar(pg(), { nivel: app.estado.nivel, agora: Date.now() })); },
+  passo() { calar(); jogada(m.passar(pg(), { nivel: app.estado.nivel, agora: Date.now() }), "Passaram, e não custa nada."); app.tela.passaram = true; },
   acertou() { calar(); jogada(m.espelhoAcertou(pg()), "Andaram 2 casas."); },
   errou() { calar(); jogada(m.espelhoErrou(pg())); },
   plantar(v) { jogada(m.plantarEspelho(pg(), v)); },

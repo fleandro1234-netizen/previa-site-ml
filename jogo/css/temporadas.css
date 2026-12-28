@@ -34,3 +34,6 @@ html.fundo-t6 { background: #3B5A2D; }
 .t6 .n-ENSINO { --cor: #D67726; --faixa: #AB5F1E; --sobre: #FFFFFF; --letra: #92511A; --fundo: #F9E9D7; --painel: #FBF0E1; }
 .t6 .n-QUEBRA { --cor: #A43D3E; --faixa: #A43D3E; --sobre: #FFFFFF; --letra: #A13C3D; --fundo: #F1E0DA; --painel: #F6EAE4; }
 .t6 .n-ENVIO { --cor: #4B8A81; --faixa: #457F77; --sobre: #FFFFFF; --letra: #396962; --fundo: #E4ECE4; --painel: #EDF2EA; }
+
+/* a temporada 3 fechada mostra os cartões da 2: VERDADE é o único nome que as duas têm, e a cor é a da 2 */
+.t3 .t2 .n-VERDADE { --cor: #CE8F28; --faixa: #CE8F28; --sobre: #16323D; --letra: #845C1A; --fundo: #F8ECD7; --painel: #FAF2E1; }

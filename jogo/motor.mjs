@@ -49,7 +49,7 @@ const REGISTRO = {
 };
 
 export function novaPagina(t) {
-  return { t, mapa: porNaipe(t, () => 0), saidas: { ...porNaipe(t, () => []), ESPELHO: [] }, envelopeAberto: false, pactoData: null, mudou: "", linhas: [], noites: [], registro: REGISTRO[t](), partida: null };
+  return { t, mapa: porNaipe(t, () => 0), saidas: { ...porNaipe(t, () => []), ESPELHO: [] }, envelopeAberto: false, jardimDoAno: false, pactoData: null, mudou: "", linhas: [], noites: [], registro: REGISTRO[t](), partida: null };
 }
 export function estadoInicial() {
   return { versao: VERSAO, chaoAceito: false, nivel: 1, ano: 1, ajustes: { letra: 1, voz: false, contraste: false, som: true, mesa3d: true, vistas: ["perto", "perto"] }, anos: Object.fromEntries(TEMPORADAS.map((t) => [t, novaPagina(t)])) };
@@ -453,7 +453,7 @@ export function convidar(a, { lugar, nome, data, hora } = {}) {
   const n = copia(a);
   n.registro.mesa[lugar].nome = textoCurto(nome, 60);
   n.registro.convite = { lugar, nome: textoCurto(nome, 60), data, hora, aconteceu: false };
-  n.partida.fase = "pacto";
+  n.partida.fase = depoisDoAltar(n);
   return n;
 }
 export function responderConvite(a, { aconteceu, data, hora } = {}) {
@@ -539,15 +539,18 @@ function irAoAltar(n) {
   p.casa = CASAS + 1; p.carta = null; p.depois = null; p.altarPasso = 0;
   if (n.t === 2 && p.x.muros.length) { p.fase = "chegada"; p.x.chegada = [false, false]; return n; }
   if (n.t === 4) { p.x.mao = null; p.x.pagar = null; }
-  if (n.t === 6 && n.registro.bilhetes.length < BILHETES) { p.fase = "completar"; return n; }
+  if (n.t === 6 && vemOPacto(n) && n.registro.bilhetes.length < BILHETES) { p.fase = "completar"; return n; }
   return abrirAltar(n);
 }
+// O Pacto fecha a temporada: só aparece com os cinco canteiros cheios, e uma vez. Antes disso, o casal joga quantas noites quiser.
+export const vemOPacto = (a) => !a.pactoData && !canteirosQueFaltam(a.t, a.mapa).length;
+const depoisDoAltar = (a) => (vemOPacto(a) ? "pacto" : "fim");
 function abrirAltar(n) {
   n.partida.fase = "altar";
   n.partida.altarPasso = 0;
   return n;
 }
-// Três cartas; a quarta é o próprio Pacto, com o texto à vista. No Altar ninguém passa sozinho: "Hoje ainda não" guarda a partida como está.
+// Três cartas; a quarta é o próprio Pacto, com o texto à vista, quando a temporada termina. No Altar ninguém passa sozinho: "Hoje ainda não" guarda a partida como está.
 export function altarSeguinte(a) {
   if (!naFase(a, "altar")) return a;
   const n = copia(a);
@@ -555,7 +558,7 @@ export function altarSeguinte(a) {
   if (n.t === 3 && p.altarPasso === 0 && p.x.abertos.length) { p.fase = "intercessao"; return n; }
   if (n.t === 4 && p.altarPasso === 2) { p.fase = "convite"; return n; }
   if (p.altarPasso < PASSOS_ALTAR - 2) p.altarPasso += 1;
-  else p.fase = "pacto";
+  else p.fase = depoisDoAltar(n);
   return n;
 }
 export function marcarPacto(a, data) {
@@ -589,10 +592,13 @@ export function concluirEntrega(a) {
 }
 
 // --------------------------------------------------------------- envelope ---
-export const naipeCheio = (a) => NAIPES_DO_ANO[a.t].find((n) => a.mapa[n] >= ABRE_ENVELOPE[a.t]) ?? null;
+// Os canteiros que ainda não encheram. Os cinco cheios abrem três coisas: o Pacto, o envelope e a temporada seguinte.
+export const canteirosQueFaltam = (t, fichas) => NAIPES_DO_ANO[t].filter((n) => !(fichas?.[n] >= ABRE_ENVELOPE[t]));
 // Devolve "" quando pode abrir, ou o motivo de esperar.
-export function travaDoEnvelope(a, agora = 0) {
-  if (!a.envelopeAberto && !naipeCheio(a)) return "fichas";
+// `qual`: o envelope do ano ou o Jardim do ano, que da segunda em diante são dois, com a mesma regra e cada um com o seu sim.
+export const estaRompido = (a, qual = "envelope") => (qual === "jardim" && a.t > 1 ? a.jardimDoAno : a.envelopeAberto);
+export function travaDoEnvelope(a, agora = 0, qual = "envelope") {
+  if (!estaRompido(a, qual) && canteirosQueFaltam(a.t, a.mapa).length) return "fichas";
   if (a.t === 2 && naFase(a, "vigilia", "volta")) return "vigilia";
   if (a.t === 2 && agora && a.registro.vigilias.some((v) => agora - v.volta < DIA / 2)) return "vigilia";   // a noite da Vigília vale até o fim, mesmo com a partida já no Altar
   if (a.t === 2 && a.partida?.x.muros.length) return "muro";
@@ -600,9 +606,9 @@ export function travaDoEnvelope(a, agora = 0) {
   if (a.t === 5 && a.registro.tempestade3 && agora - a.registro.tempestade3 < DIA / 2) return "tempestade";
   return "";
 }
-export function abrirEnvelope(a, { osDois = false, agora = 0 } = {}) {
-  if (!osDois || travaDoEnvelope(a, agora)) return a;
-  return { ...copia(a), envelopeAberto: true };
+export function abrirEnvelope(a, { osDois = false, agora = 0, qual = "envelope" } = {}) {
+  if (!osDois || travaDoEnvelope(a, agora, qual)) return a;
+  return { ...copia(a), [qual === "jardim" && a.t > 1 ? "jardimDoAno" : "envelopeAberto"]: true };
 }
 
 export function mapaDaPartida(a) {
@@ -687,6 +693,7 @@ function lerPagina(t, d, chaoAceito) {
   for (const n of NAIPES_DO_ANO[t]) a.mapa[n] = inteiro(d.mapa?.[n], 0, 9999, 0);
   for (const monte of Object.keys(a.saidas)) a.saidas[monte] = lista(d.saidas?.[monte], (id) => typeof id === "string", 60);
   a.envelopeAberto = d.envelopeAberto === true || d.jardimAberto === true;
+  a.jardimDoAno = d.jardimDoAno === true;
   a.pactoData = DATA.test(d.pactoData ?? "") ? d.pactoData : null;
   a.mudou = textoCurto(d.mudou, 240);
   const { linhas, noites } = d;

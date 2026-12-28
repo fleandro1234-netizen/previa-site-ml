@@ -229,7 +229,6 @@ export async function andarPeao(raiz, t, de, para, { vale = () => true, passo = 
         pinta(1, 0, 1 + p * .1, 1 - p * .15);
         if (!pisou) { pisou = true; acenderAte(raiz, proxima); pisar(raiz, t, proxima, proxima === para); aoPisar(proxima, Math.abs(proxima - de)); }
       }
-      sinalAte(raiz, t, casa + sentido * s);
     });
     if (vale()) pinta(1, 0, 1, 1);
   }
@@ -283,18 +282,38 @@ function voar(raiz, el, id, t, toque) {
   }), { duration: 780, fill: "forwards" });
   setTimeout(() => { ficha.remove(); el.classList.remove("espera-ficha"); el.classList.add("pousou"); tocar("semente"); }, 780);
 }
+// a semente pousou: o sinal da temporada brilha e avança um passo
+function avancarSinal(raiz, t, de, ate, aoMudar) {
+  sinalAte(raiz, t, de);
+  const quadro = raiz.querySelector(".tabuleiro");
+  setTimeout(() => {
+    if (!quadro.isConnected) return;
+    quadro.classList.add("sinal-brilha"); setTimeout(() => quadro.classList.remove("sinal-brilha"), 1700);
+    const t0 = performance.now();
+    const passo = (agora) => {
+      if (!quadro.isConnected) return;
+      const k = Math.min(1, Math.max(0, (agora - t0) / 900));
+      sinalAte(quadro.parentElement, t, de + (ate - de) * suave(k)); aoMudar();
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }, 760);
+}
 // Compara com o que o casal viu por último: a ficha nova voa do toque até o lugar, o muro sobe, o cadeado cai, e o que saiu se despede.
-export function assentarPecas(raiz, t, chave, toque) {
+export function assentarPecas(raiz, t, chave, toque, aoMudar = () => {}) {
   if (!raiz.querySelector(".tabuleiro")) return;
   const agora = pecasDe(raiz, t);
   const linha = raiz.querySelector(".linha-do-ano span")?.textContent ?? "";
   const antes = vistas[chave];
-  vistas[chave] = { linha, pecas: Object.fromEntries(Object.entries(agora).map(([k, el]) => [k, k.startsWith("ficha-") ? "" : el.outerHTML])) };
+  const posto = Number(raiz.querySelector(".tabuleiro").dataset.sinal);
+  vistas[chave] = { linha, posto, pecas: Object.fromEntries(Object.entries(agora).map(([k, el]) => [k, k.startsWith("ficha-") ? "" : el.outerHTML])) };
   if (!antes || semMovimento()) return;
   const novas = Object.keys(agora).filter((k) => !(k in antes.pecas));
   const foram = Object.keys(antes.pecas).filter((k) => !(k in agora) && antes.pecas[k]);
   if (linha !== antes.linha && antes.linha) raiz.querySelector(".linha-do-ano span")?.classList.add("mudou");
   if (novas.length > 4 || foram.length > 4) return;      // partida nova ou modo de revisão: nada de chuva de peças
+  const cheias = novas.filter((k) => k.startsWith("ficha-")).length;
+  if (cheias || posto > antes.posto) avancarSinal(raiz, t, Math.min(antes.posto, posto), posto, aoMudar);
   if (novas.length) semTeclado().then(() => aVista(raiz, novas.map((k) => agora[k])));
   for (const k of novas) {
     if (/^(ficha|posto)-/.test(k) && toque) voar(raiz, agora[k], k.startsWith("ficha-") ? k.split("-")[1] : "", t, toque);

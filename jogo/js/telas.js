@@ -2,7 +2,7 @@
 import { arteDeReserva } from "./tabuleiro.js";
 import * as m from "../motor.mjs";
 import * as j from "../jornada.mjs";
-import { LINK_CONVERSA } from "../config.js";
+import { CONTATO } from "../config.js";
 import { app, ano, C, pg, esc, frase, icone, naipe, nomeNaipe, botao, link, noMenu, noAlto, casaCheia, letreiro, filete, medalha, bola, barra, voltarBarra, pagina, faixa, epigrafe,
   painel, marcas, quantas, campo, dataEHora, escolha, recadoDeErro, hoje, dataLonga, dataCurta, hora, quando, lista, nomeMuro, ladrao, nomeDoEnvelope, porExtenso, construidas, paraQuem, carta, contagem, lerAqui, letraMaior, tresLinhas, PORTA_SEGURA, SEMANA, LADO, DELE, SUB_NIVEL } from "./pecas.js";
 import { textoQueChegou, escritosDoAno, tracosDe } from "./escritos.js";
@@ -57,11 +57,24 @@ function pactoDe(t) {
   const naj = doAno(t)?.pacto.sim.every(Boolean) && doAno(t).pacto.data;
   return naMesa ? { data: naMesa, tracos: tracosDe(t, false) } : naj ? { data: naj, tracos: tracosDe(t, true) } : null;
 }
+// Uma temporada só abre se a anterior estiver com os cinco canteiros cheios, na mesa ou na jornada. Quem já começou uma adiante
+// continua nela, e no modo de revisão as seis ficam abertas.
+const fichasQueFaltam = (t) => {
+  const naj = doAno(t);
+  const deUma = (fichas) => m.canteirosQueFaltam(t, fichas).map((n) => ({ naipe: n, tem: fichas?.[n] ?? 0, falta: m.ABRE_ENVELOPE[t] - (fichas?.[n] ?? 0) }));
+  const mesa = deUma(app.estado.anos[t].mapa);
+  const jornada = naj ? deUma(naj.fichas) : mesa;
+  const soma = (l) => l.reduce((x, y) => x + y.falta, 0);
+  return soma(jornada) < soma(mesa) ? jornada : mesa;
+};
+export const estaAberta = (t) => t === 1 || app.revisao || vivida(t) || Boolean(app.estado.anos[t].partida) || !fichasQueFaltam(t - 1).length;
+export const osCheios = (t) => { const l = C(t).lugar; const masc = ["canteiro", "galho"].includes(l.um); return `${masc ? "os" : "as"} cinco ${l.muitos} de ${C(t).titulo} estiverem ${masc ? "cheios" : "cheias"}`; };
 const partes = (ts) => lista(ts.map((t) => C(t).parte));
 function situacaoDe(t) {
   const a = app.estado.anos[t];
   const naj = doAno(t);
   const s = [];
+  if (!guardada() && !estaAberta(t)) return `<span class="situacao espera">Abre quando ${osCheios(t - 1)}</span>`;
   if (guardada()) return pactoDe(t) ? `<span class="situacao">Pacto assinado em ${dataLonga(pactoDe(t).data)}</span>` : "";   // sem conta e sem "falta"
   if (a.partida) s.push("Partida em andamento");
   if (a.pactoData) s.push(`Pacto assinado em ${dataLonga(a.pactoData)}`);
@@ -106,7 +119,7 @@ export function casa() {
         <img src="img/tabuleiros/m${t}.webp" width="160" height="250" alt="">
         <span class="dados"><small>Temporada ${t}</small><strong>${C(t).titulo}</strong><em>${esc(C(t).pergunta)}</em><span>Parte da casa: ${C(t).parte}</span>${situacaoDe(t)}</span>
       </button></li>`).join("")}</ul>
-      <p class="nota">Cada temporada se joga inteira, sem precisar das anteriores. Na ordem, a casa sobe do chão.</p>
+      <p class="nota">Na ordem, a casa sobe do chão: cada temporada abre quando os cinco canteiros da anterior estiverem cheios.</p>
     </div></main>`, { cabeca: "" });
 }
 
@@ -137,10 +150,28 @@ function temporadaGuardada(t) {
       <div class="pe">${botao("caderneta", "Abrir a Caderneta")}${pactoDe(t) ? botao("reler-pacto", "Reler o Pacto", `data-v="${t}"`, "contorno") : ""}</div>
     </main>`, { escura: true, cabeca: voltarBarra(), t, classe: "campo-do-ano" });
 }
+function temporadaFechada(t) {
+  const d = C(t);
+  const antes = C(t - 1);
+  const faltam = fichasQueFaltam(t - 1);
+  return pagina(`
+    <main class="meio estreia">
+      <img class="cena" src="img/cenas/t${t}.webp" width="860" height="620" alt="">
+      <div class="topo-estreia">
+        <p class="ordem">Temporada ${t}</p><h1 tabindex="-1">${d.titulo}</h1>${filete()}
+        <p class="verso">${esc(d.versiculo.texto)}</p><p class="ref">${esc(d.versiculo.referencia)}</p>
+      </div>
+      <p class="pergunta-do-ano">${esc(d.pergunta)}</p>
+      <p class="centro">Esta temporada abre quando ${osCheios(t - 1)}.</p>
+      <ul class="canteiros t${t - 1}">${faltam.map((x) => painel(x.naipe, marcas(x.tem, x.falta === 1 ? "falta 1" : `faltam ${x.falta}`, m.ABRE_ENVELOPE[t - 1]), { t: t - 1, rotulo: `${nomeNaipe(x.naipe, t - 1)}: ${x.falta === 1 ? "falta 1" : `faltam ${x.falta}`}` })).join("")}</ul>
+      <div class="pe">${botao("temporada", `Ir para ${antes.titulo}`, `data-v="${t - 1}"`)}<p class="nota centro">Sem prazo. O que já encheu fica guardado.</p></div>${arteDeReserva(t)}
+    </main>`, { escura: true, cabeca: voltarBarra(), t, classe: "campo-do-ano" });
+}
 export function temporada() {
   const t = ano();
   const d = C(t);
   if (guardada()) return temporadaGuardada(t);
+  if (!estaAberta(t)) return temporadaFechada(t);
   const p = pg().partida;
   const naj = doAno(t);
   const mesa = app.tela.confirmaNova
@@ -151,7 +182,7 @@ export function temporada() {
   const chegou = naj || (!app.jornada && (t === 1 || app.revisao));
   const jornadaDaqui = chegou
     ? `${botao(naj && t === app.jornada.t ? "jornada" : naj ? "ver-temporada" : "ligar", naj ? (t === app.jornada.t ? "Continuar a jornada" : "Ver o tabuleiro desta temporada") : "Jornada nos dois celulares", "", "contorno")}<p class="nota centro">${!naj ? "Cinquenta cartões, no ritmo de vocês, sem prazo." : naj.passou ? `${contagem(naj.contados, j.META)} A temporada passou e não fecha: dá para abrir os que sobraram e refazer qualquer um.` : `${naj.contados} cartões contados. A temporada passa com ${j.META}.`}</p>`
-    : `<p class="nota centro">Na jornada dos dois celulares, esta temporada abre quando vocês passarem da anterior.</p>`;
+    : `<p class="nota centro">Na jornada dos dois celulares, esta temporada abre quando vocês passarem da anterior com os cinco canteiros cheios.</p>`;
   return pagina(`
     <main class="meio estreia">
       <img class="cena" src="img/cenas/t${t}.webp" width="860" height="620" alt="">
@@ -164,7 +195,7 @@ export function temporada() {
       <div class="medalhas" aria-hidden="true">${d.naipes.map((n) => `<span class="n-${n.id}">${medalha(n.id, t)}</span>`).join("")}</div>
       <div class="pe">${mesa}<p class="nota centro">Um celular, um dado, uma noite.</p>
         ${app.tela.confirmaNova ? "" : jornadaDaqui}
-        <nav class="atalhos" aria-label="Desta temporada">${link("regras", "Regras")}${link("caderneta", "Caderneta")}${link("envelope", "Envelope")}</nav>
+        <nav class="atalhos" aria-label="Desta temporada">${t > 1 ? link("envelope", "Envelope") + link("jardim", "Jardim") : ""}${link("regras", "Regras")}${link("caderneta", "Caderneta")}${t > 1 ? "" : link("envelope", "Envelope")}</nav>
       </div>${arteDeReserva(t)}
     </main>`, { escura: true, cabeca: voltarBarra(), t, classe: "campo-do-ano" });
 }
@@ -183,9 +214,10 @@ export function regras() {
       <ol class="fios regras">${(naJornada() ? d.regrasDaJornada : d.regras).map((r, i) => `<li>${bola(i + 1)}<span>${esc(app.jornada?.tipo === "servidor" && naJornada() ? paraQuem(r, app.jornada.lado) : r.replace("ele(a)", "o outro"))}</span></li>`).join("")}</ol>
       <h2>Os cinco naipes</h2>
       <ul class="canteiros">${d.naipes.map((n) => painel(n.id, "", { t, rotulo: `${n.nome}, ${n.legenda}` })).join("")}</ul>
+      ${`<p>O Pacto${t < 6 ? ", o envelope e a temporada seguinte abrem" : " e o envelope abrem"} quando ${osCheios(t)}. Antes disso, joguem quantas vezes quiserem.${naJornada() ? " Se faltar algum no fim, cada cartão refeito ajuda a encher." : " Somam as partidas de todas as noites, sem prazo."}</p>`}
       ${naJornada() ? "" : `<h2>Na jornada dos dois celulares</h2>
       <p>São cinquenta cartões. Cada um tem três fases, uma de cada vez: Conhecer, Aproximar e Aprofundar. Os dois fazem o que o cartão pede, e cada um responde, no seu celular, se o outro fez. Contou o cartão, cada um escreve a sua linha na Caderneta.</p>
-      <p>Com quarenta cartões contados, a temporada passa e a casa ganha ${d.parte}. Quem quiser passar um cartão, passa: ele volta mais leve, depois.</p>`}
+      <p>A temporada passa, e a casa ganha ${d.parte}, com quarenta cartões contados, ${osCheios(t).replace(` de ${d.titulo} estiverem`, "")} e o Pacto assinado. Quem quiser passar um cartão, passa: ele volta mais leve, depois.</p>`}
       <div class="pe">${botao("voltar", "Voltar")}</div>
     </main>`, { cabeca: voltarBarra(), t });
 }
@@ -237,7 +269,7 @@ export function registroDoAno(p) {
 
 const osTracos = (l) => (l.some(Boolean) ? `<div class="rubricas">${l.map((x, i) => (x ? `<figure>${rubrica(x)}<figcaption>${LADO[i]}</figcaption></figure>` : "")).join("")}</div>` : "");
 const pactoNaPagina = (p) => `<h2>O Pacto</h2>
-      <p>${p.pacto ? `Assinado em ${dataLonga(p.pacto)}.` : "O Pacto se assina no Altar, no fim do caminho."}</p>${p.pacto ? osTracos(tracosDe(p.t, Boolean(naJornada()))) : ""}`;
+      <p>${p.pacto ? `Assinado em ${dataLonga(p.pacto)}.` : "O Pacto se assina no Altar, quando os cinco estiverem cheios."}</p>${p.pacto ? osTracos(tracosDe(p.t, Boolean(naJornada()))) : ""}`;
 function cadernetaGuardada(t) {
   const p = paginaDoAno(t);
   const mudou = naJornada() ? app.textos[`mudou:${t}`] : pg().mudou;
@@ -276,64 +308,65 @@ export function caderneta() {
       ${pactoNaPagina(p)}
       ${livro(campo("mudou", "O que mudou até o ano que vem", { padrao: naJornada() ? app.textos[`mudou:${t}`] : pg().mudou, max: 240, linhas: 3, extra: 'class="pauta"' }))}
       ${app.tela.salvo ? `<p class="nota" role="status">Guardado neste aparelho.</p>` : ""}
-      <div class="pe">${botao("guardar-mudou", "Guardar o que escrevemos")}${botao("envelope", `Ver o envelope`, "", "contorno")}${botao("voltar", "Voltar", "", "contorno")}</div>
+      <div class="pe">${botao("guardar-mudou", "Guardar o que escrevemos")}${botao("envelope", "Ver o envelope", "", "contorno")}${t > 1 ? botao("jardim", "Ver o Jardim", "", "contorno") : ""}${botao("voltar", "Voltar", "", "contorno")}</div>
     </main>`.replace(/As (rebites|lugares|ramos) de todas/, "Os $1 de todas"), { cabeca: voltarBarra(), t });
 }
 
 // --------------------------------------------------------------- envelope ---
-// o envelope selado da caixa. O que está escrito no desenho vai também em texto, para o leitor de tela.
-function oEnvelope(t, lacrado, titulo, classe = "") {
-  const nome = nomeDoEnvelope(t), p = nome.split(" "), k = Math.ceil(p.length / 2);
-  const [citacao, ref = ""] = C(t).envelope.epigrafe.split("”, ");
-  const desenho = D.envelope({ t, aberto: !lacrado, titulo: nome.length > 10 ? [p.slice(0, k).join(" "), p.slice(k).join(" ")] : [nome], texto: `${esc(citacao)}”`, ref: esc(ref).toUpperCase() });
-  return `<div class="envelope ${classe}">${desenho}<div class="so-leitor">${titulo ? `<h1 tabindex="-1">${nome}</h1>` : `<p>${nome}</p>`}${epigrafe(C(t).envelope.epigrafe)}</div></div>`;
+// o envelope selado da caixa. O nome escrito na foto vai também em texto, para o leitor de tela; a passagem vem embaixo.
+function oEnvelope(t, lacrado, titulo, classe = "", e = C(t).envelope) {
+  const nome = e.titulo, p = nome.split(" "), k = Math.ceil(p.length / 2);
+  const desenho = D.envelope({ t, aberto: !lacrado, titulo: nome.length > 10 ? [p.slice(0, k).join(" "), p.slice(k).join(" ")] : [nome] });
+  return `<div class="envelope ${classe}">${desenho}<div class="so-leitor">${titulo ? `<h1 tabindex="-1">${nome}</h1>` : `<p>${nome}</p>`}</div>${epigrafe(e.epigrafe)}</div>`;
 }
 const MOTIVO = {
-  fichas: (d) => `${d.t === 1 ? "Encham um canteiro inteiro, com as cinco sementes, e rompam o selo." : `${d.mapa.cheio[0].toUpperCase()}${d.mapa.cheio.slice(1).replace(" abre ", " rompe o selo: ")}.`}`,
+  fichas: (d) => `O selo se rompe quando ${osCheios(d.t)}. Até lá, joguem quantas vezes quiserem.`,
   vigilia: () => "Hoje é noite de Vigília. O envelope fica para outra noite.",
   muro: () => "Há muro em pé. Primeiro o gesto que o derruba, depois o envelope.",
   ladrao: () => "Há Ladrão aberto. Este envelope só se abre com a casa fechada.",
   tempestade: () => "Hoje vocês já foram fundo em uma tempestade. O envelope fica para outra noite.",
 };
-const eEstes = (d) => (d.t === 1 ? "Para casais casados, a sós, em casa." : "Só abre quando os dois querem. Qualquer um adia, sem explicar.");
+const eEstes = (e) => (e.asos ? "Para casais casados, a sós, em casa." : "Só abre quando os dois querem. Qualquer um adia, sem explicar.");
 
 export function envelope() {
   const t = ano();
   const d = C(t);
-  const e = d.envelope;
+  const qual = app.tela.jardim ? "jardim" : "envelope";
+  const e = d[qual];
   const naj = naJornada() ? doAno(t) : null;
   const lado = naj ? app.jornada.lado : 0;
   const agora = Date.now();
-  const espera = !app.estado.chaoAceito ? "fichas" : naj ? j.travaDoEnvelope(naj, agora) : m.travaDoEnvelope(pg(), agora);
-  const aberto = naj ? naj.envelope.aberto : pg().envelopeAberto;
+  const chama = (s) => (qual === "jardim" ? s.replace("Este envelope", "O Jardim").replace("envelope", "Jardim") : s);
+  const espera = !app.estado.chaoAceito ? "fichas" : naj ? j.travaDoEnvelope(naj, agora, qual) : m.travaDoEnvelope(pg(), agora, qual);
+  const aberto = naj ? j.lacre(naj, qual).aberto : m.estaRompido(pg(), qual);
   if (espera) {
     return pagina(`
       <main class="meio com-envelope">
-        ${oEnvelope(t, !aberto, true)}
-        <p class="serif centro">${MOTIVO[espera](d)}</p>
-        <p class="nota centro">${eEstes(d)}</p>
+        ${oEnvelope(t, !aberto, true, "", e)}
+        <p class="serif centro">${chama(MOTIVO[espera](d))}</p>
+        <p class="nota centro">${eEstes(e)}</p>
         <div class="pe">${botao("voltar", "Voltar")}</div>
       </main>`, { cabeca: voltarBarra(), t });
   }
   const i = app.tela.i;
   if (i === undefined) {
-    const jaDisse = naj && !aberto && naj.envelope.sim[lado];
+    const jaDisse = naj && !aberto && j.lacre(naj, qual).sim[lado];
     const pronto = naj ? aberto || !jaDisse : true;
     return pagina(`
       <main class="meio com-envelope">
         <h1 tabindex="-1">Antes de abrir</h1>
-        ${oEnvelope(t, !aberto, false, "menor")}
+        ${oEnvelope(t, !aberto, false, "menor", e)}
         <p>${textoPorta}</p>
         <p class="violencia">${textoViolencia}</p>
-        ${jaDisse ? `<p class="serif centro">O seu sim está guardado. O envelope abre quando ${LADO[1 - lado].toLowerCase()} também quiser.</p>`
-          : `<button type="button" class="marcar" data-a="asos" aria-pressed="${Boolean(app.tela.asos)}"><i aria-hidden="true"></i>${t === 1 ? "Somos casados e estamos a sós" : naj && !aberto ? "Eu quero abrir" : "Os dois querem abrir agora"}</button>`}
-        <div class="pe">${pronto ? botao("romper", aberto ? "Abrir o envelope" : "Romper o lacre", app.tela.asos ? "" : "disabled") : ""}${jaDisse ? botao("envelope-adiar", "Deixar para outro dia", "", "contorno") : ""}</div>
+        ${jaDisse ? `<p class="serif centro">O seu sim está guardado. ${chama("O envelope")} abre quando ${LADO[1 - lado].toLowerCase()} também quiser.</p>`
+          : `<button type="button" class="marcar" data-a="asos" aria-pressed="${Boolean(app.tela.asos)}"><i aria-hidden="true"></i>${e.asos ? "Somos casados e estamos a sós" : naj && !aberto ? "Eu quero abrir" : "Os dois querem abrir agora"}</button>`}
+        <div class="pe">${pronto ? botao("romper", aberto ? chama("Abrir o envelope") : "Romper o lacre", app.tela.asos ? "" : "disabled") : ""}${jaDisse ? botao("envelope-adiar", "Deixar para outro dia", "", "contorno") : ""}</div>
       </main>`, { cabeca: voltarBarra(), t });
   }
   const c = e.cartas[i];
   const texto = naj ? paraQuem(c.texto, lado) : c.texto;
-  const feito = naj?.envelope.feitos[i + 1];
-  const votei = naj?.envelope.voto[i + 1]?.[lado] ?? null;
+  const feito = naj && j.lacre(naj, qual).feitos[i + 1];
+  const votei = (naj && j.lacre(naj, qual).voto[i + 1]?.[lado]) ?? null;
   // na jornada, cada um toca no seu celular, e nada aparece enquanto os dois não tocarem
   const voto = !naj || i === 0 ? "" : feito ? `<p class="nota centro">Esta vocês já fizeram.</p>`
     : votei !== null && votei !== undefined ? `<p class="nota centro">A sua resposta está guardada.</p>`
@@ -352,7 +385,7 @@ export function envelope() {
       </div>
       <div class="acoes">
         ${c.nota ? `<p class="nota centro cuidado">${esc(c.nota)}</p>` : ""}${naj?.nota?.tipo === "envelope-outro-dia" ? `<p class="nota centro recado" role="status">Esta fica para outro dia. Ela espera sem prazo.</p>` : ""}${recadoDeErro()}
-        ${i > 0 || t === 1 ? `<p class="nota centro passar">Ninguém é obrigado a responder. Se não for a hora, ${i === e.cartas.length - 1 ? "fechem" : "sigam para a próxima"}, sem explicar.</p>` : ""}${voto}
+        ${i > 0 || e.asos ? `<p class="nota centro passar">Ninguém é obrigado a responder. Se não for a hora, ${i === e.cartas.length - 1 ? "fechem" : "sigam para a próxima"}, sem explicar.</p>` : ""}${voto}
         <div class="par">${botao("j-ant", "Anterior", i === 0 ? "disabled" : "", "contorno")}${i === e.cartas.length - 1 ? botao("voltar", "Fechar", "", voto ? "contorno" : "") : botao("j-prox", "Próxima", "", voto.includes("par") ? "contorno" : "")}</div>
         <div class="extras">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}</div>
       </div>
@@ -389,6 +422,9 @@ export function chao() {
       <h2>Porta de saída</h2>
       <p>${textoPorta}</p>
       <p class="violencia">${textoViolencia}</p>
+      ${primeira ? "" : `<h2>Difícil seguir?</h2>
+      <p>Se um de vocês não estiver à vontade, ou se a conversa travar, parem e chamem quem pode ajudar.</p>
+      ${conversa()}`}
       <div class="pe">${primeira ? botao("aceitar", "Combinado entre nós") : botao("voltar", "Voltar")}</div>
     </main>`, { cabeca: `<header class="barra">${noMenu("voltar", "Voltar")}<span class="vao"></span>${noMenu("ajuda", "Ajuda")}</header>` });
 }
@@ -416,7 +452,26 @@ export const confirmaSubida = (n) => `<div class="confirma" role="group" aria-la
   </div>`;
 
 // ---------------------------------------------------- ajuda, ajustes, sobre ---
-const conversa = () => (LINK_CONVERSA ? `<a class="botao contorno" href="${esc(LINK_CONVERSA)}" target="_blank" rel="noopener noreferrer">Pedir uma conversa</a>` : "");
+// Quando um dos dois não está à vontade ou não consegue seguir: o caminho para uma conversa de verdade. Igual para os dois, sem
+// dizer quem precisou, e a mensagem pronta não conta nada do casal.
+export const conversa = (classe = "contorno") => (CONTATO.nome ? botao("contato", `Conversar com o ${CONTATO.chama}`, "", classe) : "");
+export const pilulaDeConversa = () => (CONTATO.nome ? `<button type="button" class="ver-mesa" data-a="contato">Falar com o ${CONTATO.chama}</button>` : "");
+export const linkDeConversa = () => (CONTATO.nome ? link("contato", `Conversar com o ${CONTATO.chama}`) : "");
+export const convite = () => (CONTATO.nome ? `<div class="escrito precisa-de-gente"><p>Difícil seguir? Vocês não precisam resolver isso sozinhos.</p>${botao("contato", `Conversar com o ${CONTATO.chama}`, "", "miudo")}</div>` : "");
+export function contato() {
+  const ola = encodeURIComponent(`Olá, ${CONTATO.chama}. Vim pelo jogo de casais e gostaria de conversar.`);
+  return pagina(`
+    <main class="meio porta contato">
+      <h1 tabindex="-1">Conversar com o ${esc(CONTATO.chama)}</h1>
+      <p class="serif">Se um de vocês não está à vontade, ou se a conversa travou, parem por aqui. Parar também é cuidar. Procurem o ${esc(CONTATO.chama)}: os dois juntos, ou um só.</p>
+      <p><strong>${esc(CONTATO.nome)}</strong>, psicólogo, ${esc(CONTATO.registro)}. Atende casais e famílias, on-line.</p>
+      <div class="pe"><a class="botao" href="https://wa.me/${CONTATO.zap}?text=${ola}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a><a class="botao contorno" href="tel:+${CONTATO.zap}">Ligar ${esc(CONTATO.fone)}</a></div>
+      <p class="nota">O app não avisa o outro nem guarda que você abriu esta tela. A mensagem e a ligação ficam no seu aparelho.</p>
+      <h2>Se não dá para esperar</h2>
+      <p class="violencia">Perigo agora, 190. Violência, 180. Pensando em morrer, 188, a qualquer hora. ${esc(CONTATO.chama)} não atende urgência.</p>
+      ${botao("ajuda", "Ver os telefones de ajuda", "", "contorno")}
+    </main>`, { cabeca: `<header class="barra">${noMenu("voltar", "Voltar")}<span class="vao"></span>${noMenu("sair", "Sair rápido")}</header>` });
+}
 
 export function porta() {
   const fone = (n, t) => `<li><a href="tel:${n}"><b>${n}</b><span>${t}</span><em>LIGAR</em></a></li>`;

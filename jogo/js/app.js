@@ -1,7 +1,8 @@
 // Três Dobras no celular, as seis temporadas. As regras estão em motor.mjs (mesa) e jornada.mjs (cinquenta cartões);
 // aqui ficam o arranque, o caminho entre as telas, os toques e o voltar do aparelho.
 import * as m from "../motor.mjs";
-import { app, ano, C, pg, link, noMenu, letreiro, trancaEmPe, artesDoVerso, capaDoAno, lido, construidas, jaViuARegra, semNome } from "./pecas.js";
+import { lacre } from "../jornada.mjs";
+import { app, ano, C, pg, link, noMenu, artesDoVerso, capaDoAno, lido, construidas, jaViuARegra, semNome } from "./pecas.js";
 import * as telas from "./telas.js";
 import { FASES, ACOES_MESA, trilha, nomeDaCasa, derrubar, mesa, regrasDaMesa } from "./telas-mesa.js";
 import { acordarSom, tocar } from "./som.js";
@@ -15,7 +16,7 @@ import { lembrete, levar, vida, ACOES_GUARDA, codigoDoEndereco, marcarQueAndou, 
 import { CHAVE, CHAVE_JORNADA, CHAVE_SAIR, CHAVE_TEXTOS, CHAVE_FOTOS, CHAVE_RASCUNHOS, CHAVE_QUEBRADA, lerFotos, guardarFoto, ler, gravar, mudouPorFora, mudar, mudarPagina, mudarAno, guardarTexto, rascunhar, ir, inicio, voltar, entrarEm, anunciar, calar, erro } from "./nucleo.js";
 import { andarPeao, mostrarCasa, rolarDado, semMovimento, assentarPecas, cartaDaCasa, levantarMare, balancarPeao, centro } from "./animacao.js";
 import * as mesa3d from "./mesa.js";
-import { acenderAte, sinalAte } from "./tabuleiro.js";
+import { acenderAte } from "./tabuleiro.js";
 import { desenharCasa, construir } from "./casa.js";
 
 const raiz = document.getElementById("app");
@@ -31,7 +32,7 @@ const mostrada = { t: 0, casa: 0 };    // onde o peão da jornada foi visto pela
 
 const TELAS = {
   abertura: telas.abertura, casa: telas.casa, temporada: telas.temporada, regras: telas.regras, caderneta: telas.caderneta, envelope: telas.envelope, folha: telas.folha,
-  chao: telas.chao, nivel: telas.nivel, porta: telas.porta, ajustes: telas.ajustes, sobre: telas.sobre, "pacto-lido": telas.pactoLido,
+  chao: telas.chao, nivel: telas.nivel, porta: telas.porta, contato: telas.contato, ajustes: telas.ajustes, sobre: telas.sobre, "pacto-lido": telas.pactoLido,
   mesa, derrubar, "regras-da-mesa": regrasDaMesa, ligar, jornada, lembrete, levar, vida,
 };
 function chaveDaTela() {
@@ -212,7 +213,7 @@ function desenharTela() {
         await new Promise((ok) => { setTimeout(ok, 900); });
         const em3d = mesa3d.ligada(a.t) && document.documentElement.classList.contains("mesa-3d");
         if (vale() && !em3d) await mostrarCasa(raiz, de, para);
-        if (em3d) await mesa3d.andar(de, para, { vale, aoPisar: (casa) => { acenderAte(raiz, casa); sinalAte(raiz, a.t, casa); mesa3d.repintar(); tocar("passo"); } });
+        if (em3d) await mesa3d.andar(de, para, { vale, aoPisar: (casa) => { acenderAte(raiz, casa); mesa3d.repintar(); tocar("passo"); } });
         else await andarPeao(raiz, a.t, de, para, { vale, aoPisar: () => tocar("passo") });
         if (vale()) { naTela = null; desenhar(); }
       })();
@@ -235,7 +236,7 @@ function desenharTela() {
   acertarHistorico();
 }
 // só o tabuleiro em jogo: a ficha que entrou desde a última vez voa do toque do casal até o lugar dela
-const assentar = () => { caberTabuleiro(); if (!raiz.querySelector(".tras") && ["mesa", "jornada"].includes(app.vista)) assentarPecas(raiz, ano(), `${app.vista}/${ano()}`, app.toque); acertarMesa(); };
+const assentar = () => { caberTabuleiro(); if (!raiz.querySelector(".tras") && ["mesa", "jornada"].includes(app.vista)) assentarPecas(raiz, ano(), `${app.vista}/${ano()}`, app.toque, mesa3d.repintar); acertarMesa(); };
 // cada um escolhe de onde olha a mesa em 3D: de perto ou a mesa toda. Em um celular, vale a escolha de quem está na vez.
 const quemOlha = () => (app.vista === "jornada" ? app.jornada?.lado ?? 0 : app.tela.vezDe ?? pg()?.partida?.vez ?? 0);
 const acertarMesa = () => mesa3d.acertar(raiz, { t: ano(), quem: quemOlha() });
@@ -301,8 +302,8 @@ async function animarMesa({ de, para, dado, vez }, eu) {
   const onde = raiz.querySelector(".vez .quem p");
   const luzes = raiz.querySelectorAll(".bandeja .contadas i");
   const aoPisar = (casa, quantas) => { tocar("passo"); onde.textContent = nomeDaCasa(casa); luzes[quantas - 1]?.classList.add("cheio"); };
-  // na mesa em 3D o tabuleiro da página acompanha por baixo (o anel da casa, o sinal do ano), e a mesa copia dele
-  if (em3d) await mesa3d.andar(de, para, { vale, passo: mare ? 150 : 180, aoPisar: (casa, quantas) => { acenderAte(raiz, casa); sinalAte(raiz, ano(), casa); mesa3d.repintar(); aoPisar(casa, quantas); } });
+  // na mesa em 3D o tabuleiro da página acompanha por baixo (o anel da casa), e a mesa copia dele
+  if (em3d) await mesa3d.andar(de, para, { vale, passo: mare ? 150 : 180, aoPisar: (casa, quantas) => { acenderAte(raiz, casa); mesa3d.repintar(); aoPisar(casa, quantas); } });
   else await andarPeao(raiz, ano(), de, para, { vale, passo: mare ? 150 : 180, aoPisar });
   if (vale() && de !== para) await new Promise((ok) => { setTimeout(ok, para > m.CASAS ? 620 : 140); });
   // na mesa em 3D a carta sai do monte do naipe e vem até o casal; a carta do app aparece no lugar dela
@@ -372,19 +373,21 @@ function guardar() {
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-modal", "true");
   d.setAttribute("aria-label", "Celular guardado");
-  d.innerHTML = `<div class="barra"><span class="vao"></span>${noMenu("chao", "Chão seguro")}${noMenu("ajuda", "Ajuda")}</div><button type="button" class="volta-toque" data-a="destapar">${ano() === 1 ? `${trancaEmPe()}${letreiro("MARCA-LINHA")}` : capaDoAno(ano())}<span>Olhem um para o outro.<br>Toquem aqui para voltar.</span>${ano() === 1 ? trancaEmPe() : ""}</button>`;
+  d.innerHTML = `<div class="barra"><span class="vao"></span>${noMenu("chao", "Chão seguro")}${noMenu("ajuda", "Ajuda")}</div><button type="button" class="volta-toque" data-a="destapar">${capaDoAno(ano())}<span>Olhem um para o outro.<br>Toquem aqui para voltar.</span></button>`;
   raiz.querySelector(".tela").inert = true;
   raiz.append(d);
   d.querySelector(".volta-toque").focus();
 }
+const tirarTampa = () => raiz.querySelector(".guardado")?.remove();
 function destapar() {
-  raiz.querySelector(".guardado")?.remove();
+  tirarTampa();
   const coberta = raiz.querySelector(".tela");
   if (coberta) coberta.inert = false;
   raiz.querySelector("h1")?.focus({ preventScroll: true });
 }
 
 // ------------------------------------------------------------------ toques ---
+const qualLacre = () => (app.tela.jardim ? "jardim" : "envelope");
 const comChao = (faz) => { if (app.estado.chaoAceito) return faz(); ir("chao"); app.tela.depois = faz; };
 const naJornada = () => app.modo === "jornada" && app.jornada;
 // "Fechou?" e "Aconteceu?": na mesa responde o casal; na jornada, cada um no seu celular
@@ -403,8 +406,10 @@ const ACOES = {
   "assinar-fechar"() { delete app.tela.assinando; app.tela.traco = ""; },
   inicio() { inicio(); atualizarSeDer(); },
   voltar() { calar(); voltar(); if (app.vista === "abertura") atualizarSeDer(); },
-  chao() { if (app.vista !== "chao") ir("chao"); },
-  ajuda() { calar(); ir("porta"); },
+  // com o celular guardado, a ajuda tira a tampa: ela não pode ficar por baixo
+  chao() { tirarTampa(); if (app.vista !== "chao") ir("chao"); },
+  ajuda() { tirarTampa(); calar(); ir("porta"); },
+  contato() { calar(); ir("contato"); },
   sair() { calar(); inicio(); },
   ajustes() { ir("ajustes"); },
   sobre() { ir("sobre"); },
@@ -443,6 +448,8 @@ const ACOES = {
   "escolher-apagar"() { app.tela.escolherApagar = !app.tela.escolherApagar; app.tela.apagando = null; },
   "todas-as-linhas"() { app.tela.todas = true; },
   envelope() { ir("envelope"); },
+  // o Jardim do ano. Na primeira temporada ele é o próprio envelope.
+  jardim() { ir("envelope"); app.tela = { jardim: ano() > 1 }; },
   folha() { ir("folha"); },
   imprimir() { window.print(); },
   "tabuleiro-maior"() { app.tela.grande = !app.tela.grande; },
@@ -479,15 +486,16 @@ const ACOES = {
   asos() { app.tela.asos = !app.tela.asos; },
   async romper() {
     if (!app.tela.asos) return;
+    const qual = qualLacre();
     if (naJornada()) {
-      const e = app.jornada.anos[ano()].envelope;
-      if (!e.aberto) { const frase = await pedir({ a: "envelope-sim", t: ano() }); if (frase) return erro(frase); }
-      if (!app.jornada.anos[ano()].envelope.aberto) { app.tela.asos = false; return; }
-    } else mudarPagina(m.abrirEnvelope(pg(), { osDois: true, agora: Date.now() }));
-    if (naJornada() || pg().envelopeAberto) app.tela = { i: 0 };
+      const rompido = () => lacre(app.jornada.anos[ano()], qual).aberto;
+      if (!rompido()) { const frase = await pedir({ a: "envelope-sim", t: ano(), qual }); if (frase) return erro(frase); }
+      if (!rompido()) { app.tela.asos = false; return; }
+    } else mudarPagina(m.abrirEnvelope(pg(), { osDois: true, agora: Date.now(), qual }));
+    if (naJornada() || m.estaRompido(pg(), qual)) app.tela = { i: 0, jardim: app.tela.jardim };
   },
   "j-ant"() { calar(); app.tela.i = Math.max(0, app.tela.i - 1); },
-  "j-prox"() { calar(); app.tela.i = Math.min(C().envelope.cartas.length - 1, app.tela.i + 1); },
+  "j-prox"() { calar(); app.tela.i = Math.min(C()[qualLacre()].cartas.length - 1, app.tela.i + 1); },
   letra(v) { mudar(m.ajustar(app.estado, { letra: Number(v) })); },
   voz() { mudar(m.ajustar(app.estado, { voz: !app.estado.ajustes.voz })); calar(); },
   mesa3d() { mudar(m.ajustar(app.estado, { mesa3d: app.estado.ajustes.mesa3d === false })); },

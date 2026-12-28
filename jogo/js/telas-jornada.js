@@ -6,7 +6,7 @@ import { app, ano, C, esc, frase, icone, naipe, nomeNaipe, legenda, botao, link,
 import * as D from "./desenhos.js";
 import { tabuleiro, murosNoTabuleiro, pecasNoTabuleiro, pratosNoTabuleiro } from "./tabuleiro.js";
 import { papelDoAltar, folhasDoPacto, tituloDoPacto, assinaturas, seloDoPacto, AINDA_SEM_SELO, diaDeOrar, cartaDoLadrao, formDeFechar, maoDeFichas, mesaPosta, lugaresDaMesa, daMare, cadeiraPosta, formDoConvite, oAltarDaLugar, camposDasMemorias, TEXTO_MEMORIAS, outroDesenho, contaDaMare, formDaCadeira, bilhetesParaReler, textoDaEntrega, listaDeMuros } from "./telas-mesa.js";
-import { nomeDaTemporada } from "./telas.js";
+import { nomeDaTemporada, osCheios, convite, pilulaDeConversa, linkDeConversa } from "./telas.js";
 import { ir, entrarEm, mudarAno, anunciar, calar, erro, guardarTexto, guardarFoto, largarRascunho } from "./nucleo.js";
 import { textoQueChegou, ditosDaFase, chaveDe, comoFoi, perguntaDa, tracosDe, recolherRascunhos, NOME_FASE as FASES } from "./escritos.js";
 import { formDoBilhete, fotoDe, folhaDeAssinar, assentarFoto, RASCUNHO } from "./papel.js";
@@ -38,7 +38,7 @@ const verTabuleiro = () => link("ver-tabuleiro", "Tabuleiro");
 export function ligar() {
   const s = app.tela;
   const comeca = app.revisao ? ano() : 1;
-  const sobre = comeca === 1 ? "A jornada começa na primeira temporada. A seguinte abre na hora em que vocês passam." : `Revisão: a jornada vai começar na ${nomeDaTemporada(comeca)}.`;
+  const sobre = comeca === 1 ? "A jornada começa na primeira temporada. A seguinte abre quando vocês passam com os cinco canteiros cheios." : `Revisão: a jornada vai começar na ${nomeDaTemporada(comeca)}.`;
   const venceu = app.codigoVenceu ? '<p class="erro" role="status">O código venceu: ele vale por trinta minutos. Criem outro.</p>' : "";
   if (app.esperando && !s.daCamera) {
     return pagina(`<main class="meio"><h1 tabindex="-1">O código de vocês</h1>
@@ -60,7 +60,7 @@ export function ligar() {
   }
   return pagina(`<main class="meio"><h1 tabindex="-1">A jornada</h1>
       ${app.ligacaoSaiu ? `<p class="erro">Este celular saiu da jornada: a ligação passou para outro aparelho ou foi desfeita. O que foi escrito aqui continua neste celular.</p>${botao("levar", "Levar os textos para o outro aparelho", "", "contorno")}` : venceu}
-      <p class="serif">Cinquenta cartões, três fases em cada um. Os dois fazem, e cada um responde se o outro fez. Com quarenta cartões, a temporada passa e a casa cresce.</p>
+      <p class="serif">Cinquenta cartões, três fases em cada um. Os dois fazem, e cada um responde se o outro fez. A temporada passa, e a casa cresce, com quarenta cartões, os cinco canteiros cheios e o Pacto assinado.</p>
       <p>${sobre}</p>
       <h2>Dois celulares</h2>
       ${app.servidor ? `<p>Cada um no seu, juntos ou a distância.</p>${botao("ligar-dois", "Criar o código")}${botao("ligar-codigo", "Já tenho um código", "", "contorno")}`
@@ -95,12 +95,13 @@ const RECADOS = {
   "sem-ficha": (r) => `O cartão conta. A ficha de ${FICHA[m.CUSTO[r.naipe]]} já tinha sido usada, então ${nomeNaipe(r.naipe)} não ganhou lugar.`,
   // o cartão fecha com a frase do naipe: é o que fica daquela conversa
   contou: (r) => (r.naipe === "ESPELHO" ? C().espelho.fecho : `${naipe(r.naipe).fecho} ${plantou(r.naipe)}`),
-  refeito: () => "Cartão refeito. A conta não muda, e vocês ganharam mais uma conversa.",
+  refeito: (r) => (r.abriu ? `Cartão refeito. Agora está tudo cheio${!A().passou ? ": o caminho para o Pacto está aberto" : A().t < 6 ? `: a ${nomeDaTemporada(A().t + 1)} já pode abrir` : ""}.`
+    : r.onde ? `Cartão refeito. Entrou ${C().ficha.masculino ? "um" : "uma"} ${C().ficha.uma} em ${nomeNaipe(r.onde)}.` : "Cartão refeito. A conta não muda, e vocês ganharam mais uma conversa."),
   "oracao-depois": () => "Ninguém assumiu desta vez. Eles ficam abertos, e a oração volta quando aparecer outro Ladrão.",
   "oracao-diferentes": () => "Vocês disseram “é dos dois” para Ladrões diferentes. Conversem e escolham o mesmo.",
-  "envelope-outro-dia": () => "A carta do envelope fica para outro dia. Ela espera sem prazo.",
+  "envelope-outro-dia": () => "A carta fica para outro dia. Ela espera sem prazo.",
 };
-const linhaDe = (r) => (r && RECADOS[r.tipo] ? RECADOS[r.tipo](r) : "");
+export const linhaDe = (r) => (r && RECADOS[r.tipo] ? RECADOS[r.tipo](r) : "");
 // Com outro cartão aberto, o aviso do anterior sobe para o alto e diz de onde é: embaixo dos botões ele parece resposta do cartão novo.
 const notaVelha = () => { const x = A().nota?.velha ? linhaDe(A().nota) : ""; return x ? `<p class="nota centro recado do-anterior" role="status">Do cartão anterior: ${esc(x)}</p>` : ""; };
 const aNota = (classe = "nota centro recado") => { const x = linhaDe(A().nota); return x ? `<p class="${classe}" role="status">${esc(x)}</p>` : ""; };
@@ -116,8 +117,9 @@ function guardadosNaTela(a) {
 // Temporada que passou não fecha: o que sobrou continua aberto, e qualquer cartão pode ser refeito sem mexer na conta.
 function refazerNaTela(a) {
   const l = m.NAIPES_DO_ANO[a.t].filter((n) => j.paraRefazer(a, n));
-  if (!a.passou || a.aberto || a.pergunta || !l.length) return "";
-  return `<h2>Refazer um cartão</h2><p class="nota">A conta não muda. Vem um cartão deste naipe que vocês já fizeram.</p><ul class="muros">${l.map((n) => { const quis = Object.keys(a.quer).some((id) => j.naipeDe(id) === n && a.quer[id][eu()] && a.cartoes[id].s === "contado");
+  if (!(a.passou || j.faltaEncher(a)) || a.aberto || a.pergunta || !l.length) return "";
+  const porEncher = m.canteirosQueFaltam(a.t, a.fichas);
+  return `<h2>Refazer um cartão</h2><p class="nota">${porEncher.length ? `Falta encher ${lista(porEncher.map((n) => `${nomeNaipe(n)} (${a.fichas[n]} de ${m.ABRE_ENVELOPE[a.t]})`))}. Cada cartão refeito põe ${C().ficha.masculino ? "um" : "uma"} ${C().ficha.uma} onde falta, e a conta não muda.` : "A conta não muda. Vem um cartão deste naipe que vocês já fizeram."}</p><ul class="muros">${l.map((n) => { const quis = Object.keys(a.quer).some((id) => j.naipeDe(id) === n && a.quer[id][eu()] && a.cartoes[id].s === "contado");
     return `<li><button type="button" class="muro n-${n}" data-a="refazer" data-v="${n}" ${quis ? "disabled" : ""}><strong>${nomeNaipe(n)}</strong><em>${quis ? `O seu toque está guardado. Abre se ${ela()} também tocar.` : legenda(n)}</em></button></li>`; }).join("")}</ul>`;
 }
 // trocar de aparelho sem perder a jornada: o código vale para um lado só, e o celular antigo desse lado sai
@@ -136,15 +138,16 @@ export function oTabuleiro({ casa = null } = {}) {
   const naPorta = a.portas < 5 ? j.contadosNaEtapa(a, a.portas) : 0;
   const faltam = Math.max(0, j.NA_ETAPA - naPorta);
   const temSituacao = a.preparo.length || a.pergunta || a.aberto || trava === "muro";
-  const altar = a.altarAberto && a.altar < 4;
+  const encher = j.faltaEncher(a);
+  const altar = a.altarAberto && a.altar < 4 && !encher;
   const espera = trava === "espera";
   const antiga = t !== J().t;
   const parar = a.nota && ["contou", "refeito"].includes(a.nota.tipo) ? botao("casa", "Parar por hoje", "", "contorno") : "";
   const principal = temSituacao ? botao("a-jornada", a.aberto ? "Voltar ao cartão" : "Continuar")
     : a.passou ? `${antiga ? botao("a-de-agora", `Voltar à ${nomeDaTemporada(J().t)}`) : botao("a-passou", "Ver o que vocês construíram")}${trava === "" ? botao("abrir", "Abrir mais um cartão", "", "contorno") : ""}${parar}`
-      : `${trava === "" ? botao("abrir", "Abrir o próximo cartão") : ""}${altar ? `${botao("abrir-altar", "Ir ao Altar", "", trava === "" ? "contorno" : "")}<p class="nota centro">Para o Altar, separem um papel de vocês e uma caneta.</p>` : ""}${parar}`;
+      : `${trava === "" ? botao("abrir", "Abrir o próximo cartão") : ""}${encher ? `<p class="centro">O Pacto aparece quando ${osCheios(t)}. ${trava === "" ? "Continuem com os cartões, ou refaçam um, logo abaixo." : "Refaçam um cartão, logo abaixo, para encher o que falta."}</p>` : ""}${altar ? `${botao("abrir-altar", a.altar === 3 ? "Ir ao Pacto" : "Ir ao Altar", "", trava === "" ? "contorno" : "")}${a.altar === 3 ? `<p class="nota centro">Para o Pacto, separem um papel de vocês e uma caneta.</p>` : ""}` : ""}${parar}`;
   const porta = a.passou ? "Esta temporada passou, e os cartões continuam abertos" : a.portas < 4 ? `${faltam === 1 ? "Falta 1 cartão" : `Faltam ${faltam} cartões`} para a ${ORDINAL[a.portas]} porta`
-    : a.portas === 4 ? (altar ? "O Altar está aberto" : "Última etapa, antes do Altar") : "As cinco portas estão abertas";
+    : a.portas === 4 ? (encher ? "Falta encher para o Pacto" : altar ? "O Altar está aberto" : "Última etapa, antes do Altar") : "As cinco portas estão abertas";
   return tela(`
     <main class="meio mesa jornada ${app.tela.grande ? "grande" : ""}">
       ${comQuem()}
@@ -152,12 +155,12 @@ export function oTabuleiro({ casa = null } = {}) {
         <p class="conta"><strong>${a.contados}</strong> <span>${a.contados > j.META ? `cartões, bastavam ${j.META}` : `de ${j.META} cartões`}</span></p></div>
       ${t > 1 ? `<button type="button" class="linha-do-ano" data-a="do-ano"><strong>${d.regra}</strong><span>${resumo(a)}</span></button>${verMaior()}` : ""}
       ${tabuleiro(t, { casa: casa ?? casaDaJornada(a), fichas: a.fichas, extra: extra(a) })}
-      <div class="pe">${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(eu()) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}${espera ? `<p class="centro">Os cartões desta etapa acabaram. Reabram ${faltam === 1 || a.portas === 4 ? "um guardado" : `${faltam} guardados`}, na versão leve, para seguir.</p>` : ""}${principal}</div>
+      <div class="pe">${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(eu()) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}${a.nota && !a.nota.velha && ["passo", "outro-dia", "envelope-outro-dia"].includes(a.nota.tipo) ? pilulaDeConversa() : ""}${espera ? `<p class="centro">Os cartões desta etapa acabaram. Reabram ${faltam === 1 || a.portas === 4 ? "um guardado" : `${faltam} guardados`}, na versão leve, para seguir.</p>` : ""}${principal}</div>
       <section class="depois">
         ${guardadosNaTela(a)}
         ${refazerNaTela(a)}
         <h2>Desta temporada</h2>
-        <nav class="atalhos" aria-label="Desta temporada">${link("caderneta", "Caderneta")}${link("envelope", "Envelope")}${link("regras", "Regras")}${t === 6 && !a.ano.entregue ? link("novo-bilhete", "Bilhete") : ""}</nav>
+        <nav class="atalhos" aria-label="Desta temporada">${link("caderneta", "Caderneta")}${link("envelope", "Envelope")}${t > 1 ? link("jardim", "Jardim") : ""}${link("regras", "Regras")}${t === 6 && !a.ano.entregue ? link("novo-bilhete", "Bilhete") : ""}</nav>
         <h2>A jornada</h2>
         ${daLigacao({ pausar: true })}
         ${app.revisao && (local() || app.revisaoServidor) ? `<h2>Modo de revisão</h2><p class="nota">Um casal inventado cumpre os cartões, só para ver a temporada andar.</p><div class="par">${botao("adiantar", "Adiantar 8", 'data-v="8"', "contorno")}${botao("adiantar", "Até o fim", 'data-v="50"', "contorno")}</div>` : ""}
@@ -219,11 +222,11 @@ function cartao() {
       <div class="acoes">
         ${A().nota?.velha ? "" : aNota()}
         ${!c.leve && doCartao.notas?.[c.f + 1] ? `<p class="nota centro cuidado">${esc(doCartao.notas[c.f + 1])}</p>` : ""}
-        ${doCartao.pesado?.includes(c.f + 1) && !c.leve ? `<p class="nota centro">Esta fase é funda. Se não for a hora, passem: não custa nada.</p>` : ""}
+        ${doCartao.pesado?.includes(c.f + 1) && !c.leve ? `<p class="nota centro">Esta fase é funda. Se não for a hora, passem: não custa nada.</p><div class="extras">${linkDeConversa()}</div>` : ""}
         ${a.t === 5 && n === "TEMPESTADE" ? `<p class="nota centro">Depois deste cartão vem a Maré.</p>` : ""}
         ${acoes}
         ${segredo ? "" : textos(a, id, c.f)}
-        ${app.tela.confirmaPasso ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Passar este cartão? Ninguém precisa explicar.</p>${botao("passo", "Passo")}${botao("passo-nao", "Ficar no cartão", "", "contorno")}</div>` : ""}
+        ${app.tela.confirmaPasso ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Passar este cartão? Ninguém precisa explicar.</p>${botao("passo", "Passo")}${botao("passo-nao", "Ficar no cartão", "", "contorno")}</div>${convite()}` : ""}
         <div class="extras">${segredo || app.tela.confirmaPasso ? "" : link("quero-passar", "Passo")}${segredo || escrevendo() ? "" : link("escrever", app.textos[chaveDe(L, `carta/${a.t}/${id}/${c.f}`)] ? "Editar" : "Escrever")}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o celular")}${letraMaior()}${verTabuleiro()}</div>
       </div>
     </main>`, { classe: app.tela.entra ? "entra" : "" });
@@ -270,7 +273,7 @@ function altar(a) {
   if (passo < 3) {
     // a cadeira vazia: os bilhetes ficam à vista na hora de ler
     const osBilhetes = a.t === 6 && passo === 2 && a.ano.bilhetes.length ? `<div class="papel-claro"><h2>Os bilhetes da cadeira</h2>${listaDeBilhetes(a)}</div>` : "";
-    return tela(`${comQuem()}<main class="altar">${papelDoAltar(c, passo, { leitor: eu() })}${osBilhetes}
+    return tela(`${comQuem()}<main class="altar">${papelDoAltar(c, passo, { leitor: eu(), pacto: !m.canteirosQueFaltam(a.t, a.fichas).length })}${osBilhetes}
       <div class="pe">${sim ? espera() : botao("altar", "Cumprimos")}
         <div class="extras no-chao">${sim ? "" : `<p class="nota centro">O Altar é dos dois juntos, em casa ou por chamada. Se um não está pronto, ele espera, sem data.</p>`}${link("guardar", "Guardar o celular")}${letraMaior()}${verTabuleiro()}</div></div></main>`, { escura: true });
   }
@@ -436,6 +439,7 @@ const bilhetes = (a) => `${bilhetesParaReler(a.ano.bilhetes.map((b) => ({ ...b, 
 const novoBilhete = () => tela(`${comQuem()}<main class="meio">${cadeiraPosta(A().ano.bilhetes.length)}<h1 tabindex="-1">Um bilhete</h1><p class="serif">Uma frase para quem vai sentar na cadeira.</p>${formDoBilhete(campo("bilhete", "O bilhete", { linhas: 4, max: 240 }))}${recadoDeErro()}
   <div class="pe">${botao("bilhete", "Pôr na cadeira")}${botao("a-jornada", "Voltar", "", "contorno")}</div></main>`);
 
+const qualLacre = () => (app.tela.jardim ? "jardim" : "envelope");
 // ---------------------------------------------------------- passou de ano ----
 function passou() {
   const a = A();
@@ -450,9 +454,10 @@ function passou() {
   }
   if (a.t === 6 && !a.ano.entregue) return tela(`${comQuem()}<main class="meio"><h1 tabindex="-1">O último ato</h1><p class="serif">${textoDaEntrega}</p>${botao("folha", "Ver a folha para imprimir", "", "contorno")}<div class="pe">${botao("entregue", "Entregamos")}</div></main>`, { escura: true });
   const ultima = a.t === 6;
+  const porEncher = m.canteirosQueFaltam(a.t, a.fichas);
   return tela(`${textoQueChegou()}<main class="da-casa">${casaCheia({ titulo: ultima ? "A casa está pronta" : "A casa cresceu", nova: a.t, legenda: `A casa ganhou ${d.parte}`,
     texto: `O Pacto está assinado e a quinta porta se abriu.<em>A casa ganhou ${d.parte}.${ultima ? ` Ela fica para ${esc(guardado("cadeira") || "quem Deus mandar")}.` : ""}</em>`,
-    botoes: `<p class="nota centro">${a.contados > j.META ? contagem(a.contados, j.META) : `${a.contados} cartões cumpridos.`} ${ultima ? "Os cartões continuam abertos para refazer." : "Esta temporada não fecha: os cartões que sobraram continuam abertos, na página dela."}</p>${ultima ? botao("casa", "Ver a nossa casa") : botao("seguinte", `Abrir a ${nomeDaTemporada(a.t + 1)}`)}<div class="extras">${link("envelope", `Ver ${nomeDoEnvelope()}`)}${link("ver-tabuleiro", "Ver o tabuleiro")}${ultima ? outroDesenho() : ""}</div>` })}</main>`, { cabeca: "" });
+    botoes: `<p class="nota centro">${a.contados > j.META ? contagem(a.contados, j.META) : `${a.contados} cartões cumpridos.`} ${ultima ? "Os cartões continuam abertos para refazer." : "Esta temporada não fecha: os cartões que sobraram continuam abertos, na página dela."}</p>${ultima ? botao("casa", "Ver a nossa casa") : porEncher.length ? `<p class="centro">A ${nomeDaTemporada(a.t + 1)} abre quando ${osCheios(a.t)}. Falta encher ${lista(porEncher.map((n) => `${nomeNaipe(n)} (${a.fichas[n]} de ${m.ABRE_ENVELOPE[a.t]})`))}.</p>${botao("ver-tabuleiro", "Encher o que falta")}` : botao("seguinte", `Abrir a ${nomeDaTemporada(a.t + 1)}`)}<div class="extras">${link("envelope", `Ver ${nomeDoEnvelope()}`)}${a.t > 1 ? link("jardim", "Ver o Jardim") : ""}${link("ver-tabuleiro", "Ver o tabuleiro")}${ultima ? outroDesenho() : ""}</div>` })}</main>`, { cabeca: "" });
 }
 // Contou o cartão? Antes do próximo, cada um escreve a sua linha na Caderneta, no próprio celular.
 const devoLinha = () => app.textos[`devolinha/${eu()}/${A().t}`] ?? "";
@@ -733,9 +738,9 @@ export const ACOES_JORNADA = {
   entregue: () => pede({ a: "entregue" }),
   async seguinte() { if (await pede({ a: "temporada-seguinte" })) { app.vendo = 0; mudarAno(J().t); } },
 
-  "envelope-adiar": () => pede({ a: "envelope-adiar" }, { fica: true }),
-  "env-fizemos": () => pede({ a: "envelope-voto", carta: app.tela.i + 1, fizemos: true }, { fica: true }),
-  "env-hoje-nao": () => pede({ a: "envelope-voto", carta: app.tela.i + 1, fizemos: false }, { fica: true }),
+  "envelope-adiar": () => pede({ a: "envelope-adiar", qual: qualLacre() }, { fica: true }),
+  "env-fizemos": () => pede({ a: "envelope-voto", qual: qualLacre(), carta: app.tela.i + 1, fizemos: true }, { fica: true }),
+  "env-hoje-nao": () => pede({ a: "envelope-voto", qual: qualLacre(), carta: app.tela.i + 1, fizemos: false }, { fica: true }),
 };
 const DA_MESA = /^(mesa\/|so[01]\/|dono$|visto\/regra\/\d\/mesa|lembrete$|andou$|lembrou$|vida$|desenho\/)/;   // o que não é da jornada fica
 const chaveDoCartao = () => chaveDe(eu(), `carta/${A().t}/${A().aberto}/${A().cartoes[A().aberto].f}`);

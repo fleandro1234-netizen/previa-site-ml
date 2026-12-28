@@ -36,13 +36,13 @@ export const legenda = (id, t) => naipe(id, t).legenda;
 export const botao = (acao, rotulo, extra = "", classe = "") => `<button type="button" class="botao ${classe}" data-a="${acao}" ${extra}>${rotulo}</button>`;
 export const link = (acao, rotulo, extra = "") => `<button type="button" class="texto" data-a="${acao}" ${extra}>${rotulo}</button>`;
 // letreiro com a letra da arte impressa: o desenho para os olhos, o texto para o leitor de tela
-const PROPORCAO = { MARCA: [514, 197], "MARCA-LINHA": [880, 97], ALTAR: [410, 75], PACTO: [556, 75], JARDIM: [608, 187] };
+const PROPORCAO = { ALTAR: [410, 75], PACTO: [556, 75], JARDIM: [608, 187] };
 export const letreiro = (id, texto = "") => `${texto ? `<span class="so-leitor">${texto}</span>` : ""}<svg class="letreiro l-${id}" viewBox="0 0 ${PROPORCAO[id].join(" ")}" aria-hidden="true" focusable="false"><use href="#l-${id}"/></svg>`;
 export const filete = () => `<div class="filete" aria-hidden="true">${icone("ALTAR")}</div>`;
-export const medalha = (id, t) => `<span class="medalha">${icone(naipe(id, t).icone)}</span>`;
+// a figura da casa, a mesma do tabuleiro. O cartão selado usa as mãos dadas, como já usava o desenho.
+export const fotoDaCasa = (id, t = ano()) => `<img class="foto" src="img/casas/${id === "SELADO" ? "1-TOQUE" : `${t}-${id}`}.webp" width="224" height="224" alt="">`;
+export const medalha = (id, t) => `<span class="medalha">${fotoDaCasa(id, t)}</span>`;
 export const bola = (n) => `<span class="bola" aria-hidden="true">${n}</span>`;
-// a trança em pé, do verso das cartas e do tabuleiro
-export const trancaEmPe = () => `<svg class="tranca-em-pe" viewBox="0 0 28 240" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="translate(28 0) rotate(90)"><use href="#tranca" width="240" height="28"/></g></svg>`;
 // a face do dado montável
 const PINOS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
 export const faceDado = (n) => `<svg class="face" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="37" height="37" rx="7"/>${PINOS[n].map(([x, y]) => `<circle cx="${20 + x * 10}" cy="${20 + y * 10}" r="4"/>`).join("")}</svg>`;
@@ -63,23 +63,17 @@ export const casaCheia = ({ titulo, texto, legenda, nova = 0, botoes = "", menor
       <h1 tabindex="-1">${titulo}</h1>
       <div class="pe"><p class="serif centro">${texto}</p>${botoes}</div>
     </section>`;
-// na primeira, a faixa do alto é a trança da arte; nas outras, a textura do tabuleiro entra pelo estilo
-// doze voltas da trança: mais larga que qualquer tela, ela aparece inteira na altura e só sobra dos lados
-const TRANCA = `<svg class="tranca" viewBox="0 0 2880 28" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${Array.from({ length: 12 }, (_, i) => `<use href="#tranca" x="${i * 240}" width="240" height="28"/>`).join("")}</svg>`;
 export function pagina(conteudo, { escura = false, cabeca = barra(), classe = "", t = 0 } = {}) {
-  if (t === 1 && !escura) cabeca = cabeca.replace("</header>", `${TRANCA}</header>`);
   return `<div class="tela ${t ? `t${t}` : ""} ${escura ? "escura" : ""} ${classe}">${cabeca}${conteudo}</div>`;
 }
 export function faixa(tipo, titulo, sub) {
   return `<div class="faixa">${medalha(tipo)}<div><h1 tabindex="-1">${titulo}</h1><p>${sub}</p></div></div>`;
 }
 // O verso da carta, que vira na chegada: cada temporada tem a própria capa, com o nome do jogo.
-// A primeira é a que foi para a gráfica: moldura dourada, trança e o casal. As outras saem da arte dos tabuleiros (ferramentas/gerar_versos.py).
-export const artesDoVerso = (t) => (t === 1 ? ["img/casal-ouro.png"] : [`img/versos/f${t}.webp`, `img/versos/v${t}.webp`]);
-export const capaDoAno = (t) => `<img class="capa-ano" src="${artesDoVerso(t)[1]}" width="896" height="1400" alt="">`;
-export const versoDaCarta = (t = ano()) => `<div class="verso-carta verso-t${t}" aria-hidden="true">${t === 1
-  ? `${trancaEmPe()}${letreiro("MARCA-LINHA")}${filete()}<span class="ref-verso">${esc(C(t).versiculo.referencia)}</span>${trancaEmPe()}<img src="img/casal-ouro.png" width="360" height="243" alt="">`
-  : `<img class="fundo" src="${artesDoVerso(t)[0]}" width="640" height="1000" alt="">${capaDoAno(t)}`}</div>`;
+// São as seis capas aprovadas (27/12/2026), inteiras; onde a carta é mais larga que a capa, a foto dela enche os lados.
+export const artesDoVerso = (t) => [`img/versos/f${t}.webp`, `img/tabuleiros/t${t}-verso.webp`];
+export const capaDoAno = (t) => `<img class="capa-ano" src="${artesDoVerso(t)[1]}" width="1098" height="1860" alt="">`;
+export const versoDaCarta = (t = ano()) => `<div class="verso-carta verso-t${t}" aria-hidden="true"><img class="fundo" src="${artesDoVerso(t)[0]}" width="640" height="743" alt="">${capaDoAno(t)}</div>`;
 
 // a citação numa linha e a referência em outra
 export function epigrafe(texto) {

@@ -2,7 +2,7 @@
 // O estado NUNCA guarda texto escrito pelo casal: só número, data, hora e código de cartão. Texto mora no aparelho.
 // `lado` é 0 (ele) ou 1 (ela). Tudo entra por agir(J, lado, pedido, {agora, rng}) e sai por vista(J, lado), que tira o que é secreto.
 // A regra escrita está em REGRAS-DA-SAGA.md, seções 1.5 e 1.6 e "Nos dois celulares" de cada temporada.
-import { NAIPES_DO_ANO, TEMPORADAS, ABRE_ENVELOPE, MUROS, LADROES, CUSTO, LUGARES, MEMORIAS, BILHETES, ESPELHOS_FUNDOS, dataValida, embaralhar, sortearDado, mare } from "./motor.mjs";
+import { NAIPES_DO_ANO, TEMPORADAS, ABRE_ENVELOPE, canteirosQueFaltam, MUROS, LADROES, CUSTO, LUGARES, MEMORIAS, BILHETES, ESPELHOS_FUNDOS, dataValida, embaralhar, sortearDado, mare } from "./motor.mjs";
 
 export const PORTAS = [6, 12, 18, 24, 30];
 export const META = 40;
@@ -65,6 +65,7 @@ const DO_ANO = {
 };
 const PREPARO = { 2: ["muros", "sol"], 3: ["aviso"], 5: ["memorias"], 6: ["cadeira"] };
 
+const novoEnvelope = () => ({ sim: [false, false], em: [0, 0], aberto: false, feitos: {}, voto: {} });
 export function novaTemporada(t, { agora = 0, rng = Math.random, anteriores = [] } = {}) {
   const etapas = sortearEtapas(t, rng);
   const cartoes = {};
@@ -78,7 +79,7 @@ export function novaTemporada(t, { agora = 0, rng = Math.random, anteriores = []
     aberto: null, voto: null, contados: 0, abertos: 0, portas: 0, casa: 1, altar: 0,
     fichas: Object.fromEntries(NAIPES_DO_ANO[t].map((n) => [n, 0])),
     preparo: [...(anteriores.length ? ["retorno"] : []), ...(PREPARO[t] ?? [])], retorno: anteriores,
-    pergunta: null, quer: {}, envelope: { sim: [false, false], em: [0, 0], aberto: false, feitos: {}, voto: {} },
+    pergunta: null, quer: {}, envelope: novoEnvelope(), jardim: novoEnvelope(),
     recados: [[], []], notas: [null, null], falas: 0,        // o que cada um ainda não leu: um não fecha o aviso do outro
     pacto: { sim: [false, false], data: null }, passou: null, ano: DO_ANO[t](rng),
   };
@@ -99,21 +100,25 @@ export function proximo(a) {
   for (let e = 0; e <= Math.min(a.portas, 4); e += 1) if (a.filas[e].length) return a.filas[e][0];
   return null;
 }
+// As três cartas do Altar feitas, e o Pacto à espera dos cinco canteiros cheios. Refazer um cartão enche o que falta.
+export const faltaEncher = (a) => !a.passou && a.altar === 3 && canteirosQueFaltam(a.t, a.fichas).length > 0;
 // O que está impedindo de abrir o cartão seguinte. "" quer dizer: pode abrir.
 export function trava(a) {
   if (a.preparo.length) return "preparo";
   if (a.pergunta) return a.pergunta.tipo;
   if (a.aberto) return "aberto";
   if (muroEmPe(a)) return "muro";
-  if (!proximo(a)) return a.portas >= 5 ? "acabou" : altarAberto(a) ? "so-altar" : "espera";
+  if (!proximo(a)) return a.portas >= 5 ? "acabou" : faltaEncher(a) ? "encher" : altarAberto(a) ? "so-altar" : "espera";
   return "";
 }
 // Cartões guardados. Os de TOQUE não entram: só reabrem se os dois os procurarem.
 export const guardados = (a, { secretos = false } = {}) => Object.keys(a.cartoes).filter((id) => a.cartoes[id].s === "guardado" && secreto(a.t, id) === secretos);
 export const guardadosDaPorta = (a) => guardados(a).filter((id) => etapaDe(a, id) === a.portas);
+// Da segunda temporada em diante há dois lacres, o do ano e o do Jardim: a mesma regra, e cada um com o seu sim e os seus votos.
+export const lacre = (a, qual) => (qual === "jardim" && a.t > 1 ? a.jardim : a.envelope);
 // Vale também depois de aberto: noite de Vigília, muro em pé, Ladrão aberto e tempestade funda seguram o envelope todas as vezes.
-export function travaDoEnvelope(a, agora) {
-  if (!NAIPES_DO_ANO[a.t].some((n) => a.fichas[n] >= ABRE_ENVELOPE[a.t])) return "fichas";
+export function travaDoEnvelope(a, agora, qual) {
+  if (!lacre(a, qual).aberto && canteirosQueFaltam(a.t, a.fichas).length) return "fichas";
   if (a.t === 2 && a.ano.vigilia) return "vigilia";
   if (muroEmPe(a)) return "muro";
   if (a.t === 3 && a.ano.abertos.length) return "ladrao";
@@ -213,14 +218,22 @@ function guardarOuLevar(a, ctx, tipo = "passo") {
   a.voto = null;
   diz(ctx, tipo === "passo" ? { tipo, para: c.s } : { tipo });
 }
-// cartão refeito depois do Pacto: volta para os cumpridos, e a conta da temporada não muda
+// cartão refeito: volta para os cumpridos, e a conta da temporada não muda
 function voltarAosCumpridos(c) { c.s = "contado"; c.f = 3; c.vezes = (c.vezes ?? 0) + 1; delete c.refaz; }
 function fecharFase(a, ctx) {
   const c = a.cartoes[a.aberto];
   c.f += 1;
   if (a.t === 5 && naipeDe(a.aberto) === "TEMPESTADE" && c.f === 3 && !c.leve) a.ano.tempestade3 = ctx.agora;
   if (c.f < 3) a.voto = novoVoto();
-  else if (c.refaz) { diz(ctx, { tipo: "refeito", naipe: naipeDe(a.aberto) }); voltarAosCumpridos(c); a.aberto = null; a.voto = null; }
+  else if (c.refaz) {
+    // o cartão refeito não mexe na conta, mas põe a ficha que falta: no canteiro dele ou, se já encheu, no primeiro por encher.
+    // Assim ninguém fica preso, nem precisa insistir num assunto que um dos dois não quer.
+    const faltam = canteirosQueFaltam(a.t, a.fichas);
+    const naipe = naipeDe(a.aberto);
+    const onde = faltam.includes(naipe) ? naipe : faltam[0] ?? null;
+    if (onde) plantar(a, onde);
+    diz(ctx, { tipo: "refeito", naipe, ...(onde ? { onde, abriu: faltam.length === 1 && a.fichas[onde] >= ABRE_ENVELOPE[a.t] } : {}) });
+    voltarAosCumpridos(c); a.aberto = null; a.voto = null; }
   else contar(a, ctx);
 }
 const passouDeAno = (a, agora) => {
@@ -248,7 +261,7 @@ export function relogio(a, { agora, rng = Math.random, fuso = 180 }) {
   if (a.pergunta?.tipo === "muro-espelho" && agora - a.pergunta.em >= PRAZO) { a.pergunta = null; mudou = true; }
   // a oração também não prende ninguém: em sete dias ela fica para o próximo Ladrão, e os abertos continuam abertos
   if (a.pergunta?.tipo === "oracao" && agora - a.pergunta.em >= PRAZO) { a.pergunta = null; diz(ctx, { tipo: "oracao-depois" }); mudou = true; }
-  for (const l of [0, 1]) if (!a.envelope.aberto && a.envelope.sim[l] && agora - a.envelope.em[l] >= SIM_VALE) { a.envelope.sim[l] = false; mudou = true; }
+  for (const e of [a.envelope, a.jardim]) for (const l of [0, 1]) if (!e.aberto && e.sim[l] && agora - e.em[l] >= SIM_VALE) { e.sim[l] = false; mudou = true; }
   if (a.t === 2 && a.ano.muros.length) {
     const velhos = a.ano.muros.filter((m) => agora - m.em >= PRAZO);
     if (velhos.length) {
@@ -326,7 +339,7 @@ const PEDIDOS = {
     return true;
   },
   "abrir-altar"(a) {
-    if (!altarAberto(a) || a.altar >= 4 || !["", "so-altar"].includes(trava(a))) return false;
+    if (!altarAberto(a) || a.altar >= 4 || faltaEncher(a) || !["", "so-altar"].includes(trava(a))) return false;
     abrirCartao(a, `ALTAR-${dois(a.altar + 1)}`);
     return true;
   },
@@ -404,9 +417,9 @@ const PEDIDOS = {
     if (osDoisQuerem(a, lado, p.id)) abrirCartao(a, p.id);
     return true;
   },
-  // temporada passada não fecha: os cartões cumpridos se refazem, do mais antigo para o mais novo, sem mexer na conta
+  // temporada passada não fecha, e quem espera o Pacto também pode refazer: os cartões cumpridos se refazem, do mais antigo para o mais novo, sem mexer na conta
   refazer(a, lado, p) {
-    const id = a.passou && livre(a) && NAIPES_DO_ANO[a.t].includes(p.naipe) ? paraRefazer(a, p.naipe) : null;
+    const id = (a.passou || faltaEncher(a)) && livre(a) && NAIPES_DO_ANO[a.t].includes(p.naipe) ? paraRefazer(a, p.naipe) : null;
     if (!id || a.quer[id]?.[lado]) return false;
     if (!osDoisQuerem(a, lado, id)) return true;
     Object.assign(a.cartoes[id], { f: 0, leve: false, refaz: true });
@@ -588,21 +601,23 @@ const PEDIDOS = {
 
   // ---- envelope: os dois querem; depois, cada carta com voto secreto, sem prazo e sem contar
   "envelope-sim"(a, lado, p, { agora }) {
-    if (a.envelope.aberto || travaDoEnvelope(a, agora) || a.envelope.sim[lado]) return false;
-    a.envelope.sim[lado] = true;
-    a.envelope.em[lado] = agora;
-    if (a.envelope.sim.every(Boolean)) a.envelope.aberto = true;
+    const e = lacre(a, p.qual);
+    if (e.aberto || travaDoEnvelope(a, agora, p.qual) || e.sim[lado]) return false;
+    e.sim[lado] = true;
+    e.em[lado] = agora;
+    if (e.sim.every(Boolean)) e.aberto = true;
     return true;
   },
   // cada um tira só o próprio sim, e a resposta é a mesma quer o outro tenha dito sim ou não
-  "envelope-adiar"(a, lado) {
-    if (a.envelope.aberto || !a.envelope.sim[lado]) return false;
-    a.envelope.sim[lado] = false;
+  "envelope-adiar"(a, lado, p) {
+    const e = lacre(a, p.qual);
+    if (e.aberto || !e.sim[lado]) return false;
+    e.sim[lado] = false;
     return true;
   },
   "envelope-voto"(a, lado, p, ctx) {
-    const e = a.envelope;
-    if (!e.aberto || travaDoEnvelope(a, ctx.agora) || !Number.isInteger(p.carta) || p.carta < 1 || p.carta > 10 || typeof p.fizemos !== "boolean" || e.feitos[p.carta]) return false;
+    const e = lacre(a, p.qual);
+    if (!e.aberto || travaDoEnvelope(a, ctx.agora, p.qual) || !Number.isInteger(p.carta) || p.carta < 1 || p.carta > 10 || typeof p.fizemos !== "boolean" || e.feitos[p.carta]) return false;
     const v = e.voto[p.carta] ?? [null, null];
     if (v[lado] !== null) return false;
     v[lado] = p.fizemos;
@@ -619,7 +634,7 @@ const PEDIDOS = {
 const GERAIS = {
   "temporada-seguinte"(J, lado, p, { agora, rng, lancadas = 6 }) {
     const a = J.anos[J.t];
-    if (!a.passou || J.t >= Math.min(6, lancadas) || J.anos[J.t + 1]) return false;
+    if (!a.passou || canteirosQueFaltam(a.t, a.fichas).length || J.t >= Math.min(6, lancadas) || J.anos[J.t + 1]) return false;
     J.t += 1;
     J.anos[J.t] = novaTemporada(J.t, { agora, rng, anteriores: Object.keys(J.anos).map(Number).filter((x) => J.anos[x].passou) });
     return true;
@@ -674,8 +689,10 @@ export function esquecerSegredos(J, lado) {
   const n = copia(J);
   for (const a of Object.values(n.anos)) {
     if (a.aberto && secreto(a.t, a.aberto)) { a.voto.v[lado] = null; a.voto.em[lado] = 0; }
-    if (!a.envelope.aberto) { a.envelope.sim[lado] = false; a.envelope.em[lado] = 0; }
-    for (const [k, v] of Object.entries(a.envelope.voto)) { v[lado] = null; if (v[1 - lado] === null) delete a.envelope.voto[k]; }
+    for (const e of [a.envelope, a.jardim]) {
+      if (!e.aberto) { e.sim[lado] = false; e.em[lado] = 0; }
+      for (const [k, v] of Object.entries(e.voto)) { v[lado] = null; if (v[1 - lado] === null) delete e.voto[k]; }
+    }
     for (const [k, q] of Object.entries(a.quer)) { q[lado] = false; if (!q[1 - lado]) delete a.quer[k]; }
     const q = a.pergunta;
     if (q?.tipo === "ferida") q.r[lado] = null;
@@ -696,11 +713,13 @@ export function vista(J, lado) {
     a.recado = a.recados[lado][0] ?? null;
     a.nota = a.notas[lado];
     for (const k of ["recados", "notas", "falas"]) delete a[k];
-    delete a.envelope.em;
     if (a.t === 3) a.ano.baralho = a.ano.baralho.length;
     if (a.aberto && secreto(a.t, a.aberto)) a.voto.v[outro] = null;
-    a.envelope.sim[outro] = a.envelope.aberto;
-    for (const k of Object.keys(a.envelope.voto)) { a.envelope.voto[k][outro] = null; if (a.envelope.voto[k][lado] === null) delete a.envelope.voto[k]; }
+    for (const e of [a.envelope, a.jardim]) {
+      delete e.em;
+      e.sim[outro] = e.aberto;
+      for (const k of Object.keys(e.voto)) { e.voto[k][outro] = null; if (e.voto[k][lado] === null) delete e.voto[k]; }
+    }
     for (const k of Object.keys(a.quer)) { a.quer[k][outro] = false; if (!a.quer[k][lado]) delete a.quer[k]; }
     if (a.pergunta?.tipo === "ferida") a.pergunta.r[outro] = null;
     if (a.pergunta?.tipo === "oracao") {   // "Passo" na oração não se conta ao outro: só que já tocou
@@ -760,6 +779,7 @@ export function passoSozinho(J, faz, rng = Math.random) {
   if (a.t === 4) for (const ficha of ["T", "D", "E"]) for (let l = 0; l < 5; l += 1) if (a.ano.mao[ficha] && !a.aberto && faz(0, { a: "por-na-mesa", lugar: l, ficha })) return true;
   if (!a.aberto) {
     if (faz(0, { a: "abrir" }) || faz(0, { a: "abrir-altar" })) return true;
+    if (faltaEncher(a)) { const n = canteirosQueFaltam(a.t, a.fichas).find((x) => paraRefazer(a, x)) ?? NAIPES_DO_ANO[a.t].find((x) => paraRefazer(a, x)); return faz(0, { a: "refazer", naipe: n }) || faz(1, { a: "refazer", naipe: n }); }
     const g = guardadosDaPorta(a)[0] ?? guardados(a)[0];
     return g ? faz(0, { a: "reabrir", id: g }) : false;
   }
@@ -792,7 +812,7 @@ function temporadaInteira(a, t) {
   if (a.filas.length !== 5 || a.filas.flat().some((id) => !Object.hasOwn(modelo.cartoes, id))) return false;
   if (!Object.values(a.cartoes).every((c) => entre(c.f, 0, 3) && ["fila", "aberto", "contado", "guardado"].includes(c.s))) return false;
   if (!entre(a.contados, 0, CARTOES) || !entre(a.portas, 0, 5) || !entre(a.altar, 0, 4) || !entre(a.casa, 1, 30) || !Object.values(a.fichas).every((x) => entre(x, 0, 99))) return false;
-  if (!par(a.recados) || !a.recados.every(Array.isArray) || !par(a.notas) || !par(a.pacto.sim) || !par(a.envelope.sim) || !par(a.envelope.em)) return false;
+  if (!par(a.recados) || !a.recados.every(Array.isArray) || !par(a.notas) || !par(a.pacto.sim) || ![a.envelope, a.jardim].every((e) => par(e.sim) && par(e.em))) return false;
   if (a.aberto !== null && (!Object.hasOwn(modelo.cartoes, a.aberto) || !par(a.voto?.v) || !par(a.voto.faltou) || !par(a.voto.em))) return false;
   if (a.pergunta !== null && typeof a.pergunta?.tipo !== "string") return false;
   if (t === 4 && (a.ano.mesa.length !== LUGARES.length || !a.ano.mesa.every((l) => Array.isArray(l?.postos) && l.postos.length === 3))) return false;
@@ -802,5 +822,7 @@ export function restaurarJornada(texto) {
   let J;
   try { J = JSON.parse(texto); } catch { return null; }
   if (J?.v !== 1 || !TEMPORADAS.includes(J.t) || !J.anos?.[J.t] || !Number.isInteger(J.rev) || ![false, 1, 2].includes(J.pausa)) return null;
+  // jornada gravada antes de o Jardim ter o seu lacre: ganha um, fechado, e nada se perde
+  for (const a of Object.values(J.anos)) if (a && typeof a === "object" && a.jardim === undefined) a.jardim = novoEnvelope();
   return Object.entries(J.anos).every(([t, a]) => TEMPORADAS.includes(Number(t)) && temporadaInteira(a, Number(t))) ? J : null;
 }

@@ -22,3 +22,9 @@ html.mesa-3d .na-mesa-3d .com-quem button { background: rgba(var(--mesa-ar, 15, 
 html.mesa-3d .na-mesa-3d .com-quem button[aria-pressed="true"] { background: #F3ECDD; color: var(--tinta); }
 /* o recado e o aviso de rede da jornada, legíveis por cima da mesa */
 html.mesa-3d .na-mesa-3d .mesa > .recado, html.mesa-3d .na-mesa-3d .mesa > .sem-rede { padding: 6px 12px; border-radius: 12px; background: rgba(var(--mesa-ar, 15, 38, 46), .8); color: var(--creme); }
+
+/* depois do “Passo”, o convite para conversar ocupa a sua própria linha: três pílulas numa linha só se espremiam (visto no Android) */
+.pilulas:has(> [data-a="contato"]) { flex-wrap: wrap; }
+.pilulas > .ver-mesa[data-a="contato"] { flex: 1 0 auto; order: -1; padding-inline: 11px; }
+.pilulas:has(> [data-a="contato"]) > .ver-mesa[data-a="voz"] { padding-inline: 11px; }
+.pilulas:has(> [data-a="vista-mesa"]) > .ver-mesa[data-a="contato"] { flex-basis: 100%; }

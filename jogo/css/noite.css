@@ -1,0 +1,130 @@
+/* GERADO por ferramentas/gerar_noite.py. Não editar à mão.
+   O jogo sem partes brancas: a cor escura de cada temporada em todas as telas. A folha de imprimir e o modo Mais contraste seguem claros. */
+@media screen {
+html:not(.contraste) .tela, html:not(.contraste) .t1 { --campo: #1F4452; --papel: #142D36; --fresta: #11262E; --tinta: #F3ECDD; --tinta-suave: #B8BDB6; --linha: #5F767C; --mesa: #1F4452; --vinho: #F0B4B9; }
+html:not(.contraste) .n-PALAVRA { --cor: #C49D28; --letra: #D3B662; --fundo: #3B4633; --painel: #2B3C34; }
+html:not(.contraste) .n-TEMPO { --cor: #6494AD; --letra: #9FB9C1; --fundo: #1F3F4E; --painel: #1A3844; }
+html:not(.contraste) .n-PRESENTE { --cor: #829271; --letra: #B2B9A0; --fundo: #273F3F; --painel: #1F383B; }
+html:not(.contraste) .n-SERVICO { --cor: #D1735E; --letra: #E0A895; --fundo: #3D3A3C; --painel: #2C353A; }
+html:not(.contraste) .n-TOQUE { --cor: #B37E82; --letra: #CFADAA; --fundo: #2E2F3A; --painel: #232E38; }
+html:not(.contraste) .n-ESPELHO { --cor: #819192; --letra: #AFB6B1; --fundo: #16323C; --painel: #15303A; --faixa: #2F6074; }
+html:not(.contraste) .n-SELADO { --cor: #B37E82; --letra: #CFADAA; --fundo: #2E2F3A; --painel: #232E38; }
+html:not(.contraste) .n-INICIO { --cor: #819192; --letra: #AFB6B1; --fundo: #16323C; --painel: #15303A; }
+html:not(.contraste) .n-ALTAR { --cor: #819192; --letra: #AFB6B1; --fundo: #16323C; --painel: #15303A; }
+html:not(.contraste) .t2 { --campo: #38274B; --papel: #251A32; --fresta: #1F162A; --tinta: #F3ECDD; --tinta-suave: #BFB5B4; --linha: #706277; --mesa: #38274B; --vinho: #F0B4B9; }
+html:not(.contraste) .t2 .n-ESPELHO { --cor: #6B8084; --letra: #96A2A0; --fundo: #242339; --painel: #241F36; --faixa: #2F6074; }
+html:not(.contraste) .t2 .n-SELADO { --cor: #A76870; --letra: #C09495; --fundo: #3B2036; --painel: #321D35; }
+html:not(.contraste) .t2 .n-INICIO { --cor: #6B8084; --letra: #96A2A0; --fundo: #242339; --painel: #241F36; }
+html:not(.contraste) .t2 .n-ALTAR { --cor: #6B8084; --letra: #96A2A0; --fundo: #242339; --painel: #241F36; }
+html:not(.contraste) .t2 .n-ESCUTA { --cor: #D67726; --letra: #DE9859; --fundo: #4C2E2F; --painel: #3C2630; }
+html:not(.contraste) .t2 .n-VERDADE { --cor: #CE8F28; --letra: #D6A350; --fundo: #4A3430; --painel: #3B2931; }
+html:not(.contraste) .t2 .n-FERIDA { --cor: #A76870; --letra: #C09495; --fundo: #3B2036; --painel: #321D35; }
+html:not(.contraste) .t2 .n-PERDAO { --cor: #CB5B41; --letra: #D99079; --fundo: #492633; --painel: #3A2133; }
+html:not(.contraste) .t2 .n-REPARO { --cor: #917383; --letra: #B19AA0; --fundo: #35243D; --painel: #2F2038; }
+html:not(.contraste) .t3 { --campo: #3B4850; --papel: #273035; --fresta: #21282D; --tinta: #F3ECDD; --tinta-suave: #BFBEB6; --linha: #72797A; --mesa: #3B4850; --vinho: #F0B4B9; }
+html:not(.contraste) .t3 .n-ESPELHO { --cor: #899898; --letra: #BCC0B9; --fundo: #25343B; --painel: #263339; --faixa: #2F6074; }
+html:not(.contraste) .t3 .n-SELADO { --cor: #BA898B; --letra: #D5B8B3; --fundo: #3D3139; --painel: #343137; }
+html:not(.contraste) .t3 .n-INICIO { --cor: #899898; --letra: #BCC0B9; --fundo: #25343B; --painel: #263339; }
+html:not(.contraste) .t3 .n-ALTAR { --cor: #899898; --letra: #BCC0B9; --fundo: #25343B; --painel: #263339; }
+html:not(.contraste) .t3 .n-VERDADE { --cor: #8B98A0; --letra: #BBBFBC; --fundo: #384349; --painel: #313B41; }
+html:not(.contraste) .t3 .n-JUSTICA { --cor: #B18F58; --letra: #D0BB97; --fundo: #424035; --painel: #373935; }
+html:not(.contraste) .t3 .n-PAZ { --cor: #8A9979; --letra: #BDC1AA; --fundo: #36423E; --painel: #303B3A; }
+html:not(.contraste) .t3 .n-FE { --cor: #BA898B; --letra: #D5B8B3; --fundo: #3D3139; --painel: #343137; }
+html:not(.contraste) .t3 .n-PALAVRA { --cor: #6F9BB1; --letra: #ADC1C6; --fundo: #2E424D; --painel: #2B3B43; }
+html:not(.contraste) .t4 { --campo: #7E351E; --papel: #532314; --fresta: #471E11; --tinta: #F3ECDD; --tinta-suave: #D7C1B0; --linha: #A16C57; --mesa: #7E351E; --vinho: #F0B4B9; }
+html:not(.contraste) .t4 .n-ESPELHO { --cor: #919F9D; --letra: #C4C7BE; --fundo: #482A22; --painel: #4C271C; --faixa: #2F6074; }
+html:not(.contraste) .t4 .n-SELADO { --cor: #BE9092; --letra: #DAC0B9; --fundo: #5F271F; --painel: #5A251A; }
+html:not(.contraste) .t4 .n-INICIO { --cor: #919F9D; --letra: #C4C7BE; --fundo: #482A22; --painel: #4C271C; }
+html:not(.contraste) .t4 .n-ALTAR { --cor: #919F9D; --letra: #C4C7BE; --fundo: #482A22; --painel: #4C271C; }
+html:not(.contraste) .t4 .n-MESA { --cor: #D7866F; --letra: #E6BEAB; --fundo: #6D2D1C; --painel: #622919; }
+html:not(.contraste) .t4 .n-BOLSA { --cor: #CE8F28; --letra: #E2C18A; --fundo: #6E3B18; --painel: #633117; }
+html:not(.contraste) .t4 .n-SEMENTE { --cor: #929F81; --letra: #C5C8B1; --fundo: #583824; --painel: #562F1D; }
+html:not(.contraste) .t4 .n-OFICIO { --cor: #B49782; --letra: #D5C3B1; --fundo: #5C2D1B; --painel: #592918; }
+html:not(.contraste) .t4 .n-IGREJA { --cor: #BE9092; --letra: #DAC0B9; --fundo: #5F271F; --painel: #5A251A; }
+html:not(.contraste) .t5 { --campo: #1B2D47; --papel: #121E2F; --fresta: #0F1928; --tinta: #F3ECDD; --tinta-suave: #B7B7B3; --linha: #5C6674; --mesa: #1B2D47; --vinho: #F0B4B9; }
+html:not(.contraste) .t5 .n-ESPELHO { --cor: #677D81; --letra: #919F9D; --fundo: #152637; --painel: #142334; --faixa: #2F6074; }
+html:not(.contraste) .t5 .n-SELADO { --cor: #A76870; --letra: #BE9092; --fundo: #2C2334; --painel: #212132; }
+html:not(.contraste) .t5 .n-INICIO { --cor: #677D81; --letra: #919F9D; --fundo: #152637; --painel: #142334; }
+html:not(.contraste) .t5 .n-ALTAR { --cor: #677D81; --letra: #919F9D; --fundo: #152637; --painel: #142334; }
+html:not(.contraste) .t5 .n-TEMPESTADE { --cor: #5F7B8F; --letra: #8E9FA8; --fundo: #15283D; --painel: #142437; }
+html:not(.contraste) .t5 .n-ANCORA { --cor: #36859F; --letra: #76A8B4; --fundo: #173347; --painel: #152A3D; }
+html:not(.contraste) .t5 .n-LAMENTO { --cor: #6B828E; --letra: #99A6A9; --fundo: #263444; --painel: #1E2B3B; }
+html:not(.contraste) .t5 .n-ESPERA { --cor: #AE894F; --letra: #C0A374; --fundo: #343636; --painel: #262C33; }
+html:not(.contraste) .t5 .n-RESTAURACAO { --cor: #4B8A81; --letra: #84ABA0; --fundo: #1F3641; --painel: #192C3A; }
+html:not(.contraste) .t6 { --campo: #3B5A2D; --papel: #273B1E; --fresta: #213219; --tinta: #F3ECDD; --tinta-suave: #D1D1BD; --linha: #728662; --mesa: #3B5A2D; --vinho: #F0B4B9; }
+html:not(.contraste) .t6 .n-ESPELHO { --cor: #9EA9A5; --letra: #D1D1C7; --fundo: #253D29; --painel: #263C25; --faixa: #2F6074; }
+html:not(.contraste) .t6 .n-SELADO { --cor: #C49B9B; --letra: #E0CBC2; --fundo: #3D3927; --painel: #343A23; }
+html:not(.contraste) .t6 .n-INICIO { --cor: #9EA9A5; --letra: #D1D1C7; --fundo: #253D29; --painel: #263C25; }
+html:not(.contraste) .t6 .n-ALTAR { --cor: #9EA9A5; --letra: #D1D1C7; --fundo: #253D29; --painel: #263C25; }
+html:not(.contraste) .t6 .n-MEMORIA { --cor: #A0AA8A; --letra: #D1D1BB; --fundo: #324726; --painel: #2E4223; }
+html:not(.contraste) .t6 .n-BENCAO { --cor: #D29A3E; --letra: #E6CC9F; --fundo: #4C4D20; --painel: #3D461F; }
+html:not(.contraste) .t6 .n-ENSINO { --cor: #DD9352; --letra: #EBCBAA; --fundo: #4E4820; --painel: #3E431F; }
+html:not(.contraste) .t6 .n-QUEBRA { --cor: #CD9891; --letra: #E5CDC0; --fundo: #423B25; --painel: #373B22; }
+html:not(.contraste) .t6 .n-ENVIO { --cor: #87ADA2; --letra: #C7D3C5; --fundo: #2F4C34; --painel: #2C452B; }
+
+/* o chão de toda tela é a cor da temporada */
+html:not(.contraste) .tela, html:not(.contraste) .com-folha, html:not(.contraste) .tela:has(.tela-carta), html:not(.contraste) .folha-sobe { background: var(--campo); color: #F3ECDD; }
+html:not(.contraste) .mesa > .pe, html:not(.contraste) .meio:has(> .canteiros button.canteiro) > .pe { background: linear-gradient(transparent, var(--campo) 14px); }
+/* cartas, Caderneta, recados e folhas: um tom mais fundo, com o fio dourado */
+html:not(.contraste) .tela-carta .papel { background: var(--papel); box-shadow: 0 0 0 1px rgba(221,187,92,.45), 0 4px 14px rgba(0,0,0,.35); }
+html:not(.contraste) .papel-claro, html:not(.contraste) .escrito, html:not(.contraste) .lugar, html:not(.contraste) .atos li, html:not(.contraste) .confirma, html:not(.contraste) .papel-folha, html:not(.contraste) .bilhetes li { background: var(--papel); color: #F3ECDD; }
+html:not(.contraste) .confirma { border-color: var(--ouro); }
+html:not(.contraste) .lugar { border-color: rgba(221,187,92,.5); }
+html:not(.contraste) .lugar.cheio { border-color: #F0A08C; box-shadow: inset 0 0 0 1px #F0A08C; }
+html:not(.contraste) .atos li { border-left-color: var(--ouro); }
+html:not(.contraste) .muro { background: var(--painel, var(--papel)); border-color: var(--cor, #C9AE8A); }
+html:not(.contraste) .muro strong { color: var(--letra, #F0CB74); }
+html:not(.contraste) .livro { background: var(--papel); color: #F3ECDD; box-shadow: 0 0 0 1px rgba(221,187,92,.5), 0 2px 0 1px var(--fresta), 0 4px 0 1px rgba(221,187,92,.35), 0 10px 20px rgba(0,0,0,.35); }
+html:not(.contraste) .livro::before { border-left-color: #DDBB5C; }
+html:not(.contraste) .livro::after { border-left-color: rgba(240,180,185,.4); }
+html:not(.contraste) .de-qual strong { color: var(--letra, #F0CB74); }
+html:not(.contraste) .livro .campo > span { color: #F3ECDD; }
+html:not(.contraste) .campo textarea.pauta { background: repeating-linear-gradient(transparent 0 calc(var(--pauta) - 1px), rgba(243,236,221,.38) calc(var(--pauta) - 1px) var(--pauta)) local; color: #F3ECDD; }
+html:not(.contraste) .pauta::placeholder { color: var(--tinta-suave); }
+html:not(.contraste) .linhas li { border-bottom-color: rgba(243,236,221,.2); }
+html:not(.contraste) .linhas .dia, html:not(.contraste) .assina-dia { color: #F0CB74; }
+html:not(.contraste) .a-mao { color: #F3ECDD; }
+/* o que se escreve e se assina */
+html:not(.contraste) .campo input, html:not(.contraste) .campo textarea:not(.pauta) { background: var(--fresta); border-color: rgba(221,187,92,.7); color: #F3ECDD; color-scheme: dark; }
+html:not(.contraste) .papel-claro .campo input { border-color: rgba(221,187,92,.7); }
+html:not(.contraste) .campo ::placeholder { color: var(--tinta-suave); }
+html:not(.contraste) .assinar .onde-assinar { background: var(--fresta); border-color: var(--ouro-claro); }
+html:not(.contraste) .foto-bilhete { background: var(--fresta); }
+html:not(.contraste) .erro { background: #5B1C26; color: #FFE6E1; }
+html:not(.contraste) .violencia { border-left-color: #F0B4B9; }
+/* o botão que se toca é dourado; o outro, só o contorno */
+html:not(.contraste) .botao:not(.contorno, :disabled) { background: #D3AE45; border-color: #D3AE45; color: #14262E; box-shadow: 0 3px 0 #7C6219; }
+html:not(.contraste) .botao:not(.contorno, :disabled):active { box-shadow: 0 1px 0 #7C6219; }
+html:not(.contraste) .botao.contorno:not(:disabled) { border-color: var(--ouro-claro); color: #F3ECDD; }
+html:not(.contraste) .escura .confirma .botao.contorno:not(:disabled), html:not(.contraste) .escura .papel-claro .botao.contorno:not(:disabled), html:not(.contraste) .escura .escrito .botao.contorno:not(:disabled) { border-color: var(--ouro-claro); color: #F3ECDD; }
+html:not(.contraste) .botao.contorno:not(:disabled):active { background: rgba(221,187,92,.16); }
+/* escolhido é dourado também */
+html:not(.contraste) .bola:not(.rotulo *) { background: #D3AE45; color: #14262E; }
+html:not(.contraste) .muro[aria-pressed="true"], html:not(.contraste) .opcoes button[aria-pressed="true"], html:not(.contraste) .escolhas button:not([class^="n-"]):not([class*=" n-"])[aria-pressed="true"] { background: #D3AE45; border-color: #D3AE45; color: #14262E; }
+html:not(.contraste) .muro[aria-pressed="true"] strong { color: #14262E; }
+html:not(.contraste) .marcar[aria-pressed="true"] i { background: #D3AE45; border-color: #D3AE45; color: #14262E; }
+html:not(.contraste) .tela .com-quem button[aria-pressed="true"] { background: #D3AE45; border-color: #D3AE45; color: #14262E; box-shadow: none; }
+html:not(.contraste) .disco, html:not(.contraste) .marcador b { background: var(--papel); border-color: var(--ouro-claro); color: #F3ECDD; }
+html:not(.contraste) .marcadores [aria-pressed="true"] .disco { background: #D3AE45; color: #14262E; box-shadow: 0 0 0 3px var(--campo), 0 0 0 5.5px var(--ouro); }
+html:not(.contraste) .ficha-T { --f: #A9C08F; }
+html:not(.contraste) .ficha-D { --f: #E2B25A; }
+html:not(.contraste) .ficha-E { --f: #F0A08C; }
+html:not(.contraste) .postos button { background: var(--papel); }
+html:not(.contraste) .postos i.cheio { color: #14262E; }
+/* o dado que saiu, o quadro do Espelho, as medalhas */
+html:not(.contraste) .bandeja { background: color-mix(in srgb, var(--papel) 94%, transparent); color: #F3ECDD; }
+html:not(.contraste) .vaga-dado { box-shadow: inset 0 0 0 1.5px rgba(221,187,92,.5); }
+html:not(.contraste) .como { background: var(--painel); border-color: var(--cor); }
+html:not(.contraste) .medalha, html:not(.contraste) .medalhas .medalha { background: var(--papel); }
+html:not(.contraste) .faixa-canteiros .medalha { background: none; }
+html:not(.contraste) .serif.centro em { color: #F0CB74; }
+html:not(.contraste) .n-SELADO .epigrafe { color: #F0CB74; }
+html:not(.contraste) .estacao { box-shadow: inset 0 0 0 1px rgba(221,187,92,.35); }
+html:not(.contraste) .logo { filter: brightness(0) invert(.93) sepia(.16); }
+/* as placas dos canteiros no tabuleiro 1; as dos outros cinco são da própria figura (ferramentas/placas_escuras.py) */
+html:not(.contraste) .faixa-canteiros > span { background: #0E2F36; box-shadow: inset 0 0 0 1px rgba(221,187,92,.5); }
+html:not(.contraste) .faixa-canteiros small { color: #F3ECDD; }
+html:not(.contraste) .faixa-canteiros em { color: #CFD6CF; }
+html:not(.contraste) .faixa-canteiros .pontos i:not(.cheio) { border-color: #CDBF9E; }
+html:not(.contraste) .ficha { stroke: #F3ECDD; stroke-width: .5; }
+}

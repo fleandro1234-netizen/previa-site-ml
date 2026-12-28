@@ -10,6 +10,8 @@ import { C } from "./pecas.js";
 import { figura, pintarArte } from "./mesa-pintor.js";
 
 const COR_1 = { PALAVRA: 0xc49d28, TEMPO: 0x3b7a9e, PRESENTE: 0x6b8559, SERVICO: 0xc5553d, TOQUE: 0x8a2f45, ESPELHO: 0x24424f };
+// o papel do envelope de cada temporada, colhido da figura dele
+const COR_DO_ENVELOPE = { 1: "#7A2539", 2: "#6F4B69", 3: "#54677A", 4: "#A93F30", 5: "#2F3C60", 6: "#34573F" };
 const W = 6, ESP = 0.16, RELEVO = .075, CASAS = ARTE.casas.length;
 const PASSO_DOS_MONTES = .86;
 const PONTOS = 6;                                             // pontos do pano para cada unidade do desenho do tabuleiro
@@ -138,10 +140,10 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
     });
     const env = C(t)?.envelope ?? {}, titulo = env.titulo ?? "", onde = (env.epigrafe ?? "").split(", ").at(-1) ?? "";
     const frenteDoEnvelope = pano(760, 540, (c, w, h) => {
-      const tinta = t === 1 ? "#8a2f45" : "#4a2f2a";
-      c.fillStyle = "#efe3c8"; c.fillRect(0, 0, w, h);
-      c.strokeStyle = "#b9a887"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * .56); c.lineTo(w, 0); c.stroke();
-      c.strokeStyle = tinta; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28);
+      const tinta = "#F3ECDD";
+      c.fillStyle = COR_DO_ENVELOPE[t]; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(0,0,0,.38)"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * .56); c.lineTo(w, 0); c.stroke();
+      c.strokeStyle = "#DDBB5C"; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28);
       c.fillStyle = tinta; c.textAlign = "center";
       let corpo = 52;
       do { c.font = `700 ${corpo}px "Gentium"`; corpo -= 2; } while (c.measureText(titulo).width > w - 70 && corpo > 24);
@@ -149,7 +151,8 @@ export async function criar(tela, { aoFalhar = () => {} } = {}) {
       c.font = 'italic 400 30px "Gentium"'; c.fillText(onde, w / 2, h * .93);
     });
     k.envelope = new THREE.Group();
-    const corpo = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .75), [papel, papel, new THREE.MeshStandardMaterial({ map: frenteDoEnvelope, roughness: .8 }), papel, papel, papel]);
+    const beira = new THREE.MeshStandardMaterial({ color: new THREE.Color(COR_DO_ENVELOPE[t]), roughness: .85 });
+    const corpo = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .75), [beira, beira, new THREE.MeshStandardMaterial({ map: frenteDoEnvelope, roughness: .8 }), beira, beira, beira]);
     corpo.position.y = .03;
     const lacre = new THREE.Mesh(new THREE.CylinderGeometry(.13, .14, .035, 36), selo); lacre.position.set(0, .07, .04);
     const rebordo = new THREE.Mesh(new THREE.TorusGeometry(.099, .011, 6, 28), selo); rebordo.rotation.x = Math.PI / 2; rebordo.position.set(0, .0875, .04);   // a borda alta do sinete

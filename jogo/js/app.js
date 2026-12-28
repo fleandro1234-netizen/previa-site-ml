@@ -2,7 +2,7 @@
 // aqui ficam o arranque, o caminho entre as telas, os toques e o voltar do aparelho.
 import * as m from "../motor.mjs";
 import { lacre } from "../jornada.mjs";
-import { app, ano, C, pg, link, noMenu, artesDoVerso, capaDoAno, lido, construidas, jaViuARegra, semNome } from "./pecas.js";
+import { app, ano, C, pg, link, noMenu, artesDoVerso, capaDoAno, lido, construidas, jaViuARegra, semNome, faceDado } from "./pecas.js";
 import * as telas from "./telas.js";
 import { FASES, ACOES_MESA, trilha, nomeDaCasa, derrubar, mesa, regrasDaMesa } from "./telas-mesa.js";
 import { acordarSom, tocar } from "./som.js";
@@ -294,7 +294,7 @@ async function animarMesa({ de, para, dado, vez }, eu) {
   acertarHistorico();
   assentar();
   const em3d = mesa3d.ligada(ano()) && document.documentElement.classList.contains("mesa-3d");
-  if (dado && em3d) { await mesa3d.rolar(dado, vale); raiz.querySelector(".bandeja")?.classList.add("saiu"); if (vale()) await new Promise((ok) => { setTimeout(ok, 340); }); }
+  if (dado && em3d) { await mesa3d.rolar(dado, vale); const vaga = raiz.querySelector(".vaga-dado"); if (vaga) vaga.innerHTML = faceDado(dado); raiz.querySelector(".bandeja")?.classList.add("saiu"); if (vale()) await new Promise((ok) => { setTimeout(ok, 340); }); }
   if (dado && !em3d) await rolarDado(raiz, dado, { vale, saida });
   if (vale() && !em3d) await mostrarCasa(raiz, de, para);
   if (mare && vale()) { if (em3d) mesa3d.mare(vale); else levantarMare(raiz); await new Promise((ok) => { setTimeout(ok, 380); }); }

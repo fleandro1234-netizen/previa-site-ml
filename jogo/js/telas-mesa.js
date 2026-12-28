@@ -656,7 +656,7 @@ const FALTA_DATA = "Escolham o dia e a hora.";
 
 export const ACOES_MESA = {
   jogar() { if (estaAberta(ano())) ir("nivel"); },
-  continuar(v) { if (v) app.irParaAno(Number(v)); app.modo = "mesa"; entrarEm("mesa"); },
+  continuar(v) { if (v) app.irParaAno(Number(v)); if (!estaAberta(ano())) return entrarEm("temporada", ["casa"]); app.modo = "mesa"; entrarEm("mesa"); },
   nova() { app.tela.confirmaNova = true; },
   "nova-nao"() { app.tela.confirmaNova = false; },
   "nova-sim"() { mudarPagina(m.encerrarPartida(pg())); app.tela = {}; ir("nivel"); },

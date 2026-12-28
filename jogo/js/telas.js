@@ -22,7 +22,7 @@ export const nomeDaTemporada = (t) => ({ 1: "primeira", 2: "segunda", 3: "tercei
 // A entrada é da casa, e não de uma temporada: TRÊS DOBRAS é só a primeira. A passagem é a da casa (Josué 24.15, em conteudo/fonte/passagens.json).
 const VERSO_DA_CASA = { texto: "“Eu e a minha casa serviremos ao Senhor.”", referencia: "JOSUÉ 24.15" };
 export function abertura() {
-  const jogada = m.TEMPORADAS.find((t) => t === ano() && pg().partida) ?? m.TEMPORADAS.find((t) => app.estado.anos[t].partida);
+  const jogada = m.TEMPORADAS.find((t) => t === ano() && pg().partida && estaAberta(t)) ?? m.TEMPORADAS.find((t) => app.estado.anos[t].partida && estaAberta(t));
   const comecou = jogada || app.jornada || construidas().length || app.estado.chaoAceito;
   const acoes = guardada() ? botao("casa", "Ver a casa") : jogada
     ? `${botao("continuar", `Continuar: ${C(jogada).titulo}`, `data-v="${jogada}" aria-label="Continuar a partida: ${C(jogada).titulo}"`)}${app.jornada ? botao("jornada", "Abrir a jornada", "", "contorno") : ""}`
@@ -57,8 +57,9 @@ function pactoDe(t) {
   const naj = doAno(t)?.pacto.sim.every(Boolean) && doAno(t).pacto.data;
   return naMesa ? { data: naMesa, tracos: tracosDe(t, false) } : naj ? { data: naj, tracos: tracosDe(t, true) } : null;
 }
-// Uma temporada só abre se a anterior estiver com os cinco canteiros cheios, na mesa ou na jornada. Quem já começou uma adiante
-// continua nela, e no modo de revisão as seis ficam abertas.
+// Uma temporada só abre com a anterior em 100%: os cinco canteiros cheios, na mesa ou na jornada, e ela mesma aberta. A primeira
+// está sempre aberta. Partida ou anotação antiga não abre nada: fica guardada e volta quando a vez dela chegar.
+// No modo de revisão as seis ficam abertas.
 const fichasQueFaltam = (t) => {
   const naj = doAno(t);
   const deUma = (fichas) => m.canteirosQueFaltam(t, fichas).map((n) => ({ naipe: n, tem: fichas?.[n] ?? 0, falta: m.ABRE_ENVELOPE[t] - (fichas?.[n] ?? 0) }));
@@ -67,7 +68,7 @@ const fichasQueFaltam = (t) => {
   const soma = (l) => l.reduce((x, y) => x + y.falta, 0);
   return soma(jornada) < soma(mesa) ? jornada : mesa;
 };
-export const estaAberta = (t) => t === 1 || app.revisao || vivida(t) || Boolean(app.estado.anos[t].partida) || !fichasQueFaltam(t - 1).length;
+export const estaAberta = (t) => t === 1 || app.revisao || (estaAberta(t - 1) && !fichasQueFaltam(t - 1).length);
 export const osCheios = (t) => { const l = C(t).lugar; const masc = ["canteiro", "galho"].includes(l.um); return `${masc ? "os" : "as"} cinco ${l.muitos} de ${C(t).titulo} estiverem ${masc ? "cheios" : "cheias"}`; };
 const partes = (ts) => lista(ts.map((t) => C(t).parte));
 function situacaoDe(t) {
@@ -152,8 +153,10 @@ function temporadaGuardada(t) {
 }
 function temporadaFechada(t) {
   const d = C(t);
-  const antes = C(t - 1);
-  const faltam = fichasQueFaltam(t - 1);
+  // o que segura esta temporada: a anterior ou, se ela já estiver cheia, a primeira que ficou pela metade
+  const k = fichasQueFaltam(t - 1).length ? t - 1 : m.TEMPORADAS.find((x) => fichasQueFaltam(x).length);
+  const antes = C(k);
+  const faltam = fichasQueFaltam(k);
   return pagina(`
     <main class="meio estreia">
       <img class="cena" src="img/cenas/t${t}.webp" width="860" height="620" alt="">
@@ -162,9 +165,9 @@ function temporadaFechada(t) {
         <p class="verso">${esc(d.versiculo.texto)}</p><p class="ref">${esc(d.versiculo.referencia)}</p>
       </div>
       <p class="pergunta-do-ano">${esc(d.pergunta)}</p>
-      <p class="centro">Esta temporada abre quando ${osCheios(t - 1)}.</p>
-      <ul class="canteiros t${t - 1}">${faltam.map((x) => painel(x.naipe, marcas(x.tem, x.falta === 1 ? "falta 1" : `faltam ${x.falta}`, m.ABRE_ENVELOPE[t - 1]), { t: t - 1, rotulo: `${nomeNaipe(x.naipe, t - 1)}: ${x.falta === 1 ? "falta 1" : `faltam ${x.falta}`}` })).join("")}</ul>
-      <div class="pe">${botao("temporada", `Ir para ${antes.titulo}`, `data-v="${t - 1}"`)}<p class="nota centro">Sem prazo. O que já encheu fica guardado.</p></div>${arteDeReserva(t)}
+      <p class="centro">Esta temporada abre quando ${osCheios(k)}.</p>
+      <ul class="canteiros t${k}">${faltam.map((x) => painel(x.naipe, marcas(x.tem, x.falta === 1 ? "falta 1" : `faltam ${x.falta}`, m.ABRE_ENVELOPE[k]), { t: k, rotulo: `${nomeNaipe(x.naipe, k)}: ${x.falta === 1 ? "falta 1" : `faltam ${x.falta}`}` })).join("")}</ul>
+      <div class="pe">${botao("temporada", `Ir para ${antes.titulo}`, `data-v="${k}"`)}<p class="nota centro">Sem prazo. O que já encheu fica guardado.</p>${vivida(t) || app.estado.anos[t].partida ? `<p class="nota centro">O que vocês já viveram nesta temporada está guardado, e continua quando ela abrir.</p>${botao("caderneta", "Ler a Caderneta desta temporada", "", "contorno")}` : ""}</div>${arteDeReserva(t)}
     </main>`, { escura: true, cabeca: voltarBarra(), t, classe: "campo-do-ano" });
 }
 export function temporada() {

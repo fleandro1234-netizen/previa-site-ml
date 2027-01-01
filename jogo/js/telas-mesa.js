@@ -175,7 +175,7 @@ function linha() {
   const { naipe: n, nivel, de } = p.linha;
   const espelho = p.carta.monte === "ESPELHO";
   const c = textoDe(p.carta.monte, p.carta.id);
-  const pergunta = espelho ? c.texto : c.niveis[nivel];
+  const pergunta = deQuemResponde(espelho ? c.texto : c.niveis[nivel]);      // como a carta acabou de dizer
   const ouviu = espelho || tipoDoCartao(pergunta) === "ouvir";
   const preso = t === 3 && !espelho && p.x.abertos.find((id) => m.LADROES[id] === n);
   const mesa = t === 4 && !espelho;

@@ -12,6 +12,9 @@ export const CHAVE_QUEBRADA = "tres-dobras-jornada-quebrada";
 export const CHAVE_LIGACAO = "tres-dobras-ligacao"; // a chave deste aparelho no servidor da internet: não vai em arquivo nenhum
 export const CHAVE_CONTA = "tres-dobras-conta";     // o e-mail e a chave da sessão de quem entrou: não vai em arquivo nenhum
 export const CHAVE_SAIR = "tres-dobras-sair";     // apagaram tudo sem rede: a ligação se desfaz quando ela voltar
+export const CHAVE_DUPLA = "tres-dobras-dupla";     // em dois aparelhos: que revisão de cada parte está aqui, e o que falta mandar
+export const CHAVE_ANTES = "tres-dobras-antes-da-dupla";   // a página que saiu da vista quando a do outro aparelho estava mais adiantada
+export const CHAVE_ANTIGA = "tres-dobras-jornada-antiga";  // a jornada de antes da 2.20, como era, depois de virar páginas do jogo
 const aviso = document.getElementById("aviso");
 
 // O mesmo jogo pode estar aberto em duas janelas (o navegador e o ícone na tela inicial). Cada uma lembra o que leu ou
@@ -31,9 +34,13 @@ export function mudar(novo) {
   app.estado = novo;
   gravar(CHAVE, m.serializar(novo));
 }
+// Em dois aparelhos, toda jogada feita aqui vai também para o outro: quem cuida disso (dupla.js) fica sabendo por aqui.
+let aoMexer = () => {};
+export const quandoMexer = (f) => { aoMexer = f; };
 export function mudarPagina(nova) {
   if (nova === pg()) return false;
   mudar({ ...app.estado, anos: { ...app.estado.anos, [ano()]: nova } });
+  aoMexer(ano());
   return true;
 }
 export const mudarAno = (t) => { if (t !== ano()) mudar({ ...app.estado, ano: t }); };

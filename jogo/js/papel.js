@@ -1,11 +1,10 @@
-// O que o casal faz à mão e entra no jogo: a foto do bilhete e a assinatura com o dedo. Tudo é feito neste celular.
-// A foto é redesenhada aqui, pequena, e só o desenho fica: o lugar e a hora em que ela foi tirada não passam para o jogo.
+// O que o casal faz à mão e entra no jogo: a assinatura com o dedo, feita neste aparelho. E a foto do bilhete que o casal tirou antes
+// da 2.20, quando ela existia: continua guardada e à vista na Caderneta, mas não se tira outra.
 import * as j from "../jornada.mjs";
 import { app, esc, botao, comQue } from "./pecas.js";
-import { guardarFoto, anunciar, erro } from "./nucleo.js";
 
 // ------------------------------------------------------- escolher arquivo ---
-// O campo mora fora da tela do jogo: o outro celular pode mandar redesenhar a tela enquanto a câmera está aberta.
+// O campo mora fora da tela do jogo: o outro aparelho pode mandar redesenhar a tela enquanto a pessoa escolhe.
 let campoDeArquivo = null;
 export function escolherArquivo(aceita, faz) {
   campoDeArquivo?.remove();
@@ -18,42 +17,8 @@ export function escolherArquivo(aceita, faz) {
 }
 
 // ------------------------------------------------------------------- foto ---
-export const RASCUNHO = "rascunho";
-const MUITO_GRANDE = 40 * 1024 * 1024;
-export async function reduzir(arquivo) {
-  if (!arquivo.type.startsWith("image/") || arquivo.size > MUITO_GRANDE) return null;
-  const img = await createImageBitmap(arquivo, { imageOrientation: "from-image" }).catch(() => null);
-  if (!img) return null;
-  const folha = document.createElement("canvas");
-  for (const lado of [1000, 800, 640, 480]) {
-    const e = Math.min(1, lado / Math.max(img.width, img.height));
-    folha.width = Math.max(1, Math.round(img.width * e));
-    folha.height = Math.max(1, Math.round(img.height * e));
-    const p = folha.getContext("2d");
-    p.fillStyle = "#FFFFFF";
-    p.fillRect(0, 0, folha.width, folha.height);
-    p.drawImage(img, 0, 0, folha.width, folha.height);
-    for (const q of [0.72, 0.55, 0.4]) { const x = folha.toDataURL("image/jpeg", q); if (j.fotoVale(x)) return x; }
-  }
-  return null;
-}
-const FALTA_ESPACO = "Este aparelho está sem espaço para mais uma foto. Escrevam o bilhete com o teclado.";
-export function fotografar() {
-  if (Object.keys(app.fotos).filter((k) => k !== RASCUNHO).length >= j.MAX_FOTOS) { erro(`Cabem ${j.MAX_FOTOS} fotos na cadeira. Escrevam este bilhete com o teclado.`); return; }
-  escolherArquivo("image/*", async (arquivo) => {
-    const foto = await reduzir(arquivo);
-    if (!foto) erro("Não consegui abrir esta foto. Tirem outra, ou escrevam o bilhete com o teclado.");
-    else if (!guardarFoto(RASCUNHO, foto)) erro(FALTA_ESPACO);
-    else { app.tela.erro = ""; anunciar("Foto pronta. Confiram se dá para ler."); }
-    app.desenhar();
-  });
-}
+export const RASCUNHO = "rascunho";      // a foto que não chegou a ir para a cadeira
 export const fotoDe = (k, rotulo = "Bilhete escrito à mão") => `<canvas class="foto-bilhete" data-foto="${esc(k)}" data-n="${app.fotos[k]?.length ?? 0}" width="300" height="200" role="img" aria-label="${esc(rotulo)}"></canvas>`;
-// a foto que foi para o rascunho vira o bilhete de número certo
-export function assentarFoto(k) { const f = app.fotos[RASCUNHO]; if (!f) return false; guardarFoto(RASCUNHO, ""); return guardarFoto(k, f); }
-export const formDoBilhete = (campo) => (app.fotos[RASCUNHO]
-  ? `<div class="papel-claro">${fotoDe(RASCUNHO, "A foto do seu bilhete")}<p class="nota">Dá para ler? O jogo guarda só o desenho, sem o lugar nem a hora da foto.</p><div class="par">${botao("fotografar", "Tirar outra", "", "contorno")}${botao("sem-foto", "Escrever no teclado", "", "contorno")}</div></div>`
-  : `${campo}${botao("fotografar", "Fotografar um bilhete escrito à mão", "", "contorno")}`);
 
 const abertas = new Map();   // foto -> imagem aberta: na tela seguinte ela aparece na hora
 async function abrir(foto) {

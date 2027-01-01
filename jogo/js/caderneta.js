@@ -9,19 +9,19 @@ export const SO_NOSSA = "Fica só entre nós.";
 const APAGADO = "Texto apagado.";
 export const FALTA_LINHA = "A linha está em branco. Escrevam, ou toquem em “Fica só entre nós”.";
 
-// A rodada, igual nas seis temporadas: ninguém anda sem rolar, e nenhuma ficha entra sem a linha escrita por eles.
-export const rodada = (t, modo) => `<ol class="passos rodada">${(modo === "jornada"
-  ? ["Abram o próximo cartão. Ele tem três fases, uma de cada vez.", "Os dois fazem o que o cartão pede, e cada um responde, no seu aparelho, se o outro fez.",
-    "O cartão contou? Cada um escreve a sua linha na Caderneta, com as próprias palavras.", "Escrita a linha, o próximo cartão abre."]
-  : ["Rolem o dado e andem o peão. A casa diz o naipe da carta.", "Quem está na vez responde em voz alta. O outro só ouve.",
-    "Cumpriram? Quem ouviu escreve uma linha na Caderneta, com as próprias palavras.", `Quem respondeu lê. Se for isso mesmo, ${PLANTA[t]} com o próprio toque.`, "A vez passa para o outro. Passar a carta não custa nada."])
-  .map((x, i) => `<li>${bola(i + 1)}<span>${x}</span></li>`).join("")}</ol>${modo === "jornada" ? "" : '<p class="nota">No fim da noite, os dois escrevem a página: por onde cuidar neste mês e uma frase sobre o que levam dali.</p>'}`;
+// A rodada, igual nas seis temporadas e em um ou dois aparelhos: ninguém anda sem rolar, e nenhuma ficha entra sem a linha escrita por eles.
+export const rodada = (t) => `<ol class="passos rodada">${["Rolem o dado e andem o peão. A casa diz o naipe da carta.", "Quem está na vez responde em voz alta. O outro só ouve.",
+    "Cumpriram? Quem ouviu escreve uma linha na Caderneta, com as próprias palavras.", `Quem respondeu lê. Se for isso mesmo, ${PLANTA[t]} com o próprio toque.`, "A vez passa para o outro. Passar a carta não custa nada."]
+  .map((x, i) => `<li>${bola(i + 1)}<span>${x}</span></li>`).join("")}</ol><p class="nota">No fim da noite, os dois escrevem a página: por onde cuidar neste mês e uma frase sobre o que levam dali.</p>`;
 
 // a folha creme, com a costura e a margem
 export const livro = (miolo, classe = "") => `<div class="livro ${classe}">${miolo}</div>`;
 // a linha de hoje: de que carta ela é, e o lugar de escrever
+const deQual = (t, id, pergunta) => `<div class="de-qual">${medalha(id, t)}<p><strong>${nomeNaipe(id, t)}</strong><span>${frase(pergunta)}</span></p></div>`;
+// a linha já escrita, no aparelho de quem lê
+export const linhaNaFolha = ({ t, id, pergunta, texto, legenda }) => livro(`${deQual(t, id, pergunta)}<ul class="linhas">${escrita(id, t, texto, legenda)}</ul>`, `n-${id}`);
 export const linhaEmBranco = ({ t, id, pergunta, rotulo, padrao = "" }) => livro(`
-    <div class="de-qual">${medalha(id, t)}<p><strong>${nomeNaipe(id, t)}</strong><span>${frase(pergunta)}</span></p></div>
+    ${deQual(t, id, pergunta)}
     ${campo("linha", rotulo, { linhas: 3, max: 160, padrao, extra: 'class="pauta" placeholder="Toque aqui para escrever"' })}`, `n-${id}`);
 
 // o lugar da ficha: o toque é o gesto de plantar. A próxima fica marcada, à espera
@@ -34,7 +34,7 @@ export function lugarDaFicha(id, t, tem) {
 // "Apagar" só aparece quando o casal pede: a folha é para reler
 export const quererApagar = (tem) => (!tem ? "" : link("escolher-apagar", app.tela.escolherApagar ? "Pronto" : "Apagar algum texto"));
 const apagavel = (acao, i, texto) => (!app.tela.escolherApagar ? "" : app.tela.apagando === `${acao}-${i}`
-  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>Apagar este texto deste aparelho?</p>${botao(acao, "Apagar", `data-v="${i}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
+  ? `<div class="confirma" role="group" aria-label="Confirmar"><p>${app.dupla ? "Apagar este texto dos dois aparelhos?" : "Apagar este texto deste aparelho?"}</p>${botao(acao, "Apagar", `data-v="${i}"`)}${botao("apagar-texto-nao", "Manter", "", "contorno")}</div>`
   : link("apagar-texto-pede", "Apagar", `data-v="${acao}-${i}" aria-label="Apagar o texto: ${esc(texto.slice(0, 60))}"`));
 export const escrita = (n, t, texto, legenda, resto = "") => `<li class="n-${n}">${icone(naipe(n, t).icone)}<div><p class="${texto && ![SO_NOSSA, APAGADO].includes(texto) ? "a-mao" : "nossa"}">${esc(texto || SO_NOSSA)}</p><small>${legenda}</small>${resto}</div></li>`;
 const NA_FOLHA = 10;

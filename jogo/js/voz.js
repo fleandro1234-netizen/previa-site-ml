@@ -39,17 +39,27 @@ async function abrir(ctx, arquivo) {
   if (prontas.size > 12) prontas.delete(prontas.keys().next().value);
   return som;
 }
+// No iPad o primeiro toque pode levar mais de um segundo para acordar o som. A espera tem fim, para a fala não ficar presa.
+const ESPERA = 3000;
+async function esperarSom(meu) {
+  saidaDeSom()?.resume().catch(() => {});
+  const ate = Date.now() + ESPERA;
+  // pergunta de novo a cada volta: um toque no meio da espera pode acordar o contexto, ou trocá-lo
+  while (meu === turno && saidaDeSom()?.state !== "running" && Date.now() < ate) await new Promise((ok) => { setTimeout(ok, 50); });
+  return saidaDeSom();
+}
 // Toca as falas em fila, na voz de quem lê. Devolve false se não pôde tocar: aí quem chamou decide o que fazer.
 export async function falarGravada(leitor, textos) {
   calarGravada();
   if (!temGravada(leitor, textos)) return false;
   acordarSom();
-  const ctx = saidaDeSom();
+  let ctx = saidaDeSom();
   if (!ctx) return false;
   const meu = turno;
-  // sem um toque na tela o navegador não deixa tocar, e esperar por ele deixaria a fala presa
-  if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), new Promise((ok) => { setTimeout(ok, 400); })]);
-  if (ctx.state !== "running") return false;
+  // sem um toque na tela o navegador não deixa tocar
+  if (ctx.state !== "running") ctx = await esperarSom(meu);
+  if (meu !== turno) return true;
+  if (ctx?.state !== "running") return false;
   const lista = arquivos(leitor, textos);
   let sons;
   try { sons = await Promise.all(lista.map((a) => abrir(ctx, a))); } catch { return false; }

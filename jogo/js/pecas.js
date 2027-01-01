@@ -2,15 +2,16 @@
 import * as m from "../motor.mjs";
 import { iconeMenu } from "./desenhos.js";
 
-// o que está aberto agora. Só `estado`, `jornada` e `textos` são gravados.
-// `vendo`: a temporada da jornada que está na tela, quando não é a de agora. `rascunhos`: o que se digitou e ainda não valeu, por tela.
-export const app = { conteudo: {}, estado: null, jornada: null, textos: {}, fotos: {}, rascunhos: {}, chave: "", vendo: 0, vista: "abertura", pilha: [], tela: {}, semGravar: false, revisao: false, servidor: false };
+// o que está aberto agora. Só `estado` e `textos` são gravados.
+// `dupla`: a ligação com o outro aparelho ({ lado, junto, soAqui, fora, aviso }), ou null. `rascunhos`: o que se digitou e ainda não valeu, por tela.
+export const app = { conteudo: {}, estado: null, dupla: null, textos: {}, fotos: {}, rascunhos: {}, chave: "", vista: "abertura", pilha: [], tela: {}, semGravar: false, revisao: false, servidor: false };
 
 export const LADO = ["Ele", "Ela"];
 export const DELE = ["dele", "dela"];
-// na mesa, 0 é ele e 1 é ela, porque o casal diz quem começa. Só partida da versão antiga não tem essa escolha.
-export const semNome = () => { const p = app.estado.anos[app.estado.ano].partida; return Boolean(p) && (p.comeca ?? null) === null; };
-export const nomeVez = (i) => (semNome() ? ["Vez de quem começou", "Vez do outro"][i] : `Vez ${DELE[i]}`);
+// na mesa, 0 é ele e 1 é ela, porque o casal diz quem começa. Só partida da versão antiga não tem essa escolha, e em dois
+// aparelhos o lado de cada um já foi dito.
+export const semNome = () => { if (app.dupla) return false; const p = app.estado.anos[app.estado.ano].partida; return Boolean(p) && (p.comeca ?? null) === null; };
+export const nomeVez = (i) => (app.dupla && !app.dupla.soAqui && i === app.dupla.lado ? "Sua vez" : semNome() ? ["Vez de quem começou", "Vez do outro"][i] : `Vez ${DELE[i]}`);
 export const donoDe = (i) => (semNome() ? ["de quem começou", "do outro"][i] : DELE[i]);
 export const quemE = (i) => (semNome() ? ["Quem começou", "O outro"][i] : LADO[i]);
 export const PORTA_SEGURA = "Contar a um pastor, a um profissional ou à polícia o que ameaça a sua segurança ou a dos filhos nunca quebra esta regra. Segredo de casal protege a conversa. Não protege agressão.";
@@ -49,7 +50,7 @@ export const faceDado = (n) => `<svg class="face" viewBox="0 0 40 40" aria-hidde
 export const pontos = (n, de = 5) => `<span class="pontos" aria-hidden="true">${Array.from({ length: de }, (_, i) => `<i class="${i < n ? "cheio" : ""}"></i>`).join("")}</span>`;
 
 // O menu do alto: o desenho em cima, o nome embaixo.
-const NO_MENU = { voltar: "voltar", inicio: "voltar", sair: "fechar", "regras-da-mesa": "regras", chao: "chao", ajuda: "ajuda" };
+const NO_MENU = { voltar: "voltar", inicio: "voltar", sair: "fechar", "regras-da-mesa": "regras", video: "video", chao: "chao", ajuda: "ajuda" };
 export const noMenu = (acao, rotulo) => `<button type="button" class="no-menu" data-a="${acao}">${iconeMenu(NO_MENU[acao])}<span>${rotulo}</span></button>`;
 export function barra(esquerda = noMenu("inicio", "Início"), direita = "") {
   return `<header class="barra">${esquerda}<span class="vao"></span>${direita}${noMenu("chao", "Chão seguro")}${noMenu("ajuda", "Ajuda")}</header>`;
@@ -143,9 +144,9 @@ export const lista = (nomes) => (nomes.length < 2 ? nomes.join("") : `${nomes.sl
 export const nomeMuro = (id) => C(2).muros.find((x) => x.id === id).nome;
 export const ladrao = (id) => C(3).ladroes.find((x) => x.id === id);
 export const nomeDoEnvelope = (t = ano()) => C(t).envelope.titulo;
-// a parte da casa que o casal já construiu: Pacto assinado na mesa ou temporada passada na jornada
-export const construidas = () => m.TEMPORADAS.filter((t) => app.estado.anos[t].pactoData || app.jornada?.anos?.[t]?.passou);
-// Na jornada o celular tem dono, então a frase vem na forma certa de quem lê: "ele(a)" é sempre o outro, e "cansado(a)" é
+// a parte da casa que o casal já construiu: cada Pacto assinado
+export const construidas = () => m.TEMPORADAS.filter((t) => app.estado.anos[t].pactoData);
+// Quando se sabe quem lê (a voz gravada é dele ou dela), a frase vem na forma certa de quem lê: "ele(a)" é sempre o outro, e "cansado(a)" é
 // quem lê, menos quando a frase já falava do outro ("ele(a) está cansado(a)"). Na mesa, os dois leem juntos e fica como na carta.
 export function paraQuem(texto, leitor) {
   const o = 1 - leitor;

@@ -1,4 +1,5 @@
-// A partida na mesa: uma tela por fase do motor. Um celular, um dado, os dois juntos.
+// A partida na mesa: uma tela por fase do motor. Um aparelho para os dois, ou um para cada um: as telas são as mesmas, e em
+// dois aparelhos telas-dupla.js tira do aparelho de quem espera o que é do outro.
 import * as m from "../motor.mjs";
 import { app, ano, C, pg, esc, frase, icone, naipe, nomeNaipe, legenda, botao, link, letreiro, medalha, bola, faceDado, barra, pagina, faixa, versoDaCarta, painel, marcas, quantas, plantou, campo, lido, dataEHora, escolha, confirmarAntes, noMenu, noAlto, casaCheia, comQue, verMaior,
   recadoDeErro, hoje, dataLonga, dataCurta, hora, quando, proximaVez, tipoDoCartao, carta as textoDe, siglaDe, lista, nomeMuro, ladrao, nomeDoEnvelope, nomeVez, quemE, donoDe, semNome, paraQuem, lerAqui, letraMaior, porExtenso, jaViuARegra, regraDoAno, LADO, SEMANA, FICHA } from "./pecas.js";
@@ -6,15 +7,19 @@ import * as D from "./desenhos.js";
 import { tabuleiro, tipoDe, murosNoTabuleiro, pecasNoTabuleiro, pratosNoTabuleiro } from "./tabuleiro.js";
 import * as mesa3d from "./mesa.js";
 import { confirmaSubida, estaAberta, osCheios, pilulaDeConversa, linkDeConversa } from "./telas.js";
-import { rodada, PLANTAR, PLANTA, FALTA_LINHA, linhaEmBranco, lugarDaFicha, paginaDaNoite } from "./caderneta.js";
+import { rodada, PLANTAR, PLANTA, FALTA_LINHA, linhaEmBranco, linhaNaFolha, lugarDaFicha, paginaDaNoite } from "./caderneta.js";
 import { mudarPagina, ir, inicio, entrarEm, anunciar, calar, erro, largarRascunho, guardarTexto } from "./nucleo.js";
-import { rubrica, folhaDeAssinar, fotoDe } from "./papel.js";
+import { rubrica, folhaDeAssinar } from "./papel.js";
 import { tracosDe } from "./escritos.js";
 import { tocar } from "./som.js";
+import { emDupla, quemOlha, destaTela, oOutro, doOutro } from "./telas-dupla.js";
+import { contarLance, valeJunto, linhaMostrada, mostrarLinha, pedidoDeAbrir, pedirAbrir } from "./dupla.js";
 
 const P = () => pg().partida;
 const baralho = () => Object.fromEntries([...C().naipes.map((n) => [n.id, C().cartas[n.id].map((c) => c.id)]), ["ESPELHO", C().espelho.cartas.map((c) => c.id)]]);
-const tela = (conteudo, extra = {}) => pagina(conteudo, { t: ano(), cabeca: barra(noMenu("voltar", "Sair")), ...extra });
+// o que a pessoa precisa saber e a tela não diria sozinha vai no alto dela; no tabuleiro, vai na linha do recado
+const comAviso = (h) => (app.tela.aviso ? h.replace(/<main[^>]*>/, (x) => `${x}<p class="escrito" role="status">${esc(app.tela.aviso)}</p>`) : h);
+const tela = (conteudo, extra = {}) => pagina(comAviso(conteudo), { t: ano(), cabeca: barra(noMenu("voltar", "Sair"), noMenu("video", "Vídeos")), ...extra });
 const outro = (i) => 1 - i;
 // A folha que sobe: o que se escreve, se escolhe ou se lê no meio da rodada vem por cima do tabuleiro, que continua à vista
 // atrás. Ela tem a altura do que traz; o resto da tela é tabuleiro.
@@ -73,8 +78,8 @@ export function trilha({ casa = P().casa, andando = null } = {}) {
       </div>
       ${t > 1 ? `<button type="button" class="linha-do-ano" data-a="do-ano"><strong>${C().regra}</strong><span>${resumoDoAno()}</span></button>${verMaior()}` : ""}
       ${tabuleiro(t, { casa, fichas: p.sementes, encheu: pg().mapa, extra: extraNoTabuleiro() })}
-      <div class="pe">${andando ? "" : `<div class="pilulas"><button type="button" class="ver-mesa" data-a="voz" aria-pressed="${estado.ajustes.voz}">${estado.ajustes.voz ? "Vozes ligadas" : "Vozes desligadas"}</button>${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(s.vezDe ?? p.vez) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}${s.passaram ? pilulaDeConversa() : ""}</div>`}${acoes}</div>
-    </main>`, { classe: t > 1 ? "campo-do-ano escura" : "", cabeca: barra(noMenu("voltar", "Sair"), andando ? "" : noMenu("regras-da-mesa", "Regras")) });
+      <div class="pe">${andando ? "" : `<div class="pilulas"><button type="button" class="ver-mesa" data-a="voz" aria-pressed="${estado.ajustes.voz}">${estado.ajustes.voz ? "Vozes ligadas" : "Vozes desligadas"}</button>${mesa3d.ligada(t) ? `<button type="button" class="ver-mesa" data-a="vista-mesa">${mesa3d.vistaDe(quemOlha()) === "toda" ? "Ver de perto" : "Ver a mesa toda"}</button>` : ""}${s.passaram ? pilulaDeConversa() : ""}</div>`}${acoes}</div>
+    </main>`, { classe: t > 1 ? "campo-do-ano escura" : "", cabeca: barra(noMenu("voltar", "Sair"), andando ? "" : `${noMenu("video", "Vídeos")}${noMenu("regras-da-mesa", "Regras")}`) });
 }
 // as regras ficam a um toque, em uma folha por cima do tabuleiro
 export function regrasDaMesa() {
@@ -90,9 +95,9 @@ export function regrasDaMesa() {
       <h2>Daqui para a frente</h2>
       <ul class="adiante">${adiante}</ul>
       <h2>Cada rodada</h2>
-      ${rodada(t, "mesa")}
+      ${rodada(t)}
       <h2>As regras desta temporada</h2>
-      <ol class="passos">${C().regras.map((r, i) => `<li>${bola(i + 1)}<span>${esc(r)}</span></li>`).join("")}</ol>
+      <ol class="passos">${C().regras.map((r, i) => `<li>${bola(i + 1)}<span>${esc(r.replace("ele(a)", "o outro"))}</span></li>`).join("")}</ol>
       <div class="pe">${botao("voltar", "Voltar ao tabuleiro")}</div>`);
 }
 
@@ -100,13 +105,15 @@ export function regrasDaMesa() {
 const extrasCarta = (funda = false) => `<div class="extras">${funda ? linkDeConversa() : ""}${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o aparelho")}${letraMaior()}${link("caderneta", "Caderneta")}</div>`;
 
 // os três níveis à vista, como na carta impressa: o de vocês em destaque; tocar em outro muda o nível
+// quem responde é quem está na vez: a frase sai na forma certa, como a voz já lê
+const deQuemResponde = (x) => (semNome() ? x : paraQuem(x, P().vez));
 function niveisDaCarta(c) {
   return C().niveis.map((n) => {
     const nome = `<span class="rotulo">${bola(n.nivel)}${n.nome}</span>`;
-    const texto = frase(c.niveis[n.nivel]);
+    const texto = frase(deQuemResponde(c.niveis[n.nivel]));
     return n.nivel === app.estado.nivel
       ? `<div class="degrau atual pergunta" tabindex="-1" aria-current="true">${nome}<p>${texto}</p></div>`
-      : `<button type="button" class="degrau" data-a="nivel" data-v="${n.nivel}">${nome}<span class="frase">${texto}</span></button>`;
+      : `<button type="button" class="degrau outro-nivel" data-a="nivel" data-v="${n.nivel}" aria-label="Mudar para o nível ${n.nivel}, ${n.nome}">${nome}</button>`;
   }).join("");
 }
 const PLANTAM = { 1: "plantam 1 semente no canteiro", 2: "guardam uma pedra no naipe", 3: "prendem um rebite na peça", 4: "põem um lugar, sem pagar, no naipe", 5: "firmam uma âncora no naipe", 6: "enxertam um ramo no naipe" };
@@ -118,8 +125,8 @@ function carta() {
   const c = textoDe(tipo, p.carta.id);
   const espelho = tipo === "ESPELHO";
   const corpo = espelho
-    ? `<div class="pergunta"><p>${frase(c.texto)}</p></div>
-       <div class="como"><h2>Como funciona</h2><p>Responda pelo seu cônjuge, sem perguntar. Acertou? Andem 2 casas. Errou? Ele(a) conta a resposta e vocês ${PLANTAM[t]} que ele(a) escolher.</p>${C().espelho.fim ? `<p>${esc(C().espelho.fim)}</p>` : ""}</div>`
+    ? `<div class="pergunta"><p>${frase(deQuemResponde(c.texto))}</p></div>
+       <div class="como"><h2>Como funciona</h2><p>Responda pelo seu cônjuge, sem perguntar. Acertou? Andem 2 casas. Errou? O outro conta a resposta, e vocês ${PLANTAM[t]} que o outro escolher.</p>${C().espelho.fim ? `<p>${esc(C().espelho.fim)}</p>` : ""}</div>`
     : `<div class="degraus" role="group" aria-label="Os três níveis da carta">${niveisDaCarta(c)}</div>`;
   const funda = !espelho && c.pesado?.includes(app.estado.nivel);
   const cuidado = espelho ? "" : c.notas?.[app.estado.nivel];
@@ -172,16 +179,45 @@ function linha() {
   const ouviu = espelho || tipoDoCartao(pergunta) === "ouvir";
   const preso = t === 3 && !espelho && p.x.abertos.find((id) => m.LADROES[id] === n);
   const mesa = t === 4 && !espelho;
-  const depois = preso ? `expulsa ${ladrao(preso).nome}` : mesa ? "leva a ficha para a Mesa" : PLANTA[t];
+  const leva = preso ? `expulsa ${ladrao(preso).nome}` : mesa ? "leva a ficha para a Mesa" : PLANTA[t];
+  const ficha = preso || mesa ? botao("plantar-linha", preso ? `Está escrito. ${ladrao(preso).nome} sai` : "Está escrito. Ir para a Mesa") : lugarDaFicha(n, t, p.sementes[n]);
+  const rotulo = ouviu ? "O que eu ouvi" : "O que vivemos agora";
+  if (emDupla()) return linhaADois({ t, n, de, pergunta, ouviu, leva, ficha, rotulo, espelho });
   return sobre(`
       <h1 tabindex="-1">Na Caderneta</h1>
-      <p class="serif">${ouviu ? "Escreve quem ouviu" : "Desta vez escreve"}: <strong>${quemE(outro(de)).toLowerCase()}</strong>. Quem respondeu lê em voz alta e, se for isso mesmo, ${depois}.</p>
-      ${linhaEmBranco({ t, id: n, pergunta, rotulo: ouviu ? "O que eu ouvi" : "O que vivemos agora" })}
+      <p class="serif">${ouviu ? "Escreve quem ouviu" : "Desta vez escreve"}: <strong>${quemE(outro(de)).toLowerCase()}</strong>. Quem respondeu lê em voz alta e, se for isso mesmo, ${leva}.</p>
+      ${linhaEmBranco({ t, id: n, pergunta, rotulo })}
       ${recadoDeErro()}
-      <div class="pe">${preso || mesa ? botao("plantar-linha", preso ? `Está escrito. ${ladrao(preso).nome} sai` : "Está escrito. Ir para a Mesa") : lugarDaFicha(n, t, p.sementes[n])}
+      <div class="pe">${ficha}
         ${botao("plantar-linha", "Fica só entre nós", 'data-v="nossa"', "contorno")}
-        <p class="nota centro">Uma linha basta. Ela fica só neste aparelho, e dá para apagar.</p>
+        <p class="nota centro">Uma linha basta. ${ondeFica()}, e dá para apagar.</p>
         <div class="extras">${link("voltar-a-carta", espelho ? "Trocar de naipe" : "Voltar à carta")}</div></div>`);
+}
+const ondeFica = () => (app.dupla ? "O texto fica nos aparelhos de vocês dois" : "O texto fica só neste aparelho");
+// Em dois aparelhos: quem ouviu escreve no seu e mostra; a linha aparece no de quem respondeu, que lê e planta com o próprio toque.
+function linhaADois({ t, n, de, pergunta, ouviu, leva, ficha, rotulo, espelho }) {
+  const escrito = linhaMostrada();
+  const souQuemEscreve = app.dupla.lado !== de;
+  const nossa = botao("plantar-linha", "Fica só entre nós", 'data-v="nossa"', "contorno");
+  const volta = `<div class="extras">${link("voltar-a-carta", espelho ? "Trocar de naipe" : "Voltar à carta")}</div>`;
+  const ouvido = ouviu ? "o que ouviu" : "o que vocês viveram agora";
+  const folha = (resto) => sobre(`<h1 tabindex="-1">Na Caderneta</h1>${resto}`);
+  if (souQuemEscreve && !escrito) {
+    return folha(`<p class="serif">${ouviu ? "Escreva" : "Desta vez, escreva"} ${ouvido}. ${oOutro()} lê no aparelho ${doOutro()} e, se for isso mesmo, ${leva}.</p>
+      ${linhaEmBranco({ t, id: n, pergunta, rotulo })}${recadoDeErro()}
+      <div class="pe">${botao("mostrar-linha", `Mostrar a ${oOutro().toLowerCase()}`)}${nossa}<p class="nota centro">Uma linha basta. ${ondeFica()}, e dá para apagar.</p>${volta}</div>`);
+  }
+  if (souQuemEscreve) {
+    return folha(`<p class="serif">${oOutro()} está lendo. Se for isso mesmo, ${leva}.</p>
+      ${linhaNaFolha({ t, id: n, pergunta, texto: escrito, legenda: "Você escreveu" })}
+      <div class="pe">${link("mudar-linha", "Mudar o que escrevi")}</div>`);
+  }
+  if (!escrito) {
+    return folha(`<p class="serif centro espere">${oOutro()} está escrevendo ${ouvido}.</p><div class="pe">${nossa}${volta}</div>`);
+  }
+  return folha(`<p class="serif">Leia em voz alta o que ${oOutro().toLowerCase()} escreveu. Se for isso mesmo, toque.</p>
+      ${linhaNaFolha({ t, id: n, pergunta, texto: escrito, legenda: `${oOutro()} escreveu` })}
+      <div class="pe">${ficha}${botao("nao-e-isso", "Não é bem isso", "", "contorno")}${nossa}</div>`);
 }
 
 // ---------------------------------------------------------- Altar e Pacto ---
@@ -195,15 +231,23 @@ export const papelDoAltar = (c, passo, { leitor = null, pacto = true } = {}) => 
     ${lerAqui(c)}${c.nota ? `<p class="nota cuidado">${esc(c.nota)}</p>` : ""}
     ${passo === 0 && pacto ? `<p class="nota">O último passo é o Pacto: separem um papel de vocês e uma caneta.</p>` : ""}
   </div>`;
+// Em dois aparelhos, o Altar só anda com o sim de cada um, e o "hoje ainda não" de um vale para os dois.
+function altarADois() {
+  const eu = app.dupla.lado, sim = pedidoDeAbrir(ano(), `altar-${P().altarPasso}`), nao = pedidoDeAbrir(ano(), "altar-nao");
+  const so = app.dupla.junto ? "" : link("as-duas-vezes", "Jogar as duas vezes neste aparelho");
+  if (nao !== null) return `<div class="confirma" role="group" aria-label="O Altar espera"><p>${nao === eu ? "" : `Para ${oOutro().toLowerCase()}, hoje ainda não. `}O Altar espera por vocês, sem data. A partida está guardada aqui.</p>${botao("sair", "Parar por hoje")}${nao === eu ? botao("altar-fica", "Ficar no Altar", "", "contorno") : so}</div>`;
+  if (sim === eu) return `<p class="serif centro espere">Falta o sim ${doOutro()}, no aparelho ${doOutro()}.</p>${botao("altar-hoje-nao", "Hoje ainda não", "", "contorno")}${so}`;
+  return `${sim === null ? "" : `<p class="serif centro espere">${oOutro()} já disse que cumpriu. Falta você.</p>`}<div class="par">${botao("altar", "Cumprimos")}${botao("altar-hoje-nao", "Hoje ainda não", "", "contorno")}</div>`;
+}
 function altar() {
   const p = P();
   const b = pg().registro.bilhetes;
   return tela(`
     <main class="altar">
-      ${papelDoAltar(C().altar.cartas[p.altarPasso], p.altarPasso, { pacto: m.vemOPacto(pg()) })}
+      ${papelDoAltar(C().altar.cartas[p.altarPasso], p.altarPasso, { leitor: emDupla() ? app.dupla.lado : null, pacto: m.vemOPacto(pg()) })}
       ${ano() === 6 && p.altarPasso === 2 && b.length ? `<div class="papel-claro"><h2>Os bilhetes da cadeira</h2><ul class="fios registro">${b.map((x) => `<li>${esc(x.texto)}</li>`).join("")}</ul></div>` : ""}
       <div class="pe">
-        ${app.tela.altarEspera ? `<div class="confirma" role="group" aria-label="O Altar espera"><p>O Altar espera por vocês, sem data. A partida está guardada aqui.</p>${botao("sair", "Parar por hoje")}${botao("altar-fica", "Ficar no Altar", "", "contorno")}</div>`
+        ${emDupla() ? altarADois() : app.tela.altarEspera ? `<div class="confirma" role="group" aria-label="O Altar espera"><p>O Altar espera por vocês, sem data. A partida está guardada aqui.</p>${botao("sair", "Parar por hoje")}${botao("altar-fica", "Ficar no Altar", "", "contorno")}</div>`
     : `<div class="par">${botao("altar", "Cumprimos")}${botao("altar-hoje-nao", "Hoje ainda não", "", "contorno")}</div>`}
         <div class="extras no-chao">${app.estado.ajustes.voz ? link("ouvir", "Ouvir") : ""}${link("guardar", "Guardar o aparelho")}${letraMaior()}</div>
       </div>
@@ -266,13 +310,13 @@ function pacto() {
         ${tituloDoPacto()}
         ${folhas.texto}
         ${pronto ? "" : AINDA_SEM_SELO}
-        ${assinaturas({ data: pronto ? a.pactoData : null, quem: assinou, tracos: tracosDe(a.t, false) })}
+        ${assinaturas({ data: pronto ? a.pactoData : null, quem: assinou, tracos: tracosDe(a.t) })}
       </div>${pronto ? seloDoPacto(a.pactoData) : ""}
       <div class="pe">
         ${a.t === 3 ? diaDeOrar(a.registro.vigilia) : ""}
         <p class="nota">${a.t === 6 ? "Quem não jogou alguma temporada lê as promessas dela pela primeira vez, e assina as que puder assinar. " : ""}Assinem em um papel de vocês. Depois, cada um toca na sua linha.</p>
         ${pronto ? botao("pacto-feito", seguir)
-    : app.tela.assinando !== undefined ? folhaDeAssinar(LADO[app.tela.assinando], "Fica com o Pacto, na Caderneta deste aparelho.")
+    : app.tela.assinando !== undefined ? folhaDeAssinar(LADO[app.tela.assinando], app.dupla ? "Fica com o Pacto, na Caderneta dos dois aparelhos." : "Fica com o Pacto, na Caderneta deste aparelho.")
       : app.tela.semAssinar ? `<div class="confirma" role="group" aria-label="Ainda não vamos assinar"><p>O Pacto espera vocês na próxima partida, sem data. A casa cresce quando ele for assinado.</p>${botao("pacto-depois", "Terminar sem assinar", "", "contorno")}${botao("pacto-fica", "Ficar no Pacto")}</div>`
       : `<div class="par">${LADO.map((x, i) => botao("assina", assinou[i] ? `${x} assinou. Desfazer` : `${x} assina`, `data-v="${i}" ${falta ? "disabled" : ""}`, assinou[i] ? "contorno" : "")).join("")}</div>${falta ? "" : `<div class="extras">${LADO.map((x, i) => (assinou[i] ? "" : link("assinar-dedo", `${x}, ${comQue()}`, `data-v="${i}"`))).join("")}</div>`}${link("pacto-nao", "Ainda não vamos assinar")}`}
         ${folhas.volta}
@@ -353,7 +397,8 @@ function muroEspelho() {
       ${listaDeMuros("muro-espelho")}${TERCEIROS}
       <div class="pe">${botao("muro-espelho", "Nenhum. Seguir", 'data-v=""', "contorno")}</div>`);
 }
-export function derrubar() {
+export const derrubar = () => destaTela(muroACair());
+function muroACair() {
   const a = pg();
   const x = P()?.x;
   if (!x?.muros?.length) return sobre(`<h1 tabindex="-1">O muro caiu</h1><p class="serif centro">Ele deitou e virou parede da casa.</p><div class="pe">${botao("voltar", "Voltar ao tabuleiro")}</div>`);
@@ -380,7 +425,7 @@ function vigilia() {
       <main class="meio">
         <h1 tabindex="-1">Vigília</h1>
         <p class="hora-grande">${quando(x.volta)}</p>
-        <p class="serif centro">É a hora da volta. Em pé: ${nomes}.</p>
+        <p class="serif centro">Essa é a hora marcada para voltarem. Em pé: ${nomes}.</p>
         <p>Quem quiser, na pausa, escreve por sete minutos: como alguém de fora, que quer o bem dos dois, contaria essa briga?</p>
         <p class="nota">Podem fechar o app. A partida fica guardada aqui.</p>
         <div class="pe">${botao("voltamos", "Voltamos")}</div>
@@ -420,7 +465,7 @@ function ladraoVirou() {
   const p = P();
   const tres = p.x.abertos.length >= 3;
   return tela(`
-    <p class="lance">${faceDado(p.dado)}<span>Saiu ${p.dado}: antes de andar, vira um Ladrão</span></p>
+    <p class="lance">${faceDado(p.dado)}<span>Saiu ${p.dado}: antes de andar, aparece um Ladrão</span></p>
     <main class="meio do-ladrao">
       ${cartaDoLadrao(p.x.virou)}
       <p class="nota centro">Cada um fala só de si: “esse é meu” ou “esse não é meu”. Ninguém aponta o outro.</p>
@@ -529,7 +574,7 @@ function memorias() {
       <h1 tabindex="-1">O que já atravessamos</h1>
       <p class="serif">${TEXTO_MEMORIAS}</p>
       ${camposDasMemorias(pg().registro.memorias)}
-      <p class="nota">Pode ser uma mudança, um ano difícil, uma perda. Só o que os dois quiserem lembrar hoje. Fica só neste aparelho.</p>
+      <p class="nota">Pode ser uma mudança, um ano difícil, uma perda. Só o que os dois quiserem lembrar hoje. ${app.dupla ? "Fica nos aparelhos de vocês dois." : "Fica só neste aparelho."}</p>
       <div class="pe">${botao("guardar-memorias", "Guardar e começar")}</div>`);
 }
 export function contaDaMare(r, { memorias: lembrancas, ancoras, casa = "" }) {
@@ -603,9 +648,8 @@ function completar() {
 }
 export const bilhetesParaReler = (bilhetes) => (bilhetes.length ? `<ul class="bilhetes">${bilhetes.map((b, i) => {
   const n = b.n ?? i;
-  const qual = b.foto ? "escrito à mão" : esc(b.texto);
-  return `<li>${b.foto ? fotoDe(b.foto) : `<p>${esc(b.texto)}</p>`}${confirmarAntes(`bilhete-${n}`, "Tirar este bilhete da cadeira? Ele não volta.", botao("tirar-bilhete", "Tirar", `data-v="${n}"`),
-    botao("apagar-texto-pede", "Tirar", `data-v="bilhete-${n}" aria-label="Tirar o bilhete: ${qual}"`, "contorno miudo"))}</li>`;
+  return `<li><p>${esc(b.texto)}</p>${confirmarAntes(`bilhete-${n}`, "Tirar este bilhete da cadeira? Ele não volta.", botao("tirar-bilhete", "Tirar", `data-v="${n}"`),
+    botao("apagar-texto-pede", "Tirar", `data-v="bilhete-${n}" aria-label="Tirar o bilhete: ${esc(b.texto)}"`, "contorno miudo"))}</li>`;
 }).join("")}</ul>` : `<p class="nota">Nenhum bilhete na cadeira.</p>`);
 function releitura() {
   return tela(`
@@ -628,7 +672,7 @@ function entrega() {
 }
 
 const chaveDoTraco = (v) => `mesa/assina:${ano()}/${v}`;
-export const mesa = () => (jaViuARegra(ano(), "mesa") ? FASES[P().fase]() : sobre(regraDoAno(ano(), "mesa")));
+export const mesa = () => destaTela(jaViuARegra(ano(), "mesa") ? FASES[P().fase]() : sobre(regraDoAno(ano(), "mesa")));
 export const FASES = {
   rolar: trilha, carta, espelho: carta, "espelho-conta": espelhoConta, caderneta: linha, altar, pacto, fim, retorno,
   muros, ferida, "muro-espelho": muroEspelho, chegada, vigilia, volta,
@@ -644,27 +688,42 @@ function jogada(nova, recado = "", { dado = false } = {}) {
   largarRascunho();
   const p = P();
   app.tela = { recado };
-  if (dado || p.casa !== antes.casa) app.tela.andar = { de: antes.casa, para: p.casa, dado: dado ? p.x?.mare?.dado ?? p.dado : null, vez: antes.vez };
+  const saiu = dado ? p.x?.mare?.dado ?? p.dado : null;
+  if (dado || p.casa !== antes.casa) app.tela.andar = { de: antes.casa, para: p.casa, dado: saiu, vez: antes.vez };
+  contarLance({ dado: saiu, vez: antes.vez, recado });
+  contarEmVoz(antes, recado);
+  return true;
+}
+export function contarEmVoz(antes, recado) {
+  const p = P();
   if (p.fase === "carta" || p.fase === "espelho") {
     const c = textoDe(p.carta.monte, p.carta.id);
     anunciar(`Saiu ${p.dado}. Casa ${p.casa}, ${nomeNaipe(p.carta.monte)}. ${c.texto ?? c.niveis[app.estado.nivel]}`);
   } else if (p.fase === "rolar") anunciar(`${recado} Peão na casa ${p.casa}. ${nomeVez(p.vez)}.`);
   else if (p.fase === "altar" && antes.fase !== "altar") anunciar("Chegaram ao Altar.");
-  return true;
+}
+// assinar é um liga e desliga: por cima do que o outro fez, só se na página dele a minha linha não está como eu deixei
+function valeAssinatura(v, ficou) {
+  const vigilia = JSON.stringify(pg().registro.vigilia ?? null);     // na terceira, quem assina assina aquele dia: se o outro marcou um diferente, assina de novo
+  valeJunto((a) => {
+    if (JSON.stringify(a.registro.vigilia ?? null) !== vigilia) return null;
+    if (a.partida?.assinou?.[v] === ficou) return a;
+    const n = m.assinar(a, v, hoje());
+    return n === a ? null : n;
+  });
 }
 const dataDoForm = () => ({ data: lido("data"), hora: lido("hora") });
 const FALTA_DATA = "Escolham o dia e a hora.";
 
 export const ACOES_MESA = {
   jogar() { if (estaAberta(ano())) ir("nivel"); },
-  continuar(v) { if (v) app.irParaAno(Number(v)); if (!estaAberta(ano())) return entrarEm("temporada", ["casa"]); app.modo = "mesa"; entrarEm("mesa"); },
+  continuar(v) { if (v) app.irParaAno(Number(v)); if (!estaAberta(ano())) return entrarEm("temporada", ["casa"]); entrarEm("mesa"); },
   nova() { app.tela.confirmaNova = true; },
   "nova-nao"() { app.tela.confirmaNova = false; },
   "nova-sim"() { mudarPagina(m.encerrarPartida(pg())); app.tela = {}; ir("nivel"); },
   comeca(v) { app.tela.comeca = Number(v); app.tela.erro = ""; },
   "nivel-ok"() {
     if (!P() && app.tela.comeca === undefined) return erro("Digam quem começa.");
-    app.modo = "mesa";
     if (!P()) mudarPagina(m.novaPartida(pg(), { chaoAceito: app.estado.chaoAceito, comeca: app.tela.comeca, retorno: m.TEMPORADAS.filter((t) => t < ano() && app.estado.anos[t].pactoData) }));
     entrarEm("mesa");
   },
@@ -678,20 +737,35 @@ export const ACOES_MESA = {
   },
   "plantar-linha"(v) {
     const nossa = v === "nossa";
-    if (!nossa && !lido("linha").trim()) return erro(FALTA_LINHA);
+    const texto = emDupla() ? linhaMostrada() : lido("linha");
+    if (!nossa && !texto.trim()) return erro(FALTA_LINHA);
     const { linha: { naipe: n }, carta: { monte } } = P();
     const espelho = monte === "ESPELHO";
     const preso = ano() === 3 && !espelho && P().x.abertos.find((id) => m.LADROES[id] === n);
-    jogada(m.escreverLinha(pg(), { texto: lido("linha"), soNossa: nossa, data: hoje(), agora: Date.now() }), preso ? `${ladrao(preso).nome} saiu. A peça está livre.` : ano() === 4 && !espelho ? "" : plantou(n));
+    jogada(m.escreverLinha(pg(), { texto, soNossa: nossa, data: hoje(), agora: Date.now() }), preso ? `${ladrao(preso).nome} saiu. A peça está livre.` : ano() === 4 && !espelho ? "" : plantou(n));
   },
+  "mostrar-linha"() {
+    if (!lido("linha").trim()) return erro(FALTA_LINHA);
+    app.tela.erro = "";
+    mostrarLinha(lido("linha").trim());
+    app.tela.aoAlto = true;
+    anunciar(`${oOutro()} já pode ler.`);
+  },
+  "mudar-linha"() { mostrarLinha(""); app.tela.aoAlto = true; },
+  "nao-e-isso"() { mostrarLinha(""); app.tela.aoAlto = true; },
   "voltar-a-carta"() { jogada(m.voltarDaLinha(pg())); },
   passo() { calar(); jogada(m.passar(pg(), { nivel: app.estado.nivel, agora: Date.now() }), "Passaram, e não custa nada."); app.tela.passaram = true; },
   acertou() { calar(); jogada(m.espelhoAcertou(pg()), "Andaram 2 casas."); },
   errou() { calar(); jogada(m.espelhoErrou(pg())); },
   plantar(v) { jogada(m.plantarEspelho(pg(), v)); },
-  altar() { calar(); jogada(m.altarSeguinte(pg())); },
-  "altar-hoje-nao"() { calar(); app.tela.altarEspera = true; },
-  "altar-fica"() { app.tela.altarEspera = false; },
+  altar() {
+    calar();
+    if (emDupla() && pedidoDeAbrir(ano(), `altar-${P().altarPasso}`) !== 1 - app.dupla.lado) { pedirAbrir(ano(), `altar-${P().altarPasso}`); return anunciar(`Falta o sim ${doOutro()}.`); }
+    if (emDupla()) pedirAbrir(null);
+    jogada(m.altarSeguinte(pg()));
+  },
+  "altar-hoje-nao"() { calar(); if (emDupla()) pedirAbrir(ano(), "altar-nao"); else app.tela.altarEspera = true; },
+  "altar-fica"() { app.tela.altarEspera = false; if (emDupla()) pedirAbrir(null); },
   "assinar-dedo"(v) { app.tela.assinando = Number(v); app.tela.traco = ""; app.tela.levarA = ".assinar"; },
   "assinar-pronto"() {
     const { assinando: v, traco } = app.tela;
@@ -700,7 +774,7 @@ export const ACOES_MESA = {
     if (P().assinou[v]) guardarTexto(chaveDoTraco(v), traco);
     delete app.tela.assinando; app.tela.traco = "";
   },
-  assina(v) { guardarTexto(chaveDoTraco(v), ""); if (mudarPagina(m.assinar(pg(), Number(v), hoje()))) { if (C().pactoFinal) app.tela.folhaPacto = C().pactoFinal.length - 1; if (P().assinou.every(Boolean)) tocar("pacto"); anunciar(P().assinou.every(Boolean) ? "Os dois assinaram. O Pacto tem a data de hoje." : P().assinou[v] ? `${LADO[v]} assinou.` : "Assinatura desfeita."); } },
+  assina(v) { guardarTexto(chaveDoTraco(v), ""); if (mudarPagina(m.assinar(pg(), Number(v), hoje()))) { valeAssinatura(Number(v), P().assinou[v]); if (C().pactoFinal) app.tela.folhaPacto = C().pactoFinal.length - 1; if (P().assinou.every(Boolean)) tocar("pacto"); anunciar(P().assinou.every(Boolean) ? "Os dois assinaram. O Pacto tem a data de hoje." : P().assinou[v] ? `${LADO[v]} assinou.` : "Assinatura desfeita."); } },
   "pacto-nao"() { app.tela.semAssinar = true; },
   "pacto-fica"() { app.tela.semAssinar = false; },
   "pacto-depois"() { jogada(m.concluirPacto(pg(), { semAssinar: true })); },
@@ -726,7 +800,13 @@ export const ACOES_MESA = {
   ferida(v) { jogada(m.responderFerida(pg(), v || null), v ? `${nomeMuro(v)} está em pé. Só cai com um gesto.` : "Ouviu sem levantar muro: mais uma pedra em ESCUTA."); },
   "muro-espelho"(v) { jogada(m.muroDoEspelho(pg(), v || null), v ? `${nomeMuro(v)} está em pé.` : ""); },
   derrubar() { ir("derrubar"); },
-  "derrubar-este"(v) { const nome = nomeMuro(P().x.muros[Number(v)].id); if (mudarPagina(m.derrubarMuro(pg(), Number(v)))) anunciar(`${nome} caiu e virou parede da casa.`); },
+  "derrubar-este"(v) {
+    const w = P().x.muros[Number(v)];
+    const nome = nomeMuro(w.id);
+    if (!mudarPagina(m.derrubarMuro(pg(), Number(v)))) return;
+    valeJunto((a) => { const i = a.partida?.x.muros?.findIndex((x) => x.id === w.id && x.de === w.de) ?? -1; return i < 0 ? a : m.derrubarMuro(a, i); });
+    anunciar(`${nome} caiu e virou parede da casa.`);
+  },
   "da-chegada"() { jogada(m.seguirDaChegada(pg())); },
   "marcar-volta"() { const h = lido("volta", "20:00"); if (!h || !mudarPagina(m.marcarVolta(pg(), proximaVez(h), Date.now()))) return erro("Escolham a hora da volta."); app.tela = {}; },
   voltamos() { jogada(m.voltarDaVigilia(pg(), Date.now())); },
@@ -755,7 +835,9 @@ export const ACOES_MESA = {
     const lugar = Number(app.tela.lugar ?? m.deForaSentados(pg())[0]);
     const nome = lido(`nome-${lugar}`, pg().registro.mesa[lugar].nome);
     if (!nome.trim()) return erro("Escrevam o nome do convidado.");
-    if (!jogada(m.convidar(pg(), { lugar, nome, ...dataDoForm() }))) erro(FALTA_DATA);
+    const quandoE = dataDoForm();
+    if (quandoE.data && quandoE.data < hoje()) return erro("Esse dia já passou. Escolham um dia daqui para a frente.");
+    if (!jogada(m.convidar(pg(), { lugar, nome, ...quandoE }))) erro(FALTA_DATA);
   },
 
   "guardar-memorias"() { jogada(m.guardarMemorias(pg(), [0, 1, 2, 3].map((i) => lido(`memoria-${i}`, pg().registro.memorias[i])))); },
@@ -779,6 +861,7 @@ function fecharLadrao(faz, fala) {
   if (app.tela.dono === undefined) return erro("Digam de quem ele é.");
   if (!m.dataValida(lido("data"), lido("hora"))) return erro(FALTA_DATA);
   const campos = dataDoForm();
+  if (campos.data < hoje()) return erro("Esse dia já passou. Escolham um dia daqui para a frente.");
   jogada(faz(pg(), { id, dono: app.tela.dono, ...campos }), `${ladrao(id).nome}: ${fala}`);
   if (P().fase === "intercessao") app.tela.campos = campos;   // o próximo começa com o mesmo dia e a mesma hora
 }

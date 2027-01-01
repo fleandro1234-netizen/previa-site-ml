@@ -74,7 +74,7 @@
 /* em tela baixa, ou com a letra do aparelho grande, a barra fixa tomaria o tabuleiro: ali ela fica no lugar dela */
 @media (max-height: 36em) { .mesa > .pe { position: static; } }
 @media (max-height: 36em) and (orientation: portrait) { .mesa > .pe { padding-top: 8px; padding-bottom: 8px; } .mesa > .pe .botao { min-height: 48px; } }
-@container tela (max-width: 19rem) { .mesa > .pe { position: static; } }
+@container tela (max-width: 19rem) { .mesa > .pe { position: static; order: 1; padding-top: 0; } .mesa > :not(.pe, .vez, .linha-do-ano, .sem-rede) { order: 2; } }   /* e sobe para cima do tabuleiro: embaixo dele, ninguém via o dado */
 .mesa > .pe > p { margin: 0; }
 /* o dado: um cubo creme de pontos petróleo, com a mesma face do botão */
 .dado-rolando { --d: 124px; position: absolute; inset: 0; z-index: 4; pointer-events: none; perspective: 900px; }
@@ -437,7 +437,8 @@ html:has(#app .casa-cheia) { background: #14283A; }   /* no Safari, a faixa do r
     /* a coluna da direita: com quem está, a vez, o dado; o que é só para ler vem depois do botão */
     .mesa { --direita: 17rem; grid-template-columns: minmax(0, 1fr) var(--direita); grid-template-rows: none; }
     /* sair, chão seguro e ajuda sobem para a coluna da direita: a altura inteira fica para o tabuleiro */
-    .tela:has(> .mesa) > .barra { align-self: flex-end; width: calc(17rem + 28px); padding-left: 0; }
+    .tela:has(> .mesa) > .barra { align-self: flex-end; width: calc(17rem + 28px); padding-left: 0; flex-wrap: nowrap; gap: 0; }
+    .tela:has(> .mesa) > .barra .no-menu { min-width: 0; padding-inline: 4px; }   /* cinco botões numa linha só: em duas, a segunda empurrava o dado para fora da tela */
     .mesa > .tabuleiro.da-arte { margin-top: -44px; }
     .moldura-arte { width: min(100%, max(12rem, calc((100vh - var(--fora, 1.5rem)) * var(--prop, .64)))); width: min(100%, max(12rem, calc((100svh - var(--fora, 1.5rem)) * var(--prop, .64)))); }
     .mesa .quem p { min-height: 0; }

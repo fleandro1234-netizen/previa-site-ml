@@ -5,14 +5,62 @@ import { app } from "./pecas.js";
 
 let mesa = null;       // só existe depois de um toque: antes disso o navegador não deixa tocar
 let chiado = null;
+let trocou = false;    // a sessão de áudio está como o jogo pediu
+let parado = 0;        // quando um toque achou o som interrompido
+const quer = () => Boolean(app.estado?.ajustes.som || app.estado?.ajustes.voz);
+// Só o Safari (16.4 em diante) tem isto. No padrão dele, o aparelho no silencioso cala tudo o que o jogo toca,
+// e no iPad quase ninguém percebe que está assim. "playback" faz sair mesmo assim, mas para a música de outro app:
+// por isso só com os sons ou as vozes ligados. Vale também para os sons curtos, porque as vozes vêm desligadas.
+function sessao(tipo) {
+  try {
+    const s = globalThis.navigator?.audioSession;
+    if (s && s.type !== tipo) s.type = tipo;
+  } catch { /* não aceitou: o som segue como o aparelho quiser */ }
+}
 export function acordarSom() {
   const Som = window.AudioContext || window.webkitAudioContext;
-  if (!Som || !(app.estado?.ajustes.som || app.estado?.ajustes.voz)) return;
+  if (!Som) return;
+  if (!quer()) {
+    if (trocou) sessao("auto");
+    trocou = false;
+    return;
+  }
+  sessao("playback");
+  trocou = true;
   try {
+    if (mesa?.state === "closed") mesa = null;
     mesa ??= new Som();
-    if (mesa.state === "suspended") mesa.resume().catch(() => {});
+    // além de "suspended", o iPad usa "interrupted": ligação, troca de app, tela apagada
+    if (mesa.state !== "running") mesa.resume().catch(() => {});
   } catch { mesa = null; }      // aparelho sem som: o jogo segue calado
 }
+// Há iPad em que o contexto interrompido não volta mais. Se um toque já tentou e outro, depois, ainda o acha assim, troca-se por um novo.
+function noToque() {
+  if (mesa?.state !== "interrupted" || !quer()) parado = 0;
+  else if (!parado) parado = Date.now();
+  else if (Date.now() - parado > 1000) {
+    try { mesa.close().catch(() => {}); } catch { /* já estava perdido */ }
+    mesa = null;
+    parado = 0;
+  }
+  acordarSom();
+}
+// No Safari o contexto pode voltar da tela apagada dizendo que toca, e mudo: solta-se na saída e retoma-se na volta.
+function naTela() {
+  if (!mesa || mesa.state === "closed") return;
+  try {
+    if (document.visibilityState !== "visible") {
+      if (globalThis.navigator?.audioSession) mesa.suspend().catch(() => {});
+    } else if (quer()) {
+      acordarSom();
+      mesa?.resume().catch(() => {});
+    }
+  } catch { /* som é enfeite: nunca para o jogo */ }
+}
+// No iPad o "pointerdown" do dedo não conta como toque para liberar o áudio: contam o soltar, o clique e a tecla.
+// Em captura, para o contexto já estar pedido quando o botão for agir. Ficam sempre: o aparelho pode interromper o som a qualquer hora.
+for (const tipo of ["pointerup", "touchend", "click", "keydown"]) globalThis.document?.addEventListener(tipo, noToque, { capture: true, passive: true });
+globalThis.document?.addEventListener("visibilitychange", naTela);
 // por onde as vozes gravadas também saem
 export const saidaDeSom = () => (mesa && mesa.state !== "closed" ? mesa : null);
 function tom({ em = 0, de, ate = de, dura, forca, forma = "sine" }) {

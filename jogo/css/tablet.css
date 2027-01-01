@@ -32,7 +32,7 @@
   @container tela (min-width: 34rem) {
     .mesa { --direita: clamp(15rem, 27vw, 19rem); padding-inline: 1.25rem; align-content: center; }
     .tela:has(> .mesa) > .barra { width: calc(clamp(15rem, 27vw, 19rem) + 2.5rem); flex-wrap: nowrap; padding-inline: .5rem; }
-    .tela:has(> .mesa) > .barra .no-menu { min-width: 0; padding-inline: .35rem; }
+    .tela:has(> .mesa) > .barra .no-menu { min-width: 44px; padding-inline: .2rem; white-space: nowrap; }   /* com "Vídeos" são cinco: cada nome em uma linha só */
     html.mesa-3d .na-mesa-3d .mesa > .pe { background: none !important; box-shadow: none; }
     .mesa > .vez { flex-wrap: nowrap; gap: .5rem; }
     .mesa > .tabuleiro { align-self: center; }

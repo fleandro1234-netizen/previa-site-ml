@@ -21,8 +21,9 @@ const PARTES = {
 const figura = (nome) => { const i = new Image(); i.src = `img/cenas/${nome}.webp`; return i; };
 const [COR, LUA, FAMILIA, CADEIRA] = ["a-nossa-casa", "a-nossa-casa-lua", "familia", "casal-e-cadeira"].map(figura);
 const GENTE = [272, 318, 368, 364];      // onde o grupo pousa na foto (ferramentas/familia.py)
-export const fotosDaCasa = Promise.all([COR, LUA, FAMILIA, CADEIRA].map((i) => i.decode().catch(() => {})));
-const prontas = () => [COR, LUA, FAMILIA, CADEIRA].every((i) => i.complete && i.naturalWidth);
+let abertas = false;      // chegar não basta: no Safari, foto que chegou e ainda não abriu desenha vazio, e a capa ficava sem a casa
+export const fotosDaCasa = Promise.all([COR, LUA, FAMILIA, CADEIRA].map((i) => i.decode().catch(() => {}))).then(() => { abertas = true; });
+const prontas = () => abertas && [COR, LUA, FAMILIA, CADEIRA].every((i) => i.complete && i.naturalWidth);
 const ultimo = new WeakMap();
 let clarao = null;      // o pedaço da foto em volta da lâmpada e do vão da porta, com a borda desfeita
 function luzDaPorta() {

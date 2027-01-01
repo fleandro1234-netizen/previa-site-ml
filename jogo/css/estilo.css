@@ -259,6 +259,14 @@ html.contraste .serif.centro em { color: #000000; }
 .rotulo .bola { background: var(--faixa); color: var(--sobre); letter-spacing: 0; }
 .frase { display: block; margin-top: 4px; font-size: 1.0625rem; line-height: 1.4; color: var(--tinta); }
 /* o nível em que vocês estão: a frase grande, no quadro da cor do naipe */
+/* só a tarefa do nível escolhido fica à vista; os outros dois níveis são botões de trocar, em uma linha embaixo dela */
+.degraus:has(> .outro-nivel) { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); grid-template-rows: 1fr; grid-auto-rows: auto; gap: 4px 0; }
+.degraus > .atual:has(~ .outro-nivel), .degraus > .outro-nivel ~ .atual { grid-column: 1 / -1; order: -1; }
+.degraus > .degrau { min-width: 0; }
+.degrau.outro-nivel { min-height: 48px; padding-inline: 4px; }
+.outro-nivel .rotulo { letter-spacing: .08em; gap: 6px; }
+@media (min-height: 44em) { @container tela (min-width: 21rem) { .degraus:has(> .outro-nivel) > .atual p { font-size: calc(var(--carta-txt) * 1.22); } } }
+.degraus > .outro-nivel::before { display: none; }
 .degrau.atual { padding: 12px; background: var(--painel); box-shadow: inset 0 0 0 1.5px var(--cor); }
 .degrau.atual p { margin: 8px 0 0; font: var(--carta-txt)/1.38 var(--sans); }
 .rodape-carta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 12px; font-size: .8125rem; font-weight: 700; letter-spacing: .16em; color: var(--tinta-suave); }
